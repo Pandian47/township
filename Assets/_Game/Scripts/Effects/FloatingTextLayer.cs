@@ -54,6 +54,14 @@ namespace TownBuilder
 
         public int ActiveCount => _active.Count;
 
+        /// <summary>The label font, for other labels that share the look (the tap pill).</summary>
+        public TMP_FontAsset Font => font != null ? font : TMP_Settings.defaultFontAsset;
+
+        /// <summary>The outlined label material.</summary>
+        public Material FontMaterial => fontMaterial;
+
+        public Camera WorldCamera => worldCamera;
+
         /// <summary>Texts of the labels currently on screen (for tests and debugging).</summary>
         public IEnumerable<string> ActiveTexts()
         {

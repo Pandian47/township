@@ -386,7 +386,8 @@ the reference recording; drawn in front, Anchor stays on the ground; instant wit
 (red when blocked) corner arrow under each lower edge instead of cell tiles. `PointerInput.LongPressProgress` drives
 `LiftCue`, the yellow arrow above the building during the hold. Tapping another building in edit mode places the held one
 (or sends it back to its old spot when blocked) and picks the tapped one up; Place and Cancel end edit mode (no window).
-`CueSprites` draws all three pictures in code (signed distance shapes), so there are no art files for them.
+`CueSprites` draws its pictures in code (signed distance shapes), so there are no art files for them.
+v0.42.0 tap feedback: `PlacementSystem.BuildingTapped` (raised for any building tapped in Idle/Selected mode, before the tap is handled) drives `TownEffects.OnBuildingTapped`: a gentle `PopAnimator` squash (`tapPopStrength`), `TapGlow` (a soft white rim made from offset sprite copies like `SelectionOutline`, 0.6 s), `DustPuffs` (a dozen cloud sprites drifting out from the footprint's front edges) and `TapPill` (a dark name pill under the building, shown for everything except factories and farms, which open their own window; homes add "Happiness N", happiness decorations "+N happiness"). Bump, glow and dust are skipped with Reduce motion. `CueSprites.Puff` and `CueSprites.Pill` are drawn in code too. Device check needed: how the glow, dust and pill look and feel on a phone.
 v0.41.1: the products moved to their own wooden tray (`Root/Products`) under a shorter window; empty baskets show no
 ring; the +1 slot price is a coin pill. `DroppedArtFitter` (version 2) also resets a picture that is normal-size again
 to 128 px per cell and the importer's pivot (`AiArtImporter.TryStandardSettings`): before, a normal picture that replaced

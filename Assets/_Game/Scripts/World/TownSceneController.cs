@@ -252,7 +252,7 @@ namespace TownBuilder
             _audioBridge.AddHomes(happinessController);
             _audioBridge.AddCollections(_collections);
 
-            if (effects != null) effects.Initialize(_town);
+            if (effects != null) effects.Initialize(_town, happinessController);
             if (effects != null && happinessController != null) happinessController.Rewarded += effects.ShowReward;
 
             hud.Initialize(placement, farming, production, construction, _orders, _progression, _storage, _wallet, _progress, _context.Content, _context.Ads, ReturnToMainMenu);

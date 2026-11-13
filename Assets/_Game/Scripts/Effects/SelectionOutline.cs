@@ -28,6 +28,9 @@ namespace TownBuilder
         private readonly List<GameObject> _parts = new List<GameObject>();
         private BuildingView _target;
 
+        /// <summary>The flat-colour material the rim is drawn with (the tap glow uses it too).</summary>
+        public Material SilhouetteMaterial => silhouetteMaterial;
+
         public BuildingView Target => _target != null ? _target : null;
         public bool IsShowing => _target != null && _parts.Count > 0;
         public int RimRendererCount => _rim.Count;

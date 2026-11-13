@@ -12,6 +12,8 @@ namespace TownBuilder
         private static Sprite _corner;
         private static Sprite _up;
         private static Sprite _shadow;
+        private static Sprite _puff;
+        private static Sprite _pill;
 
         /// <summary>Width of <see cref="CornerArrow"/> in world units at scale 1.</summary>
         public const float CornerArrowWidth = 0.72f;
@@ -37,6 +39,49 @@ namespace TownBuilder
             _ = CornerArrow;
             _ = UpArrow;
             _ = Shadow;
+            _ = Puff;
+            _ = Pill;
+        }
+
+        /// <summary>A soft round dust cloud, pivot in the middle, 0.64 world units at scale 1. Tint it.</summary>
+        public static Sprite Puff => _puff != null ? _puff : (_puff = MakePuff());
+
+        /// <summary>A dark rounded label background (9-slice: border 32 px), for the name pill shown when a building is tapped.</summary>
+        public static Sprite Pill => _pill != null ? _pill : (_pill = MakePill());
+
+        private static Sprite MakePuff()
+        {
+            const int n = 64;
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f);
+                    float a = Mathf.Clamp01((1f - d) / 0.75f);
+                    a = a * a * (3f - 2f * a);
+                    if (a > 0f) pixels[y * n + x] = new Color(1f, 0.97f, 0.88f, a);
+                }
+            }
+
+            return ToSprite(pixels, n, n, new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite MakePill()
+        {
+            const int w = 96, h = 64;
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundBox(new Vector2(x + 0.5f, y + 0.5f), new Vector2(w * 0.5f, h * 0.5f), new Vector2(w * 0.5f - 1f, h * 0.5f - 1f), 31f);
+                    float a = Mathf.Clamp01(0.7f - d);
+                    if (a > 0f) pixels[y * w + x] = new Color(0.09f, 0.13f, 0.05f, a * 0.9f);
+                }
+            }
+
+            return ToSprite(pixels, w, h, new Vector2(0.5f, 0.5f), 100f, new Vector4(32f, 32f, 32f, 32f));
         }
 
         // ------------------------------------------------------------------ Corner arrow
@@ -157,7 +202,7 @@ namespace TownBuilder
             return new[] { incentre + (a - incentre) * k, incentre + (b - incentre) * k, incentre + (c - incentre) * k };
         }
 
-        private static Sprite ToSprite(Color32[] pixels, int w, int h, Vector2 pivot, float ppu)
+        private static Sprite ToSprite(Color32[] pixels, int w, int h, Vector2 pivot, float ppu, Vector4 border = default)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
@@ -167,7 +212,7 @@ namespace TownBuilder
             };
             tex.SetPixels32(pixels);
             tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, w, h), pivot, ppu);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), pivot, ppu, 0, SpriteMeshType.FullRect, border);
         }
     }
 }

@@ -29,15 +29,29 @@ namespace TownBuilder
         [Tooltip("Label start height above the top of the building (world units).")]
         [SerializeField] private float labelOffset = 0.15f;
 
+        [Header("Tap feedback")]
+        [Tooltip("Squash of a building when it is tapped (the reference shows a gentle one).")]
+        [SerializeField] private float tapPopStrength = 0.06f;
+
         private Town _town;
+        private HappinessController _homes;
+        private DustPuffs _dust;
+        private TapPill _pill;
+        private TapGlow _glow;
 
         public SelectionOutline Outline => selectionOutline;
         public FloatingTextLayer FloatingText => floatingText;
+        public DustPuffs Dust => _dust;
+        public TapPill Pill => _pill;
+        public TapGlow Glow => _glow;
 
-        public void Initialize(Town town)
+        public void Initialize(Town town, HappinessController homes = null)
         {
             Unsubscribe();
             _town = town;
+            _homes = homes;
+            EnsureTapFeedback();
+            placement.BuildingTapped += OnBuildingTapped;
             _town.BuildingMoved += OnBuildingMoved;
             placement.BuildingPlaced += OnBuildingPlaced;
             placement.StateChanged += OnPlacementStateChanged;
@@ -58,6 +72,7 @@ namespace TownBuilder
             if (placement != null)
             {
                 placement.BuildingPlaced -= OnBuildingPlaced;
+                placement.BuildingTapped -= OnBuildingTapped;
                 placement.StateChanged -= OnPlacementStateChanged;
             }
 
@@ -101,6 +116,47 @@ namespace TownBuilder
         }
 
         // ------------------------------------------------------------------ Events
+
+        private void EnsureTapFeedback()
+        {
+            if (_dust == null) _dust = new GameObject("DustPuffs").AddComponent<DustPuffs>();
+            _dust.transform.SetParent(transform, false);
+            if (_glow == null)
+            {
+                _glow = new GameObject("TapGlow").AddComponent<TapGlow>();
+                _glow.Initialize(selectionOutline != null ? selectionOutline.SilhouetteMaterial : null);
+            }
+
+            _glow.transform.SetParent(transform, false);
+            if (_pill == null && floatingText != null)
+            {
+                _pill = new GameObject("TapPillDriver").AddComponent<TapPill>();
+                _pill.transform.SetParent(transform, false);
+                _pill.Initialize((RectTransform)floatingText.transform, floatingText.WorldCamera, floatingText.Font, floatingText.FontMaterial);
+            }
+        }
+
+        /// <summary>
+        /// A building was tapped: it bumps, a soft white glow flashes around it, dust puffs around its base, and (except for factories and farms, which open their own
+        /// window) a dark pill shows its name and, where it has one, its happiness.
+        /// </summary>
+        private void OnBuildingTapped(PlacedBuilding building)
+        {
+            if (!buildings.TryGetView(building.InstanceId, out var view)) return;
+            if (!MotionPreferences.ReduceMotion)
+            {
+                PopAnimator.Play(view.transform, PopAnimator.Style.Squash, tapPopStrength, 0.45f);
+                if (_dust != null) _dust.Play(view);
+                if (_glow != null) _glow.Play(view);
+            }
+
+            var def = view.Definition;
+            if (_pill == null || def == null || def.Category == BuildingCategory.Production || def.Category == BuildingCategory.Farming) return;
+            string value = string.Empty;
+            if (_homes != null && _homes.IsHome(building.InstanceId, out _)) value = $"Happiness {_homes.Happiness(building.InstanceId)}";
+            else if (def.Happiness > 0) value = $"+{def.Happiness} happiness";
+            _pill.Show(view.Anchor, def.DisplayName, value);
+        }
 
         private void OnBuildingPlaced(PlacedBuilding building) => Pop(building.InstanceId, placePopStrength);
 

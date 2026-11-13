@@ -88,6 +88,9 @@ namespace TownBuilder
         /// <summary>Raised whenever the town layout or wallet changed because of a player action (autosave hook).</summary>
         public event Action TownModified;
 
+        /// <summary>A placed building was tapped in Idle/Selected mode (before the tap is handled): drives the bump, dust and name pill.</summary>
+        public event Action<PlacedBuilding> BuildingTapped;
+
         /// <summary>A NEW building was bought and placed (not raised for loaded or moved buildings).</summary>
         public event Action<PlacedBuilding> BuildingPlaced;
 
@@ -307,6 +310,7 @@ namespace TownBuilder
                     var world = grid.ScreenToWorld(worldCamera, screenPosition);
                     if (buildings.TryPick(world, out var building))
                     {
+                        BuildingTapped?.Invoke(building);
                         if (InterceptTap(building))
                         {
                             if (CurrentMode == Mode.Selected) EnterIdle();
