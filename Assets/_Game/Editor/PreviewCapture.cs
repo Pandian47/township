@@ -167,6 +167,23 @@ namespace TownBuilder.EditorTools
                 bar.GetComponent<LandscapePanel>().Render(LandscapeTool.Roads, Terrain.Road, false, true, true, true);
             }
 
+            if (hud == HudState.Tap)
+            {
+                // v0.42.0: a Cottage just after it was tapped: the white glow around it and the dust at its base (no HUD).
+                bool reduceTap = MotionPreferences.ReduceMotion;
+                MotionPreferences.ReduceMotion = false;
+                var outline = UnityEngine.Object.FindAnyObjectByType<SelectionOutline>();
+                var glow = new GameObject("TapGlow").AddComponent<TapGlow>();
+                glow.Initialize(outline != null ? outline.SilhouetteMaterial : null);
+                var dust = new GameObject("DustPuffs").AddComponent<DustPuffs>();
+                var cottage = UnityEngine.Object.FindObjectsByType<BuildingView>().First(v => v.Definition != null && v.Definition.Id == "cottage");
+                glow.Play(cottage);
+                dust.Play(cottage);
+                glow.Step(0.09f);
+                dust.Step(0.22f);
+                MotionPreferences.ReduceMotion = reduceTap;
+            }
+
             if (hud == HudState.Lift || hud == HudState.Hold)
             {
                 // v0.42.0: the Feed Mill picked up (shadow, corner arrows, Edit mode) / being held (yellow arrow above it).
@@ -201,7 +218,7 @@ namespace TownBuilder.EditorTools
             return outputPath;
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold }
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap }
 
         /// <summary>
         /// Command line (v0.37.0): animation frames of the Feed Mill, idle then working, into &lt;-previewOut&gt;/MillLife
@@ -323,6 +340,7 @@ namespace TownBuilder.EditorTools
                 Capture(Path.Combine(folder, "Preview_Town_Rotate.png"), HudState.Rotate);
                 Capture(Path.Combine(folder, "Preview_Town_Lift.png"), HudState.Lift);
                 Capture(Path.Combine(folder, "Preview_Town_Hold.png"), HudState.Hold);
+                Capture(Path.Combine(folder, "Preview_Town_Tap.png"), HudState.Tap);
             }
             catch (Exception e)
             {
@@ -539,7 +557,6 @@ namespace TownBuilder.EditorTools
                 var selection = Find(canvas, "SelectionActionBar");
                 selection.SetActive(true);
                 selection.transform.Find("Name").GetComponent<TMPro.TMP_Text>().text = cottage.Definition.DisplayName;
-                UnityEngine.Object.FindAnyObjectByType<SelectionOutline>().Show(cottage);
 
                 var layer = UnityEngine.Object.FindAnyObjectByType<FloatingTextLayer>(FindObjectsInactive.Include);
                 var xpColor = new Color(0.6f, 0.88f, 1f);

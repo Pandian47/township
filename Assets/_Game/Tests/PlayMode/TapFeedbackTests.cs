@@ -103,6 +103,7 @@ namespace TownBuilder.Tests
             Assert.IsTrue(bakeryView.GetComponent<PopAnimator>() is { IsPlaying: true }, "factories bump too");
             Assert.Greater(effects.Dust.ActiveCount, 5);
             Assert.IsFalse(effects.Pill.IsShown, "no pill on a factory");
+            Assert.AreEqual(0, effects.Glow.ActiveCount, "no white glow on a factory (homes and decorations only)");
 
             // 3. Reduce motion: no bump, no dust; the pill (just text) still shows.
             scene.Placement.Cancel();

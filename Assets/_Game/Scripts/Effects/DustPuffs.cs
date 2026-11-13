@@ -50,9 +50,11 @@ namespace TownBuilder
             }
         }
 
-        private void Update()
+        private void Update() => Step(Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds));
+
+        /// <summary>Moves every puff forward in time (the game uses Update; previews and tests step it by hand).</summary>
+        public void Step(float dt)
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds);
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 var p = _active[i];

@@ -99,7 +99,7 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator Selecting_ShowsOutline_Deselecting_HidesIt()
+        public IEnumerator Selecting_ShowsNoYellowOutline()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
@@ -108,26 +108,21 @@ namespace TownBuilder.Tests
             Assert.IsFalse(outline.IsShowing);
 
             scene.Placement.SelectBuilding(hall);
-            Assert.IsTrue(outline.IsShowing);
-            Assert.AreSame(FindView(hall), outline.Target);
-            Assert.Greater(outline.RimRendererCount, 0);
+            Assert.AreEqual(PlacementSystem.Mode.Selected, scene.Placement.CurrentMode);
+            Assert.IsFalse(outline.IsShowing, "no yellow rim around a selected building (v0.42.0)");
+            Assert.AreEqual(0, outline.RimRendererCount);
 
             Assert.IsTrue(scene.Placement.BeginMoveSelected());
             Assert.IsFalse(outline.IsShowing, "no outline while moving (the preview tint shows validity)");
 
-            scene.Placement.Cancel(); // edit mode ends (v0.42.0): back to Idle, no outline
-            Assert.IsFalse(outline.IsShowing);
-
-            scene.Placement.SelectBuilding(hall);
-            Assert.IsTrue(outline.IsShowing);
-            scene.Placement.Cancel(); // Idle
+            scene.Placement.Cancel(); // edit mode ends (v0.42.0): back to Idle
             Assert.IsFalse(outline.IsShowing);
             yield return null;
-            Assert.AreEqual(0, FindView(hall).GetComponentsInChildren<SpriteMask>().Length, "outline parts are cleaned up");
+            Assert.AreEqual(0, FindView(hall).GetComponentsInChildren<SpriteMask>().Length, "no outline parts");
         }
 
         [UnityTest]
-        public IEnumerator RemovingSelectedBuilding_ClearsOutline()
+        public IEnumerator RemovingSelectedBuilding_LeavesNoOutline()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
@@ -137,7 +132,7 @@ namespace TownBuilder.Tests
             string id = scene.Town.Buildings.First(b => b.DefinitionId == "cottage").InstanceId;
 
             scene.Placement.SelectBuilding(id);
-            Assert.IsTrue(scene.Effects.Outline.IsShowing);
+            Assert.IsFalse(scene.Effects.Outline.IsShowing);
             Assert.IsTrue(scene.Placement.RemoveSelected());
             yield return null;
             Assert.IsFalse(scene.Effects.Outline.IsShowing);

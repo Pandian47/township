@@ -137,7 +137,7 @@ namespace TownBuilder
         }
 
         /// <summary>
-        /// A building was tapped: it bumps, a soft white glow flashes around it, dust puffs around its base, and (except for factories and farms, which open their own
+        /// A building was tapped: it bumps, dust puffs around its base, a soft white glow flashes around homes and decorations, and (except for factories and farms, which open their own
         /// window) a dark pill shows its name and, where it has one, its happiness.
         /// </summary>
         private void OnBuildingTapped(PlacedBuilding building)
@@ -147,10 +147,14 @@ namespace TownBuilder
             {
                 PopAnimator.Play(view.transform, PopAnimator.Style.Squash, tapPopStrength, 0.45f);
                 if (_dust != null) _dust.Play(view);
-                if (_glow != null) _glow.Play(view);
             }
 
             var def = view.Definition;
+            // The white glow is for homes and decorations only; every building bumps and puffs dust.
+            if (_glow != null && !MotionPreferences.ReduceMotion && def != null &&
+                (def.Category == BuildingCategory.Residential || def.Category == BuildingCategory.Decoration))
+                _glow.Play(view);
+
             if (_pill == null || def == null || def.Category == BuildingCategory.Production || def.Category == BuildingCategory.Farming) return;
             string value = string.Empty;
             if (_homes != null && _homes.IsHome(building.InstanceId, out _)) value = $"Happiness {_homes.Happiness(building.InstanceId)}";
@@ -170,14 +174,13 @@ namespace TownBuilder
             ShowReward(reward);
         }
 
+        /// <summary>
+        /// v0.42.0: a selected building no longer gets the yellow pulsing rim (the reference only has the white tap glow, see
+        /// <see cref="TapGlow"/>). The outline component stays: it supplies the flat-colour material the glow is drawn with.
+        /// </summary>
         private void OnPlacementStateChanged()
         {
-            if (selectionOutline == null) return;
-            if (placement.CurrentMode == PlacementSystem.Mode.Selected &&
-                buildings.TryGetView(placement.TargetInstanceId, out var view))
-                selectionOutline.Show(view);
-            else
-                selectionOutline.Hide();
+            if (selectionOutline != null) selectionOutline.Hide();
         }
     }
 }

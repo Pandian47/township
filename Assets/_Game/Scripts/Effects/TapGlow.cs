@@ -6,7 +6,7 @@ namespace TownBuilder
     /// <summary>
     /// The soft white glow around a building's outline for a moment when it is tapped (v0.42.0). Same technique as
     /// <see cref="SelectionOutline"/>: offset copies of the building's sprites drawn as a flat colour, hidden inside the
-    /// building's own shape by a SpriteMask, so only a rim shows; two rings (a bright inner one and a fainter outer one) make it
+    /// building's own shape by a SpriteMask, so only a rim shows; three overlapping rings (bright inside, fainter outside) make it
     /// look soft. The copies are children of the building's sprite, so the glow follows the bump. It rises in a few frames and
     /// fades out over about half a second. Skipped with Reduce motion.
     /// </summary>
@@ -22,8 +22,8 @@ namespace TownBuilder
             new Vector2(0.7071f, 0.7071f), new Vector2(-0.7071f, 0.7071f), new Vector2(0.7071f, -0.7071f), new Vector2(-0.7071f, -0.7071f),
         };
 
-        // (distance from the edge in world units, strongest alpha) for the two rings.
-        private static readonly (float distance, float alpha)[] Rings = { (0.05f, 0.55f), (0.11f, 0.26f) };
+        // (distance from the edge in world units, strongest alpha) for the three overlapping rings: bright next to the building, fading outward.
+        private static readonly (float distance, float alpha)[] Rings = { (0.03f, 0.3f), (0.07f, 0.2f), (0.12f, 0.1f) };
 
         private sealed class Glow
         {
@@ -98,10 +98,12 @@ namespace TownBuilder
             _active[view] = glow;
         }
 
-        private void Update()
+        private void Update() => Step(Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds));
+
+        /// <summary>Moves every glow forward in time (the game uses Update; previews and tests step it by hand).</summary>
+        public void Step(float dt)
         {
             if (_active.Count == 0) return;
-            float dt = Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds);
             List<BuildingView> done = null;
             foreach (var pair in _active)
             {

@@ -186,13 +186,13 @@ like `TownAudioBridge` does for sound. Gameplay controllers only raise events:
 * `Rewarded(WorldReward)` on Farming (harvest), Production (collect) and Construction (finished): building id,
   items gained, XP. `TownEffects` pops the building and shows "+2 Wheat / +1 XP" via `FloatingTextLayer`.
 * `PlacementSystem.BuildingPlaced` and `Town.BuildingMoved` → pop. `PlacementSystem.StateChanged` → `SelectionOutline`
-  is shown while a building is in the Selected state.
+  is hidden (v0.42.0: a selected building no longer gets the yellow rim; the tap shows `TapGlow`, a white glow, instead).
 
 Pieces (all in `Scripts/Effects`):
 
 * `PopAnimator`: short squash-and-stretch (buildings, scaled around the footprint pivot) or uniform pop (UI pills).
   Added to a transform on demand; always returns it to its original scale.
-* `SelectionOutline`: 8 offset copies of the building's sprites drawn as a flat colour by
+* `SelectionOutline` (no longer shown, it still supplies the flat-colour material for `TapGlow`): 8 offset copies of the building's sprites drawn as a flat colour by
   `Shaders/SpriteSilhouette.shader` (material `Materials/SpriteSilhouette.mat`, created by setup), hidden inside the
   building by a `SpriteMask`, on the **Effects** sorting layer. Works with any final art, with no extra textures.
 * `FloatingTextLayer`: full-screen layer at the back of the HUD canvas (panels draw over it). Labels follow their
@@ -387,7 +387,7 @@ the reference recording; drawn in front, Anchor stays on the ground; instant wit
 `LiftCue`, the yellow arrow above the building during the hold. Tapping another building in edit mode places the held one
 (or sends it back to its old spot when blocked) and picks the tapped one up; Place and Cancel end edit mode (no window).
 `CueSprites` draws its pictures in code (signed distance shapes), so there are no art files for them.
-v0.42.0 tap feedback: `PlacementSystem.BuildingTapped` (raised for any building tapped in Idle/Selected mode, before the tap is handled) drives `TownEffects.OnBuildingTapped`: a gentle `PopAnimator` squash (`tapPopStrength`), `TapGlow` (a soft white rim made from offset sprite copies like `SelectionOutline`, 0.6 s), `DustPuffs` (a dozen cloud sprites drifting out from the footprint's front edges) and `TapPill` (a dark name pill under the building, shown for everything except factories and farms, which open their own window; homes add "Happiness N", happiness decorations "+N happiness"). Bump, glow and dust are skipped with Reduce motion. `CueSprites.Puff` and `CueSprites.Pill` are drawn in code too. Device check needed: how the glow, dust and pill look and feel on a phone.
+v0.42.0 tap feedback: `PlacementSystem.BuildingTapped` (raised for any building tapped in Idle/Selected mode, before the tap is handled) drives `TownEffects.OnBuildingTapped`: a gentle `PopAnimator` squash (`tapPopStrength`), `TapGlow` (a soft white rim made from offset sprite copies like `SelectionOutline`, 0.6 s; homes and decorations only), `DustPuffs` (a dozen cloud sprites drifting out from the footprint's front edges) and `TapPill` (a dark name pill under the building, shown for everything except factories and farms, which open their own window; homes add "Happiness N", happiness decorations "+N happiness"). Bump, glow and dust are skipped with Reduce motion. `CueSprites.Puff` and `CueSprites.Pill` are drawn in code too. Device check needed: how the glow, dust and pill look and feel on a phone.
 v0.41.1: the products moved to their own wooden tray (`Root/Products`) under a shorter window; empty baskets show no
 ring; the +1 slot price is a coin pill. `DroppedArtFitter` (version 2) also resets a picture that is normal-size again
 to 128 px per cell and the importer's pivot (`AiArtImporter.TryStandardSettings`): before, a normal picture that replaced
