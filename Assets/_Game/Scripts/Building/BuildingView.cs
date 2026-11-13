@@ -12,19 +12,21 @@ namespace TownBuilder
         private readonly Vector2[] _silhouette = new Vector2[6];
 
         /// <summary>How high a picked-up building rises (world units).</summary>
-        public const float LiftHeight = 0.28f;
+        public const float LiftHeight = 0.14f;
         private const int LiftedSortingOrder = 1000;
 
         // Lift / put-down motion, measured from the reference recording: a quick jump past the final height that settles back
         // (and a small crouch-and-stretch pop on top), and a quick drop that dips into the ground and rebounds when it lands.
         // Times in seconds, values as a share of LiftHeight; ease 0 = out, 1 = smooth, 2 = in.
-        private static readonly float[] RaiseTimes = { 0f, 0.08f, 0.18f, 0.30f };
-        private static readonly float[] RaiseTo = { 0f, 1.9f, 0.85f, 1f };
+        private static readonly float[] RaiseTimes = { 0f, 0.10f, 0.26f, 0.42f };
+        private static readonly float[] RaiseTo = { 0f, 0.75f, 1.12f, 1f };
         private static readonly int[] RaiseEase = { 1, 0, 1, 1 };
-        private static readonly float[] LowerTimes = { 0f, 0.09f, 0.17f, 0.26f };
-        private static readonly float[] LowerTo = { 1f, -0.28f, 0.1f, 0f };
-        private static readonly int[] LowerEase = { 1, 2, 0, 1 };
-        private const float LandingTime = 0.085f;
+        private static readonly float[] LowerTimes = { 0f, 0.12f, 0.26f, 0.42f };
+        private static readonly float[] LowerTo = { 1f, -0.3f, -0.12f, 0f };
+        private static readonly int[] LowerEase = { 1, 1, 1, 1 };
+        /// <summary>Longest frame the motion counts for: the Editor hitches when the first lift builds its pictures.</summary>
+        public const float MaxFrameSeconds = 1f / 30f;
+        private const float LandingTime = 0.11f;
 
         private Vector3 _anchor;
         private float _lift;
@@ -124,14 +126,14 @@ namespace TownBuilder
             _motionAge = 0f;
             _landed = false;
             _from[0] = _lift / LiftHeight; // carries on from wherever it is
-            if (lifted) PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.18f, 0.45f); // crouch, then stretch up
+            if (lifted) PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.06f, 0.35f); // crouch, then stretch up
             ApplyLift();
         }
 
         private void Update()
         {
             if (_motionAge < 0f) return;
-            _motionAge += Time.unscaledDeltaTime;
+            _motionAge += Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds); // a slow frame must not swallow the whole bump
             float ratio;
             if (_lifted)
             {
@@ -144,7 +146,7 @@ namespace TownBuilder
                 if (!_landed && _motionAge >= LandingTime)
                 {
                     _landed = true;
-                    PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.20f, 0.45f); // lands: squash and settle
+                    PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.07f, 0.35f); // lands: squash and settle
                 }
 
                 if (_motionAge >= LowerTimes[LowerTimes.Length - 1]) { ratio = 0f; _motionAge = -1f; }

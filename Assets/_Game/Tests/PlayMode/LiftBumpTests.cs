@@ -84,11 +84,17 @@ namespace TownBuilder.Tests
             // 1. Long press: the lift jumps PAST its height (bump) and the building squashes.
             var lift = new Samples();
             scene.Placement.LongPressAt(Camera.main.WorldToScreenPoint(view.Anchor + new Vector3(0f, 0.3f, 0f)));
+            var arrowNames = new[] { "ArrowFrontLeft", "ArrowFrontRight", "ArrowBackLeft", "ArrowBackRight" };
+            var arrows = arrowNames.Select(n => GameObject.Find(n)).ToArray();
+            Assert.IsTrue(arrows.All(a => a != null && a.GetComponent<SpriteRenderer>().enabled), "an arrow outside each of the 4 edges");
+            var groundY = arrows.Select(a => a.transform.position.y).ToArray();
             yield return Record(view, 0.6f, lift);
+            for (int i = 0; i < arrows.Length; i++)
+                Assert.AreEqual(BuildingView.LiftHeight, arrows[i].transform.position.y - groundY[i], 0.002f, arrowNames[i] + " rides with the lifted building");
             Debug.Log($"[Bump] lift: max={lift.MaxLift:F3} (height {BuildingView.LiftHeight}) scaleDelta={lift.MaxScaleDelta:F3} pop={lift.PopSeen}");
-            Assert.Greater(lift.MaxLift, BuildingView.LiftHeight * 1.2f, "the lift jumps past its final height");
+            Assert.GreaterOrEqual(lift.MaxLift, BuildingView.LiftHeight * 1.05f, "the lift eases just past its height");
             Assert.IsTrue(lift.PopSeen, "the lift squashes");
-            Assert.Greater(lift.MaxScaleDelta, 0.09f, "a visible squash");
+            Assert.Greater(lift.MaxScaleDelta, 0.02f, "a small squash");
             Assert.AreEqual(BuildingView.LiftHeight, view.transform.position.y - view.Anchor.y, 0.001f);
 
             // 2. Place on the SAME spot: it bumps down just the same.
@@ -97,9 +103,9 @@ namespace TownBuilder.Tests
             yield return Record(view, 0.7f, same);
             Debug.Log($"[Bump] same spot: min={same.MinLift:F3} scaleDelta={same.MaxScaleDelta:F3} pop={same.PopSeen}");
             Assert.AreEqual(origin, placed.Origin);
-            Assert.Less(same.MinLift, -0.04f, "dips into the ground when it lands");
+            Assert.Less(same.MinLift, -0.015f, "dips into the ground when it lands");
             Assert.IsTrue(same.PopSeen, "lands with a squash");
-            Assert.Greater(same.MaxScaleDelta, 0.12f, "stronger than the plain moved pop (0.105)");
+            Assert.Greater(same.MaxScaleDelta, 0.03f, "a small squash");
             Assert.AreEqual(0f, view.transform.position.y - view.Anchor.y, 0.001f);
             Assert.AreEqual(1f, view.transform.localScale.x, 0.001f);
 

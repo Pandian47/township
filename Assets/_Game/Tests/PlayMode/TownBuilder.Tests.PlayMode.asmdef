@@ -5,6 +5,7 @@
         "TownBuilder.Domain",
         "TownBuilder.Runtime",
         "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner"
     ],
     "includePlatforms": [],

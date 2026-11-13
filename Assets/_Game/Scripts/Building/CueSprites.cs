@@ -31,6 +31,14 @@ namespace TownBuilder
         /// <summary>A solid isometric diamond with softened edges, pivot in the middle. Tint it.</summary>
         public static Sprite Shadow => _shadow != null ? _shadow : (_shadow = MakeShadow());
 
+        /// <summary>Builds every picture now, so the first lift does not hitch while they are drawn.</summary>
+        public static void Warm()
+        {
+            _ = CornerArrow;
+            _ = UpArrow;
+            _ = Shadow;
+        }
+
         // ------------------------------------------------------------------ Corner arrow
 
         private static Sprite MakeCorner()

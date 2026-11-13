@@ -52,7 +52,7 @@ namespace TownBuilder
         {
             if (_age < 0f) { enabled = false; return; }
 
-            _age += Time.unscaledDeltaTime;
+            _age += Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds);
             float k = _age / _duration;
             if (k >= 1f)
             {

@@ -380,8 +380,8 @@ selected building that has no window of its own; a building with a window (facto
 construction) shows just the window. Long press goes straight to `Mode.Moving` ("Edit mode": pill `editModePill`,
 placement bar with `removeEditButton`); `PlacementSystem.OnLongPressed` suppresses `StateChanged` for the in-between
 Selected state so the window never flashes; `RemoveSelected` also works in Moving (it puts the building back first).
-v0.42.0 edit-mode look: `BuildingView.SetLifted` raises a picked-up building (jumps past its height and settles in 0.3 s with a crouch-and-stretch
-`PopAnimator` squash; putting it down drops quickly, dips into the ground and rebounds with a landing squash; times measured from
+v0.42.0 edit-mode look: `BuildingView.SetLifted` raises a picked-up building (about 75% of the way up in 0.1 s, easing just past its height and settling by 0.4 s, with a small
+`PopAnimator` squash; putting it down falls in 0.12 s, dips about a third of the height into the ground and eases back out smoothly with a small landing squash; times measured from
 the reference recording; drawn in front, Anchor stays on the ground; instant with Reduce motion). `FootprintHighlighter.ShowEdit` draws one soft diamond shadow and a lime
 (red when blocked) corner arrow under each lower edge instead of cell tiles. `PointerInput.LongPressProgress` drives
 `LiftCue`, the yellow arrow above the building during the hold. Tapping another building in edit mode places the held one

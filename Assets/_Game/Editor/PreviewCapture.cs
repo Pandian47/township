@@ -178,7 +178,7 @@ namespace TownBuilder.EditorTools
                 if (hud == HudState.Lift)
                 {
                     mill.SetLifted(true);
-                    highlighter.ShowEdit(millOrigin, mill.Definition.FootprintSize, true, new Color(0.04f, 0.2f, 0f, 0.5f), new Color(1f, 0.3f, 0.3f, 0.6f));
+                    highlighter.ShowEdit(millOrigin, mill.Definition.FootprintSize, true, new Color(0.04f, 0.2f, 0f, 0.5f), new Color(1f, 0.3f, 0.3f, 0.6f), mill);
                     var hudCanvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
                     Find(hudCanvas, "PlacementActionBar").SetActive(true);
                     Find(hudCanvas, "EditModePill").SetActive(true);

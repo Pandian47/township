@@ -114,6 +114,8 @@ namespace TownBuilder
             EnterIdle();
         }
 
+        private void Awake() => CueSprites.Warm();
+
         private void OnEnable()
         {
             if (pointerInput == null) return;
@@ -441,7 +443,7 @@ namespace TownBuilder
 
             _preview.SetAnchor(grid.FootprintAnchorWorld(_previewOrigin));
             _preview.SetTint(valid ? previewValidTint : previewInvalidTint);
-            highlighter.ShowEdit(_previewOrigin, PreviewSize, valid, liftShadowColor, cellInvalidColor);
+            highlighter.ShowEdit(_previewOrigin, PreviewSize, valid, liftShadowColor, cellInvalidColor, _preview);
             StateChanged?.Invoke();
         }
 
