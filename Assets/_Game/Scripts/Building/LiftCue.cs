@@ -32,9 +32,11 @@ namespace TownBuilder
             float k = Mathf.Clamp01((progress - 0.15f) / 0.85f);
             var bounds = view.SpriteRenderer.bounds;
             float bob = MotionPreferences.ReduceMotion ? 0f : Mathf.Sin(Time.unscaledTime * 9f) * 0.04f;
-            transform.position = new Vector3(bounds.center.x, bounds.max.y - bounds.size.y * 0.12f + bob, 0f);
+            transform.position = new Vector3(bounds.center.x, bounds.max.y - bounds.size.y * 0.25f + bob, 0f);
+            // About 40% of the building's height (the arrow in the reference is that big next to its building).
+            float size = Mathf.Clamp(bounds.size.y * 0.4f, 0.9f, 2.4f) / 1.1f;
             float stretch = MotionPreferences.ReduceMotion ? 1f : 0.45f + 0.55f * k;
-            transform.localScale = new Vector3(0.85f + 0.15f * k, stretch, 1f);
+            transform.localScale = new Vector3(size * (0.85f + 0.15f * k), size * stretch, 1f);
             _renderer.color = new Color(1f, 1f, 1f, Mathf.Clamp01(k * 1.6f));
             _renderer.enabled = k > 0f;
         }

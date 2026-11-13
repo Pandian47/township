@@ -13,16 +13,25 @@ namespace TownBuilder
 
         /// <summary>How high a picked-up building rises (world units).</summary>
         public const float LiftHeight = 0.28f;
-        private const float RaiseSeconds = 0.26f;
-        private const float LowerSeconds = 0.12f;
         private const int LiftedSortingOrder = 1000;
+
+        // Lift / put-down motion, measured from the reference recording: a quick jump past the final height that settles back
+        // (and a small crouch-and-stretch pop on top), and a quick drop that dips into the ground and rebounds when it lands.
+        // Times in seconds, values as a share of LiftHeight; ease 0 = out, 1 = smooth, 2 = in.
+        private static readonly float[] RaiseTimes = { 0f, 0.08f, 0.18f, 0.30f };
+        private static readonly float[] RaiseTo = { 0f, 1.9f, 0.85f, 1f };
+        private static readonly int[] RaiseEase = { 1, 0, 1, 1 };
+        private static readonly float[] LowerTimes = { 0f, 0.09f, 0.17f, 0.26f };
+        private static readonly float[] LowerTo = { 1f, -0.28f, 0.1f, 0f };
+        private static readonly int[] LowerEase = { 1, 2, 0, 1 };
+        private const float LandingTime = 0.085f;
 
         private Vector3 _anchor;
         private float _lift;
-        private float _liftTarget;
-        private float _liftFrom;
-        private float _liftAge = 1f;
-        private float _liftSeconds = RaiseSeconds;
+        private bool _lifted;
+        private float _motionAge = -1f;
+        private bool _landed;
+        private readonly float[] _from = new float[4];
         private int _baseSortingOrder;
         private bool _orderRaised;
 
@@ -30,7 +39,7 @@ namespace TownBuilder
         public Vector3 Anchor => _anchor;
 
         /// <summary>True while the building is picked up (edit mode).</summary>
-        public bool Lifted => _liftTarget > 0f;
+        public bool Lifted => _lifted;
 
         public string InstanceId { get; private set; }
         public BuildingDefinition Definition { get; private set; }
@@ -102,36 +111,71 @@ namespace TownBuilder
         /// </summary>
         public void SetLifted(bool lifted)
         {
-            float target = lifted ? LiftHeight : 0f;
-            if (Mathf.Approximately(target, _liftTarget) && _liftAge >= 1f) return;
-            _liftTarget = target;
-            _liftFrom = _lift;
-            _liftAge = 0f;
-            _liftSeconds = lifted ? RaiseSeconds : LowerSeconds;
+            if (lifted == _lifted && _motionAge < 0f) return;
+            _lifted = lifted;
             if (MotionPreferences.ReduceMotion || !isActiveAndEnabled)
             {
-                _lift = _liftTarget;
-                _liftAge = 1f;
+                _lift = lifted ? LiftHeight : 0f;
+                _motionAge = -1f;
+                ApplyLift();
+                return;
             }
 
+            _motionAge = 0f;
+            _landed = false;
+            _from[0] = _lift / LiftHeight; // carries on from wherever it is
+            if (lifted) PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.18f, 0.45f); // crouch, then stretch up
             ApplyLift();
         }
 
         private void Update()
         {
-            if (_liftAge >= 1f) return;
-            _liftAge = Mathf.Min(1f, _liftAge + Time.unscaledDeltaTime / _liftSeconds);
-            float t = _liftAge - 1f;
-            // Rising: ease-out-back, so it jumps up past its height and settles (the "bump"). Lowering: plain ease-out.
-            float e = _liftTarget > 0f ? 1f + 3.2f * t * t * t + 2.2f * t * t : 1f - t * t;
-            _lift = Mathf.LerpUnclamped(_liftFrom, _liftTarget, e);
+            if (_motionAge < 0f) return;
+            _motionAge += Time.unscaledDeltaTime;
+            float ratio;
+            if (_lifted)
+            {
+                ratio = Evaluate(_motionAge, RaiseTimes, RaiseTo, RaiseEase, _from[0]);
+                if (_motionAge >= RaiseTimes[RaiseTimes.Length - 1]) { ratio = 1f; _motionAge = -1f; }
+            }
+            else
+            {
+                ratio = Evaluate(_motionAge, LowerTimes, LowerTo, LowerEase, _from[0]);
+                if (!_landed && _motionAge >= LandingTime)
+                {
+                    _landed = true;
+                    PopAnimator.Play(transform, PopAnimator.Style.Squash, 0.20f, 0.45f); // lands: squash and settle
+                }
+
+                if (_motionAge >= LowerTimes[LowerTimes.Length - 1]) { ratio = 0f; _motionAge = -1f; }
+            }
+
+            _lift = ratio * LiftHeight;
             ApplyLift();
+        }
+
+        private static float Evaluate(float t, float[] times, float[] to, int[] ease, float start)
+        {
+            float previous = start;
+            for (int i = 1; i < times.Length; i++)
+            {
+                if (t <= times[i])
+                {
+                    float u = Mathf.Clamp01((t - times[i - 1]) / (times[i] - times[i - 1]));
+                    float e = ease[i] == 0 ? 1f - (1f - u) * (1f - u) : ease[i] == 2 ? u * u : u * u * (3f - 2f * u);
+                    return Mathf.Lerp(previous, to[i], e);
+                }
+
+                previous = to[i];
+            }
+
+            return to[to.Length - 1];
         }
 
         private void ApplyLift()
         {
             transform.position = new Vector3(_anchor.x, _anchor.y + _lift, 0f);
-            bool raise = _lift > 0.0001f || _liftTarget > 0f;
+            bool raise = _motionAge >= 0f || _lift > 0.0001f || _lifted;
             if (raise && !_orderRaised)
             {
                 _baseSortingOrder = spriteRenderer.sortingOrder;

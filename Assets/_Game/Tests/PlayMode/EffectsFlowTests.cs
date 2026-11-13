@@ -115,9 +115,11 @@ namespace TownBuilder.Tests
             Assert.IsTrue(scene.Placement.BeginMoveSelected());
             Assert.IsFalse(outline.IsShowing, "no outline while moving (the preview tint shows validity)");
 
-            scene.Placement.Cancel(); // back to Selected
-            Assert.IsTrue(outline.IsShowing);
+            scene.Placement.Cancel(); // edit mode ends (v0.42.0): back to Idle, no outline
+            Assert.IsFalse(outline.IsShowing);
 
+            scene.Placement.SelectBuilding(hall);
+            Assert.IsTrue(outline.IsShowing);
             scene.Placement.Cancel(); // Idle
             Assert.IsFalse(outline.IsShowing);
             yield return null;
