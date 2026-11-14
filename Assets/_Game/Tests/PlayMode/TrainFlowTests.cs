@@ -98,7 +98,7 @@ namespace TownBuilder.Tests
             Assert.AreEqual(stationDef.Sprite, view.SpriteRenderer.sprite, "the station picture never changes");
             Assert.IsTrue(mover.IsDeparting, "the train pulls away along the railway");
             yield return new WaitForSecondsRealtime(0.3f);
-            Assert.Greater(mover.CurrentY, 17f, "moving towards the far end of the map");
+            Assert.Greater(mover.CurrentY, mover.StopY, "moving towards the far end of the map");
             yield return new WaitForSecondsRealtime(0.6f);
             Assert.IsFalse(mover.IsMoving, "gone");
             Assert.IsFalse(mover.IsVisible, "no train at the station while it's away");
@@ -120,6 +120,61 @@ namespace TownBuilder.Tests
             yield return null;
             Assert.IsTrue(Object.FindAnyObjectByType<TrainMover>().IsStandingAtPlatform, "and it stands at the platform on load");
             Assert.AreEqual(0, scene.Train.Train.FilledCount, "with fresh crates");
+        }
+
+        [UnityTest]
+        public IEnumerator Wagons_ShowTheirCrates_BlueWhenArriving_RedStatesAtTheStation_ClosedWhenLoaded()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var train = scene.Train;
+            var mover = Object.FindAnyObjectByType<TrainMover>();
+            mover.TravelSeconds = 1.0f;
+            scene.Progress.AddXp(10_000);
+            yield return new WaitForSecondsRealtime(0.35f);
+
+            // Rolling in: one open blue wagon per crate, each carrying the item its crate asks for.
+            Assert.IsTrue(mover.IsArriving);
+            int count = train.Train.Crates.Count;
+            Assert.Greater(count, 1);
+            Assert.AreEqual(count, mover.WagonCount, "one wagon per crate");
+            for (int i = 0; i < count; i++) Assert.AreEqual(TrainSprites.WagonLook.Cargo, mover.LookOfWagon(i));
+            Assert.IsTrue(Enumerable.Range(0, count).Any(i => mover.IconOfWagon(i) != null), "the wagons carry their items");
+
+            // Standing at the station: red wagons, open (empty) while the items are missing, with a check once the barn has them.
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.IsTrue(mover.IsStandingAtPlatform);
+            Assert.Less(mover.transform.Find("Wagon_0").localScale.x, 0.7f, "the wagons are drawn small enough to sit on the narrow track");
+            Assert.Less(mover.transform.Find("Locomotive").localScale.x, 0.7f, "and so is the locomotive");
+            for (int i = 0; i < count; i++)
+                Assert.AreEqual(train.HasItemsFor(i) ? TrainSprites.WagonLook.Available : TrainSprites.WagonLook.Empty, mover.LookOfWagon(i), "wagon " + i);
+
+            var first = train.Train.Crates[0];
+            scene.Inventory.Restore(first.ItemId, 0);
+            while (!train.HasItemsFor(0)) scene.Inventory.TryAdd(first.ItemId, 1);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(TrainSprites.WagonLook.Available, mover.LookOfWagon(0), "the barn has the items: a green check");
+
+            // Loaded: the wagon is closed with a green lid. The others are untouched.
+            Assert.AreEqual(CrateFillResult.Filled, train.Fill(0));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(0));
+            for (int i = 1; i < count; i++) Assert.AreNotEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(i));
+            // The green lid drops onto the open box, bounces once and the closed picture takes over.
+            Assert.IsTrue(mover.IsCapFalling(0), "the lid is falling onto the loaded wagon");
+            Assert.IsFalse(mover.IsCapFalling(1), "only the loaded wagon gets a lid");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.IsFalse(mover.IsCapFalling(0), "the lid has landed");
+            Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(0));
+
+            // Sending it off: the wagons keep their looks while it pulls away (the crates are cleared by then).
+            Assert.IsTrue(train.SendOff());
+            yield return null;
+            Assert.IsTrue(mover.IsDeparting);
+            Assert.AreEqual(count, mover.WagonCount);
+            Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(0));
         }
 
         [UnityTest]

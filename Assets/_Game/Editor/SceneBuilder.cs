@@ -332,7 +332,14 @@ namespace TownBuilder.EditorTools
                 .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var mover = Go("TrainMover", world.transform).AddComponent<TrainMover>();
             Wire(mover, ("grid", isoGrid), ("train", train),
-                ("trainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainSpritePath)));
+                ("trainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainSpritePath)),
+                // Optional: the locomotive on its own (train_engine.png through the art importer). Without it the engine is cut from the train picture.
+                ("engineSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainEngineSpritePath)),
+                // Optional: the wagon pictures (train_wagon_*.png through the art importer). Without them the wagons are drawn in code.
+                ("wagonEmpty", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonEmptyPath)),
+                ("wagonAvailable", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonAvailablePath)),
+                ("wagonLoaded", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonLoadedPath)),
+                ("wagonCap", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonCapPath)));
             SetInt(mover, "railColumn", ProjectSetup.RailColumn);
             SetFloat(mover, "stopY", ProjectSetup.TrainStationOrigin.y + (ProjectSetup.TrainStationHeight - PlaceholderArtGenerator.TrainLengthCells) * 0.5f);
             var land = Go("LandController", systems.transform).AddComponent<LandController>();

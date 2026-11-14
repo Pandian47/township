@@ -1628,6 +1628,14 @@ namespace TownBuilder.EditorTools
         }
 
         public const string TrainSpritePath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train.png";
+
+        /// <summary>The locomotive on its own (made by the art importer from train_engine.png; there is no placeholder, the engine is then cut from the train picture).</summary>
+        public const string WagonEmptyPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_empty.png";
+        public const string WagonAvailablePath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_available.png";
+        public const string WagonLoadedPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_loaded.png";
+        public const string WagonCapPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_cap.png";
+
+        public const string TrainEngineSpritePath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine.png";
         public const int TrainLengthCells = 5;
 
         /// <summary>

@@ -209,6 +209,37 @@ namespace TownBuilder.EditorTools
                 MotionPreferences.ReduceMotion = reduce;
             }
 
+            if (hud == HudState.Station || hud == HudState.StationArriving)
+            {
+                // The Train Station on its own with its 2 x 3 footprint cells under it (red), the camera close: shows how a new picture
+                // lines up with the grid and the railway.
+                var station = UnityEngine.Object.FindObjectsByType<BuildingView>().First(v => v.Definition != null && v.Definition.Id == "train_station");
+                foreach (var v in UnityEngine.Object.FindObjectsByType<BuildingView>())
+                    if (v != station) v.gameObject.SetActive(false);
+                var stationCanvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+                if (stationCanvas != null) stationCanvas.gameObject.SetActive(false);
+                var stationDef = station.Definition;
+                highlighter.Show(new GridCoord(10, 18), stationDef.FootprintSize, new Color(1f, 0.15f, 0.15f, 0.4f));
+                var sb = station.SpriteRenderer.bounds;
+                cam.transform.position = new Vector3(sb.center.x, sb.center.y - 0.2f, -10f);
+                cam.orthographicSize = 2.6f;
+
+                // The train beside it: standing (wagon looks: loaded, loaded, items ready, missing, missing) or arriving (blue wagons).
+                var mover = UnityEngine.Object.FindAnyObjectByType<TrainMover>();
+                if (mover != null)
+                {
+                    if (hud == HudState.StationArriving)
+                    {
+                        var icons = content.Materials.Where(m => m != null && m.Icon != null).Select(m => m.Icon)
+                            .Concat(content.Crops.Where(c => c != null && !c.GrowsOnTree).Select(c => c.Icon)).Take(5).ToArray();
+                        mover.PreviewAt(mover.StopY - 2.5f, arriving: true, icons: icons);
+                    }
+                    else mover.PreviewAt(mover.StopY);
+                    cam.orthographicSize = 4.6f;
+                    cam.transform.position += new Vector3(-1.2f, 0.4f, 0f);
+                }
+            }
+
             if (hud == HudState.Autumn || hud == HudState.Winter)
                 UnityEngine.Object.FindAnyObjectByType<SeasonController>()?.Apply(hud == HudState.Autumn ? Season.Autumn : Season.Winter, cam);
             Render(cam, outputPath);
@@ -218,7 +249,7 @@ namespace TownBuilder.EditorTools
             return outputPath;
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap }
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving }
 
         /// <summary>
         /// Command line (v0.37.0): animation frames of the Feed Mill, idle then working, into &lt;-previewOut&gt;/MillLife
@@ -341,6 +372,8 @@ namespace TownBuilder.EditorTools
                 Capture(Path.Combine(folder, "Preview_Town_Lift.png"), HudState.Lift);
                 Capture(Path.Combine(folder, "Preview_Town_Hold.png"), HudState.Hold);
                 Capture(Path.Combine(folder, "Preview_Town_Tap.png"), HudState.Tap);
+                Capture(Path.Combine(folder, "Preview_Town_Station.png"), HudState.Station);
+                Capture(Path.Combine(folder, "Preview_Town_StationArriving.png"), HudState.StationArriving);
             }
             catch (Exception e)
             {

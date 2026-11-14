@@ -43,6 +43,12 @@ namespace TownBuilder.EditorTools
             /// (bits of neighbouring objects at the edges are dropped), trimmed, at most <see cref="Spec.Width"/> px.
             /// </summary>
             Ui,
+            /// <summary>
+            /// One of several pictures drawn on the SAME canvas (a wagon with and without its lid): background removed, nothing trimmed,
+            /// the whole canvas scaled to <see cref="Spec.Width"/> px wide, so the layers still line up when drawn on top of each other.
+            /// The pivot is the wagon's ground centre.
+            /// </summary>
+            Layer,
         }
 
         private sealed class Spec
@@ -95,6 +101,13 @@ namespace TownBuilder.EditorTools
             new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Building, 320, 2, 3) { NudgeCells = new Vector2(0.45f, 0f) },
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
+            // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
+            new Spec("train_engine", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
+            // v0.42.0: the train's wagons, one picture per state, all on the same canvas (see TrainMover).
+            new Spec("train_wagon_empty", Art + "/Vehicles/PH_Vehicle_wagon_empty.png", Kind.Layer, 213),
+            new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
+            new Spec("train_wagon_loaded", Art + "/Vehicles/PH_Vehicle_wagon_loaded.png", Kind.Layer, 213),
+            new Spec("train_wagon_cap", Art + "/Vehicles/PH_Vehicle_wagon_cap.png", Kind.Layer, 213),
             new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128),
             new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256),
             new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256),
@@ -371,12 +384,22 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>Ground centre of the wagon on its 426 x 401 canvas (share of width from the left, share of height from the bottom).</summary>
+        private static readonly Vector2 WagonPivot = new Vector2(0.52f, 0.29f);
+
         private static Img Process(Img src, Spec spec)
         {
             if (spec.Kind == Kind.Tile) return MakeIsoTile(src, spec.Width, spec.TileZoom);
             if (spec.Kind == Kind.IsoRail) return MakeRailTile(KeyBackground(src), spec.Width);
 
             var keyed = KeyBackground(src, !spec.NoFringeFix);
+            if (spec.Kind == Kind.Layer)
+            {
+                int outW = spec.Width, outH = Mathf.RoundToInt(src.H * (outW / (float)src.W));
+                spec.Pivot = WagonPivot;
+                return Resample(keyed, 0, 0, src.W, src.H, outW, outH);
+            }
+
             if (spec.Kind == Kind.Ui) KeepLargestShape(keyed);
             if (!FindBounds(keyed, out int minX, out int maxX, out int minY, out int maxY))
                 throw new InvalidOperationException($"{spec.Source}: no object found on the background");
@@ -759,27 +782,40 @@ namespace TownBuilder.EditorTools
             double angle = 0.5 * Math.Atan2(2 * cxy, cxx - cyy);
             var along = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
             if (along.x > 0f) along = -along; // grid +Y on screen = up-left (texture rows go up)
-            var across = new Vector2(-along.x, along.y); // the other isometric axis (mirror image)
+
+            // A track drawn straight up or sideways (top-down, with two rails and loose sleepers) is mapped onto the diamond as it is:
+            // its "across" axis is the true perpendicular. A track already drawn along an isometric diagonal uses the mirror image
+            // of its direction as the other isometric axis.
+            bool topDown = Mathf.Abs(along.x) < 0.25f || Mathf.Abs(along.y) < 0.25f;
+            var across = topDown ? new Vector2(-along.y, along.x) : new Vector2(-along.x, along.y);
             var centre = new Vector2((float)mx, (float)my);
 
-            // 2) Width of the track bed along the "across" axis, measured at the centre.
-            float Extent(Vector2 dir)
+            // 2) Width of the track bed along the "across" axis. Rails and sleepers leave gaps, so look past them and take the widest row.
+            float gapTolerance = Mathf.Max(6f, Mathf.Min(src.W, src.H) * 0.15f);
+            float Extent(Vector2 from, Vector2 dir)
             {
                 int gap = 0;
                 float last = 0f;
                 for (float t = 0; t < src.W; t += 1f)
                 {
-                    var p = centre + dir * t;
+                    var p = from + dir * t;
                     int x = Mathf.RoundToInt(p.x), y = Mathf.RoundToInt(p.y);
                     if (x < 0 || y < 0 || x >= src.W || y >= src.H) break;
                     if (src[x, y].a > 0.5f) { last = t; gap = 0; }
-                    else if (++gap > 6) break;
+                    else if (++gap > gapTolerance) break;
                 }
 
                 return last;
             }
 
-            float plus = Extent(across), minus = Extent(-across);
+            float plus = Extent(centre, across), minus = Extent(centre, -across);
+            for (float off = -Mathf.Min(src.W, src.H) * 0.45f; off <= Mathf.Min(src.W, src.H) * 0.45f; off += 6f)
+            {
+                var from = centre + along * off;
+                plus = Mathf.Max(plus, Extent(from, across));
+                minus = Mathf.Max(minus, Extent(from, -across));
+            }
+
             centre += across * ((plus - minus) * 0.5f);
             float cell = (plus + minus) / RailBandShare;
 
@@ -812,6 +848,28 @@ namespace TownBuilder.EditorTools
 
             float alongLength = bestLag > 0 ? Mathf.Max(1, Mathf.Round(cell / bestLag)) * bestLag : cell;
 
+            // Slide the cut along the track so the tile's two ends fall in the gap between two sleepers (no sliver of a sleeper at the
+            // edge). Both ends have the same phase because the segment is a whole number of sleepers long.
+            if (bestLag > 0)
+            {
+                int half = samples / 2, window = Mathf.Max(2, bestLag / 6), bestShift = 0;
+                float bestScore = float.MaxValue;
+                for (int shift = 0; shift < bestLag; shift++)
+                {
+                    float score = 0f;
+                    int index = half - (int)(alongLength * 0.5f) + shift;
+                    for (int w = -window; w <= window; w++)
+                    {
+                        int k = index + w;
+                        if (k >= 0 && k < samples && lum[k] > 0f) score += 1f;
+                    }
+
+                    if (score < bestScore) { bestScore = score; bestShift = shift; }
+                }
+
+                centre += along * bestShift;
+            }
+
             // 4) Sample the diamond: tile pixel → grid (gx across, gy along) → source point.
             int height = width / 2;
             var tile = new Img(width, height);
@@ -836,6 +894,17 @@ namespace TownBuilder.EditorTools
                 if (inside == 0) continue;
                 var c = sum / (ss * ss);
                 tile[x, y] = c.a > 0.001f ? new Color(c.r / c.a, c.g / c.a, c.b / c.a, c.a) : Color.clear;
+            }
+
+            // 5) Magenta fringe: the background key leaves a purple tint on soft edges and in the pink drop shadow. Pull the tint out
+            //    (a pixel more red and blue than green loses the excess) and drop the faintest pixels.
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var c = tile[x, y];
+                if (c.a < 0.35f) { tile[x, y] = Color.clear; continue; }
+                float tint = Mathf.Min(c.r, c.b) - c.g;
+                if (tint > 0f) tile[x, y] = new Color(c.r - tint, c.g, c.b - tint, c.a);
             }
 
             Debug.Log($"[AiArt] rail: direction {along}, bed {plus + minus:0} px, cell {cell:0} px, sleeper period {bestLag} px, segment {alongLength:0} px");

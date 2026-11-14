@@ -246,13 +246,39 @@ Background: plain solid flat magenta (#FF00FF).
 
 ## Railway
 
-### Rail texture → `rail.png` (optional; turned into the isometric rail tile)
+### Rail piece, isometric → `rail.png` (v0.42.0, turned into the isometric rail tile)
+
+Draw the track already in the game's isometric view (not top-down) and give it a low gravel bed with many small sleepers, so it
+reads as a fine, solid line on the map. The importer cuts one cell (a whole number of sleepers) and tiles it along the grid.
+
+```
+Create an original 2D isometric mobile farming game asset: a straight piece of railway track, long enough to show at least 10 small sleepers, entirely visible and not cropped at any edge.
+Style: colorful premium cartoon game art, the same style as the cottage, clean shapes with a thin darker outline, soft shading, not pixel art, not photorealistic.
+Content: two shiny steel rails on about 10 to 12 small, evenly spaced, dark brown wooden sleepers, on a low strip of light gravel. Nothing else: no grass, no ground, no shadow outside the track, no text.
+View: exact 2:1 isometric angle, orthographic. The rails run diagonally from the upper left to the lower right (sloping down to the right at the same angle as an isometric ground diamond edge); the sleepers lie across the rails along the other isometric axis (sloping up to the right).
+Background: plain solid flat magenta (#FF00FF), no gradient. The track itself must contain no pink or magenta.
+```
+
+### Older version: top-down rail texture → `rail.png` (the importer still accepts it)
 
 ```
 Create a seamless tileable square texture seen straight from above (top-down, flat, no perspective): a single railway track running exactly vertically through the middle, two steel rails on dark wooden sleepers on a light gravel bed, with short green grass on both sides. Cartoon game style matching the cottage, no text. Top and bottom edges must tile seamlessly.
 ```
 
-## Milestone 6 step 2: the moving train → `train.png`
+## The locomotive on its own → `train_engine.png` (v0.42.0)
+
+The train is a locomotive plus one drawn wagon per crate (each wagon shows what its crate needs), so the locomotive is a separate
+picture. It drives towards the **upper left** and is about two tiles long.
+
+```
+Same art style, angle, lighting and outline as the cottage. Create a cartoon steam locomotive on its own, seen from the exact 2:1 isometric angle, pointing towards the upper left, about 2 tiles long: a red boiler with a gold chimney and gold bands, a blue cab roof, big red wheels with a connecting rod, a small coal tender or cab at the back. No wagons, no rails, no ground, no smoke, no shadow outside the object, no text or lettering.
+Single object, centered, fully visible, nothing cropped.
+Background: plain solid flat magenta (#FF00FF), no gradient. The locomotive itself must contain no pink or magenta.
+```
+
+Save it as `train_engine.png` next to the other pictures and run the art importer on that folder (or on a folder holding just this file).
+
+## Milestone 6 step 2: the moving train → `train.png` (older; only used when there is no `train_engine.png`)
 
 The train drives along the railway towards the **upper left**. It must be one straight line of cars seen from the
 same 2:1 isometric angle, with the locomotive at the **upper-left** end.
