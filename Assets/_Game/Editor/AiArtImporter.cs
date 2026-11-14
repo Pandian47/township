@@ -98,7 +98,7 @@ namespace TownBuilder.EditorTools
             new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 256),
             new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256),
             // The platform deck is a little deeper than the 2x3 footprint: shift the picture away from the railway (grid +X).
-            new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Building, 320, 2, 3) { NudgeCells = new Vector2(0.45f, 0f) },
+            new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 320, 2, 3) { NudgeCells = new Vector2(0.45f, 0f) },
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
