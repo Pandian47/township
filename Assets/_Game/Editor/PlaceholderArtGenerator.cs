@@ -2559,12 +2559,12 @@ namespace TownBuilder.EditorTools
         }
 
         /// <summary>Standard import settings for every world sprite (see Documentation/AssetImportGuide.md).</summary>
-        public static void ConfigureSpriteImporter(string assetPath, Vector2 pivot, SpriteMeshType meshType)
+        public static void ConfigureSpriteImporter(string assetPath, Vector2 pivot, SpriteMeshType meshType, float pixelsPerUnit = 0f)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(assetPath);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = ArtConventions.PixelsPerUnit;
+            importer.spritePixelsPerUnit = pixelsPerUnit > 0f ? pixelsPerUnit : ArtConventions.PixelsPerUnit;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.filterMode = FilterMode.Bilinear;

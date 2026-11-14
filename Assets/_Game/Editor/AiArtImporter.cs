@@ -68,6 +68,13 @@ namespace TownBuilder.EditorTools
             /// a quarter of the width, so pattern details are 4x bigger. Tile edges are blended so tiles still join.
             /// </summary>
             public float TileZoom = 1f;
+            /// <summary>
+            /// Pixels kept per pixel of the usual 128 px per cell (1 = the standard size). 3 makes the picture three times as detailed:
+            /// it is written 3x as big and imported with 3x the pixels per unit, so it covers the same ground but stays sharp when the
+            /// camera is zoomed in (v0.42.0, for big pictures such as the Train Station).
+            /// </summary>
+            public int Detail = 1;
+
             /// <summary>Skip the magenta-fringe cleanup (for art that is itself pink, like the pink ribbon).</summary>
             public bool NoFringeFix;
             /// <summary>Set by processing: sprite pivot (bottom corner of the footprint for buildings).</summary>
@@ -75,7 +82,7 @@ namespace TownBuilder.EditorTools
 
             /// <summary>The same picture's settings for its rotated (right-facing) version: footprint X and Y swapped.</summary>
             public Spec Rotated() => new Spec(Source + "_r", Target.Replace(".png", "_r.png"), Kind, Width, FootprintY, FootprintX)
-                { NudgeCells = new Vector2(NudgeCells.y, NudgeCells.x), NoFringeFix = NoFringeFix };
+                { NudgeCells = new Vector2(NudgeCells.y, NudgeCells.x), NoFringeFix = NoFringeFix, Detail = Detail };
 
             public Spec(string source, string target, Kind kind, int width, int footprintX = 1, int footprintY = 1)
             {
@@ -98,7 +105,7 @@ namespace TownBuilder.EditorTools
             new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 256),
             new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256),
             // The platform deck is a little deeper than the 2x3 footprint: shift the picture away from the railway (grid +X).
-            new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 320, 2, 3) { NudgeCells = new Vector2(0.45f, 0f) },
+            new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 400, 2, 3) { NudgeCells = new Vector2(0.45f, 0f), Detail = 3 }, // 400 px wide at 128 px per cell: 25% bigger than its 2 x 3 footprint (320)
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
@@ -303,7 +310,8 @@ namespace TownBuilder.EditorTools
                     // One grid cell along X is (0.5, 0.25) world units, along Y (-0.5, 0.25). Moving the picture by w = moving
                     // the pivot by -w (in pixels, as a share of the sprite size).
                     var world = spec.NudgeCells.x * new Vector2(0.5f, 0.25f) + spec.NudgeCells.y * new Vector2(-0.5f, 0.25f);
-                    spec.Pivot -= new Vector2(world.x * ArtConventions.PixelsPerUnit / output.W, world.y * ArtConventions.PixelsPerUnit / output.H);
+                    float ppu = ArtConventions.PixelsPerUnit * spec.Detail;
+                    spec.Pivot -= new Vector2(world.x * ppu / output.W, world.y * ppu / output.H);
                 }
                 WritePng(output, spec.Target);
                 ConfigureImporter(spec);
@@ -450,7 +458,7 @@ namespace TownBuilder.EditorTools
                 {
                     int left = minX, right = maxX;
                     if (spec.Kind == Kind.Building) MeasureBase(keyed, minY, maxY, out left, out right);
-                    float scale = spec.Width / (float)(right - left + 1);
+                    float scale = spec.Width * spec.Detail / (float)(right - left + 1);
                     float cx = (left + right + 1) * 0.5f;
                     // Symmetric canvas around the footprint centre so the pivot (0.5, 0) stays the bottom corner.
                     float halfSrc = Mathf.Max(cx - minX, maxX + 1 - cx);
@@ -459,7 +467,7 @@ namespace TownBuilder.EditorTools
                     float srcW = outW / scale;
                     // Bottom corner of a w×h footprint sits h/(w+h) of the way across the base (0.5 for square ones).
                     float cornerShare = spec.FootprintY / (float)(spec.FootprintX + spec.FootprintY);
-                    spec.Pivot = new Vector2(0.5f + spec.Width * (cornerShare - 0.5f) / outW, 0f);
+                    spec.Pivot = new Vector2(0.5f + spec.Width * spec.Detail * (cornerShare - 0.5f) / outW, 0f);
                     return Resample(keyed, cx - srcW * 0.5f, minY, srcW, outH / scale, outW, outH);
                 }
             }
@@ -1024,7 +1032,7 @@ namespace TownBuilder.EditorTools
             bool centred = spec.Kind == Kind.Tile || spec.Kind == Kind.Icon || spec.Kind == Kind.Ui;
             var pivot = centred ? new Vector2(0.5f, 0.5f) : spec.Pivot;
             var mesh = spec.Kind == Kind.Building ? SpriteMeshType.Tight : SpriteMeshType.FullRect;
-            PlaceholderArtGenerator.ConfigureSpriteImporter(spec.Target, pivot, mesh);
+            PlaceholderArtGenerator.ConfigureSpriteImporter(spec.Target, pivot, mesh, ArtConventions.PixelsPerUnit * spec.Detail);
         }
     }
 }

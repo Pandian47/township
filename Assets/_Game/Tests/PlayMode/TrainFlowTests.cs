@@ -144,6 +144,11 @@ namespace TownBuilder.Tests
             // Standing at the station: red wagons, open (empty) while the items are missing, with a check once the barn has them.
             yield return new WaitForSecondsRealtime(1.2f);
             Assert.IsTrue(mover.IsStandingAtPlatform);
+            // The track runs in front of the platform: beside the station the train is drawn over it, wagons over their own lids.
+            Assert.IsTrue(train.TryGetStationView(out var stationView));
+            int stationOrder = stationView.SpriteRenderer.sortingOrder;
+            Assert.Greater(mover.WagonOrder(count / 2), stationOrder, "the wagons beside the platform are drawn over the station");
+            for (int i = 0; i < count; i++) Assert.GreaterOrEqual(mover.WagonOrder(i), 0);
             Assert.Less(mover.transform.Find("Wagon_0").localScale.x, 0.7f, "the wagons are drawn small enough to sit on the narrow track");
             Assert.Less(mover.transform.Find("Locomotive").localScale.x, 0.7f, "and so is the locomotive");
             for (int i = 0; i < count; i++)

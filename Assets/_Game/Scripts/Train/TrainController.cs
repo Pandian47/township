@@ -108,6 +108,14 @@ namespace TownBuilder
         public bool HasItemsFor(int index) =>
             index >= 0 && index < _train.Crates.Count && _inventory.Count(_train.Crates[index].ItemId) >= _train.Crates[index].Amount;
 
+        /// <summary>The Train Station's view (the platform the train stands beside), if it exists.</summary>
+        public bool TryGetStationView(out BuildingView view)
+        {
+            view = null;
+            string id = StationBuildingId;
+            return id != null && buildings != null && buildings.TryGetView(id, out view);
+        }
+
         /// <summary>The picture of the item crate <paramref name="index"/> asks for (null if none).</summary>
         public Sprite CrateIcon(int index) =>
             index >= 0 && index < _train.Crates.Count && _content.TryGetItem(_train.Crates[index].ItemId, out var item) ? item.Icon : null;

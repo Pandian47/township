@@ -272,6 +272,11 @@ namespace TownBuilder
 
         private float CurrentWagonScale => UsesPictures ? PictureWagonScale : WagonScale;
 
+        /// <summary>Draw order of the locomotive and of wagon <paramref name="index"/> (tests).</summary>
+        public int LocomotiveOrder => _renderer != null ? _renderer.sortingOrder : 0;
+
+        public int WagonOrder(int index) => index >= 0 && index < _wagons.Count ? _wagons[index].Body.sortingOrder : 0;
+
         /// <summary>True while the lid of wagon <paramref name="index"/> is falling onto its box (tests).</summary>
         public bool IsCapFalling(int index) => index >= 0 && index < _wagons.Count && _wagons[index].CapAge >= 0f;
 
@@ -297,6 +302,19 @@ namespace TownBuilder
             return new Vector3(world.x, world.y, 0f);
         }
 
+        /// <summary>
+        /// Draw order of the train. Things are drawn by their ground point, and the station's is lower on the screen than most wagons',
+        /// so the platform would be drawn over them although the track runs in FRONT of it. Wherever the train is beside the station
+        /// it is therefore drawn one step above the station (and above its own lid, icon and so on).
+        /// </summary>
+        private int OrderNear(Vector3 position)
+        {
+            if (train == null || !train.TryGetStationView(out var station) || station.SpriteRenderer == null) return 0;
+            var area = station.SpriteRenderer.bounds;
+            area.Expand(new Vector3(1.2f, 1.2f, 100f));
+            return area.Contains(new Vector3(position.x, position.y, area.center.z)) ? station.SpriteRenderer.sortingOrder + 1 : 0;
+        }
+
         private void Place(float y)
         {
             _y = y;
@@ -304,8 +322,16 @@ namespace TownBuilder
             int n = _wagons.Count;
             // A locomotive picture of its own has its pivot on the footprint's rear corner (the track's centre line is half a cell across).
             _renderer.transform.position = PointAt(y + n * Pitch, engineSprite != null ? OwnEngineAcross : locomotiveAcross);
+            _renderer.sortingOrder = OrderNear(_renderer.transform.position);
             for (int k = 0; k < n; k++)
-                _wagons[k].Body.transform.position = PointAt(y + (n - 1 - k) * Pitch, UsesPictures ? PictureWagonAcross : WagonAcross);
+            {
+                var w = _wagons[k];
+                w.Body.transform.position = PointAt(y + (n - 1 - k) * Pitch, UsesPictures ? PictureWagonAcross : WagonAcross);
+                int order = OrderNear(w.Body.transform.position);
+                w.Body.sortingOrder = order;
+                w.Icon.sortingOrder = order + 1;
+                w.Cap.sortingOrder = order + 2;
+            }
         }
 
         private void SetVisible(bool visible)
