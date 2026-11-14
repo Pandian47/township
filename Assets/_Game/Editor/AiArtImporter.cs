@@ -113,6 +113,8 @@ namespace TownBuilder.EditorTools
             new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3 },
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
             new Spec("train_engine", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
+            // The same locomotive facing down-right, for the way back (optional; without it the up-left locomotive trails behind its wagons).
+            new Spec("train_engine_back", Art + "/Vehicles/PH_Vehicle_train_engine_back.png", Kind.Flat, 192, 1, 2),
             // v0.42.0: the train's wagons, one picture per state, all on the same canvas (see TrainMover).
             new Spec("train_wagon_empty", Art + "/Vehicles/PH_Vehicle_wagon_empty.png", Kind.Layer, 213),
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),

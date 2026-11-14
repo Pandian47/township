@@ -62,6 +62,8 @@ namespace TownBuilder
         [SerializeField] private string trainStationId = "train_station";
         [SerializeField, Min(1)] private int trainCrates = 6;
         [SerializeField, Min(0)] private int trainTravelSeconds = 1800;
+        [Tooltip("Seconds from collecting the last reward until the next train comes out of the mountain (at least; the train must be inside first).")]
+        [SerializeField, Min(0)] private int trainTurnaroundSeconds = 10;
         [Tooltip("Crate reward = item value × amount × this (selling to the barn = 1).")]
         [SerializeField, Min(1f)] private float trainCoinMultiplier = 1.4f;
         [Tooltip("Crate XP = item value × amount / this.")]
@@ -188,6 +190,7 @@ namespace TownBuilder
         public string TrainStationId => trainStationId;
         public int TrainCrates => trainCrates;
         public int TrainTravelSeconds => trainTravelSeconds;
+        public int TrainTurnaroundSeconds => trainTurnaroundSeconds;
         public float TrainCoinMultiplier => trainCoinMultiplier;
         public int TrainXpDivisor => trainXpDivisor;
         public float TrainFullBonusFraction => trainFullBonusFraction;

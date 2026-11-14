@@ -173,6 +173,8 @@ namespace TownBuilder.Domain
         public bool filled;
         public string materialId;
         public int materialAmount;
+        /// <summary>Loaded and not collected yet (v0.42.0). Crates saved by older versions were paid at loading: false.</summary>
+        public bool rewardPending;
     }
 
     [Serializable]

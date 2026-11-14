@@ -221,10 +221,17 @@ a round Tasks button (clipboard icon, red badge = tasks ready to claim) toggles 
 
 ## 6g4. Train
 
-`Train` (Domain) is the state machine: Away (until `ArrivesAtUnixMs`) → AtStation with crates → `SendOff` → Away.
-`TrainCrateGenerator` builds crates from `OrderService.Candidates()`. `TrainController` (Systems/TrainController) runs it
-only while a finished Train Station exists, pays rewards, keeps the station's own picture (the train is drawn
-separately by `TrainMover`), and raises Arrived / CrateFilled / Departed / Rewarded (sound + floating coins via the bridges).
+`Train` (Domain) is the rules and what is saved: a `TrainPhase` (Loading, Away, Collecting, Turnaround, saved as 1, 0, 2, 3 in
+`SaveData.train.state`) plus the crates and one UTC timestamp (`ArrivesAtUnixMs`): a train comes out of the mountain with crates
+(`UpdateTurnaround`) → the player loads them (`TryFill`, items taken once, the reward is only marked `RewardPending`) → `SendOff` →
+Away until the time → `UpdateArrival` → Collecting: `TryCollect` pays one crate's reward once → `BeginTurnaround` (nothing pending)
+→ Turnaround until its time → next train. A new town (nothing saved) starts in Turnaround, due at 0. Crates saved by older versions
+were paid when they were loaded and are never `RewardPending`. `TrainCrateGenerator` builds crates from `OrderService.Candidates()`.
+`TrainController` runs it only while a finished Train Station exists: it pays the full-train bonus at sending and the crate rewards
+at collecting (a material only if the barn has room), starts the turnaround when everything is collected (or at once when nothing was
+loaded) and brings out the next train once it is due **and** the last one is out of sight inside the mountain (`InsideMountainProbe`,
+set by the mover; `PlatformProbe` says the train stands still so the panel only loads and collects then). It keeps the station's own
+picture and raises Arrived / Emerged / CrateFilled / CrateCollected / HeadingToMountain / Departed / Rewarded (sound + floating coins).
 `TrainPanel` opens when the station is selected. Saved in `SaveData.train`.
 
 The station is a **landmark** (`BuildingDefinition.movable = false`, `showInShop = false`, a non-movable starter building).
@@ -287,11 +294,24 @@ Placeholder tree art is drawn from `tree.png` by `PlaceholderArtGenerator.Create
   setup from measurements of the AI art (`ProjectSetup.ChimneyPoints`) and editable in the Inspector. `ChimneySmoke`
   (World/ChimneySmoke) scans for factories with an active job twice a second and emits pooled puff sprites on the Effects layer.
 * **Floating badges:** `FloatBob.Place(transform, pos)` replaces direct `localPosition` writes for the ready, hammer and padlock badges.
-* **Moving train (step 2):** `TrainMover` (World/TrainMover) listens to `TrainController.Arrived/Departed` (subscribed after
-  initialisation, so a train already waiting on load doesn't drive in). It moves one sprite (1×5-cell footprint, Objects
-  layer, pivot sorting) along the rail column towards +Y: arrive from `enterFromY` to `stopY` (ease-out), depart to
-  `exitToY` (ease-in). There is only **one** train picture: after arriving it stays standing at `stopY` beside the
-  platform for as long as the train is at the station (also right after loading a save), and the station building
+* **Train cycle (v0.42.0):** `TrainMover` draws the train from the rules once per frame (no coroutines): `State` is the 12-state
+  `TrainState` enum (WaitingForLoading, Loading, ReadyToSend, Departing, Traveling, Returning, ArrivingAtStation,
+  WaitingForCollection, DepartingToMountain, EnteringTunnel, InsideTunnel, ReturningFromMountain), derived from the rules' phase and
+  its own driving state, so a save always restores into the right place (Loading/Collecting: standing at the platform; Away: out of
+  sight; Turnaround: inside the mountain; a train that is due while the app is closed simply drives in on loading). Cycle: a new train
+  comes out of the mountain with empty boxes and stops at the platform → loaded → **Send keeps it visible**: it accelerates and drives
+  forward (+Y, up-left) until the whole train is beyond `mapEndY + exitMargin`, only then is it hidden → travel time → it comes back
+  from the same end along the same railway and brakes onto the exact stopping point → rewards collected wagon by wagon (the lid lifts
+  off) → it drives to the mountain and goes into the tunnel wagon by wagon → inside, wait `tunnelWaitDuration` → the next train comes
+  out. Positions are **distances along a `TrainPath`** (waypoints in grid cells, extended in a straight line past both ends); the
+  locomotive is at the front distance and wagon k is that minus its spacing, so every wagon follows the same route. `TrainMovement`
+  integrates speed (cruise `departureSpeed` / `arrivalSpeed`, `acceleration`, `deceleration`, braking onto the target). The tunnel is
+  a `SpriteMask` on the far side of `portalY` that the train renders inside of; the mountain draws over the part still behind it.
+  Facing: the locomotive picture faces up-left; going back down-right it shows the optional `train_engine_back` picture at the
+  lower end, or without it trails behind its wagons (reversing). Everything is tunable on the `TrainMover` in the Inspector; `SpeedMultiplier`
+  and the clock make tests fast. Station on top: the train is drawn one sorting step above the station where it stands beside it.
+* **Moving train (step 2, older):** the first version of `TrainMover` listened to `Arrived/Departed` and moved one sprite from
+  `enterFromY` to `stopY` and on to `exitToY`. Replaced by the cycle above; the station building
   always keeps its own empty-platform picture (v0.24.2: the combined "station with train" image was removed).
   Visual only; crates can be loaded while it is still rolling in.
 * **Street life (step 3):** `StreetLife` (World/StreetLife) builds a graph from the `RoadTilemap` cells and moves pooled

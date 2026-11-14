@@ -278,6 +278,17 @@ Background: plain solid flat magenta (#FF00FF), no gradient. The locomotive itse
 
 Save it as `train_engine.png` next to the other pictures and run the art importer on that folder (or on a folder holding just this file).
 
+### The same locomotive facing the other way → `train_engine_back.png` (optional)
+
+On the way back to the station (and into the mountain) the train drives down-right. Without this picture the up-left locomotive trails
+behind its wagons (it looks like reversing). With it, the locomotive leads in both directions.
+
+```
+The exact same locomotive as in train_engine.png (same colours, same size, same style), but turned around to point towards the lower right instead of the upper left: seen from the same exact 2:1 isometric angle, about 2 tiles long, the front (chimney, lamp, cow-catcher) towards the lower right and the cab towards the upper left. No wagons, no rails, no ground, no smoke, no shadow outside the object, no text or lettering.
+Single object, centered, fully visible, nothing cropped.
+Background: plain solid flat magenta (#FF00FF), no gradient. The locomotive itself must contain no pink or magenta.
+```
+
 ## Railway end and road bridge (fixed pieces, like the Train Station)
 
 Two fixed, unmovable pieces on the railway: a rocky mountain with a tunnel mouth where the track ends (the train drives into it),

@@ -44,9 +44,18 @@ namespace TownBuilder.Tests
             yield return new WaitForSecondsRealtime(0.3f);
 
             // A known crate that also pays 1 Planks.
-            scene.Train.Train.Restore(TrainState.AtStation, 0, new[] { new TrainCrate("wheat", 3, 9, 1, false, "planks", 1) });
+            scene.Train.Train.Restore(TrainPhase.Loading, 0, new[] { new TrainCrate("wheat", 3, 9, 1, false, "planks", 1) });
             scene.Inventory.TryAdd("wheat", 3);
             Assert.AreEqual(CrateFillResult.Filled, scene.Train.Fill(0));
+            Assert.AreEqual(0, scene.Inventory.Count("planks"), "the material comes with the reward, when the train is back");
+
+            // Send it, let the travel time pass, and collect the reward.
+            Assert.IsTrue(scene.Train.SendOff());
+            _clock.Advance(content.TrainTravelSeconds * 1000L);
+            float arrive = Time.realtimeSinceStartup + 5f;
+            while (scene.Train.Train.Phase != TrainPhase.Collecting && Time.realtimeSinceStartup < arrive) yield return null;
+            Assert.AreEqual(TrainPhase.Collecting, scene.Train.Train.Phase);
+            Assert.AreEqual(CrateCollectResult.Collected, scene.Train.Collect(0));
             Assert.AreEqual(1, scene.Inventory.Count("planks"));
             Assert.IsTrue(scene.Effects.FloatingText.ActiveTexts().Contains("+1 Planks"), "material floats above the station");
 

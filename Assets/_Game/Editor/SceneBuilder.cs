@@ -335,6 +335,8 @@ namespace TownBuilder.EditorTools
                 ("trainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainSpritePath)),
                 // Optional: the locomotive on its own (train_engine.png through the art importer). Without it the engine is cut from the train picture.
                 ("engineSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainEngineSpritePath)),
+                // Optional: the locomotive facing down-right for the way back (train_engine_back.png). Without it the engine trails behind its wagons.
+                ("engineBackSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainEngineBackSpritePath)),
                 // Optional: the wagon pictures (train_wagon_*.png through the art importer). Without them the wagons are drawn in code.
                 ("wagonEmpty", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonEmptyPath)),
                 ("wagonAvailable", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonAvailablePath)),
@@ -342,6 +344,7 @@ namespace TownBuilder.EditorTools
                 ("wagonCap", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonCapPath)));
             SetInt(mover, "railColumn", ProjectSetup.RailColumn);
             SetFloat(mover, "portalY", ProjectSetup.MountainPortalY);
+            SetFloat(mover, "mapEndY", MapSize);
             SetFloat(mover, "stopY", ProjectSetup.TrainStationOrigin.y + (ProjectSetup.TrainStationHeight - PlaceholderArtGenerator.TrainLengthCells) * 0.5f);
             var land = Go("LandController", systems.transform).AddComponent<LandController>();
             Wire(land, ("grid", isoGrid), ("placement", placement), ("lockedTilemap", lockedLand), ("signsRoot", landSigns.transform),

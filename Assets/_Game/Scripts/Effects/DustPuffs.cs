@@ -19,6 +19,8 @@ namespace TownBuilder
             public float Life;
             public float Size0;
             public float Size1;
+            public float Alpha = 0.62f;
+            public Color Tint = new Color(1f, 0.97f, 0.88f);
         }
 
         private readonly List<Puff> _active = new List<Puff>();
@@ -45,9 +47,28 @@ namespace TownBuilder
                 puff.Life = Random.Range(0.55f, 0.9f);
                 puff.Size0 = width * Random.Range(0.06f, 0.1f);
                 puff.Size1 = width * Random.Range(0.2f, 0.3f);
+                puff.Alpha = 0.62f;
+                puff.Tint = new Color(1f, 0.97f, 0.88f);
                 puff.Renderer.enabled = false;
                 _active.Add(puff);
             }
+        }
+
+        /// <summary>One cloud at a world position (the train's chimney smoke): drifts with <paramref name="velocity"/>, grows and fades.</summary>
+        public void Emit(Vector3 position, Vector3 velocity, float life, float sizeStart, float sizeEnd, float alpha, Color tint)
+        {
+            if (MotionPreferences.ReduceMotion) return;
+            var puff = _pool.Count > 0 ? _pool.Pop() : Create();
+            puff.Start = position;
+            puff.Velocity = velocity;
+            puff.Age = 0f;
+            puff.Life = life;
+            puff.Size0 = sizeStart;
+            puff.Size1 = sizeEnd;
+            puff.Alpha = alpha;
+            puff.Tint = tint;
+            puff.Renderer.enabled = false;
+            _active.Add(puff);
         }
 
         private void Update() => Step(Mathf.Min(Time.unscaledDeltaTime, BuildingView.MaxFrameSeconds));
@@ -66,8 +87,8 @@ namespace TownBuilder
                 float grow = 1f - (1f - k) * (1f - k);
                 p.Renderer.transform.position = p.Start + p.Velocity * (p.Age * (1f - 0.5f * k));
                 p.Renderer.transform.localScale = Vector3.one * (Mathf.Lerp(p.Size0, p.Size1, grow) / 0.64f);
-                float alpha = 0.62f * Mathf.Pow(1f - k, 1.4f) * Mathf.Min(1f, p.Age * 12f);
-                p.Renderer.color = new Color(1f, 0.97f, 0.88f, alpha);
+                float alpha = p.Alpha * Mathf.Pow(1f - k, 1.4f) * Mathf.Min(1f, p.Age * 12f);
+                p.Renderer.color = new Color(p.Tint.r, p.Tint.g, p.Tint.b, alpha);
                 p.Renderer.enabled = true;
             }
         }

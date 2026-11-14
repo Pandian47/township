@@ -78,10 +78,10 @@ namespace TownBuilder
                 }
 
                 string material = !string.IsNullOrEmpty(c.materialId) && content.TryGetItem(c.materialId, out _) ? c.materialId : null;
-                crates.Add(new TrainCrate(c.itemId, c.amount, c.rewardCoins, c.rewardXp, c.filled, material, c.materialAmount));
+                crates.Add(new TrainCrate(c.itemId, c.amount, c.rewardCoins, c.rewardXp, c.filled, material, c.materialAmount, c.rewardPending));
             }
 
-            train.Restore((TrainState)save.train.state, save.train.arrivesAtUnixMs, crates);
+            train.Restore((TrainPhase)save.train.state, save.train.arrivesAtUnixMs, crates);
         }
 
         /// <summary>Restores the delivery truck (loads with unknown items are dropped).</summary>
@@ -165,14 +165,14 @@ namespace TownBuilder
 
         public static void WriteTrain(SaveData save, Train train)
         {
-            save.train.state = (int)train.State;
+            save.train.state = (int)train.Phase;
             save.train.arrivesAtUnixMs = train.ArrivesAtUnixMs;
             save.train.crates.Clear();
             foreach (var c in train.Crates)
                 save.train.crates.Add(new TrainCrateSaveData
                 {
                     itemId = c.ItemId, amount = c.Amount, rewardCoins = c.RewardCoins, rewardXp = c.RewardXp, filled = c.Filled,
-                    materialId = c.MaterialId, materialAmount = c.MaterialAmount,
+                    materialId = c.MaterialId, materialAmount = c.MaterialAmount, rewardPending = c.RewardPending,
                 });
         }
 

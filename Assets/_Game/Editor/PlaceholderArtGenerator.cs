@@ -1635,6 +1635,8 @@ namespace TownBuilder.EditorTools
         public const string WagonLoadedPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_loaded.png";
         public const string WagonCapPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_wagon_cap.png";
 
+        public const string TrainEngineBackSpritePath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine_back.png";
+
         public const string TrainEngineSpritePath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine.png";
         public const int TrainLengthCells = 5;
 

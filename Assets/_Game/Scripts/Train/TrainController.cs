@@ -6,9 +6,10 @@ using UnityEngine;
 namespace TownBuilder
 {
     /// <summary>
-    /// The train in the Town scene: arrives at the (finished) Train Station with crates, the player fills crates for coins
-    /// and XP, then sends the train off; it returns after a travel time (also while the app is closed). The station sprite
-    /// switches to "train at the platform" while the train is there. Rules live in <see cref="Train"/>.
+    /// The train in the Town scene. A train comes out of the mountain with crates, the player loads them, then sends the train off;
+    /// it returns after a travel time (also while the app is closed) and the player collects the reward of every loaded crate
+    /// (coins, XP, sometimes a material). Then it goes into the mountain and the next train comes out. The rules live in
+    /// <see cref="Train"/>; <see cref="TrainMover"/> draws the train and tells this controller (through probes) where it is.
     /// </summary>
     public sealed class TrainController : MonoBehaviour
     {
@@ -34,8 +35,15 @@ namespace TownBuilder
 
         public event Action<string> Notification;
         public event Action Modified;
+        /// <summary>The travelling train is back at the station with its rewards (before it has finished driving in).</summary>
         public event Action Arrived;
+        /// <summary>A new train came out of the mountain with fresh crates.</summary>
+        public event Action Emerged;
         public event Action<int> CrateFilled;
+        /// <summary>The reward of a crate was collected (index).</summary>
+        public event Action<int> CrateCollected;
+        /// <summary>Every reward is collected: the train goes into the mountain.</summary>
+        public event Action HeadingToMountain;
         /// <summary>The train left (true when it was completely filled).</summary>
         public event Action<bool> Departed;
         public event Action Failed;
@@ -44,6 +52,15 @@ namespace TownBuilder
 
         public Train Train => _train;
         public long NowUnixMs => _clock.UtcNowUnixMs;
+
+        /// <summary>Set by <see cref="TrainMover"/>: the train stands still at the platform (loading and collecting wait for this).</summary>
+        public Func<bool> PlatformProbe { get; set; }
+
+        /// <summary>Set by <see cref="TrainMover"/>: the train is out of sight inside the mountain (the next train waits for this).</summary>
+        public Func<bool> InsideMountainProbe { get; set; }
+
+        /// <summary>The train stands at the platform right now (so crates can be loaded or collected).</summary>
+        public bool TrainAtPlatform => _train != null && _train.IsAtStation && (PlatformProbe == null || PlatformProbe());
 
         public void Initialize(Town town, Train train, Inventory inventory, Wallet wallet, PlayerProgress progress, GameContent content,
             IClock clock, Func<string, bool> isBuilt, Func<List<OrderCandidate>> candidates)
@@ -133,34 +150,69 @@ namespace TownBuilder
 
             if (result != CrateFillResult.Filled) return result;
 
-            var filled = _train.Crates[index];
-            _wallet.AddCoins(filled.RewardCoins);
-            if (filled.RewardXp > 0) _progress.AddXp(filled.RewardXp);
-
-            // Loading freed at least one barn slot, so a single material always fits.
-            var gains = new List<ItemGain>();
-            string materialText = "";
-            if (filled.MaterialId != null && _content.TryGetItem(filled.MaterialId, out var material) &&
-                _inventory.TryAdd(filled.MaterialId, filled.MaterialAmount))
-            {
-                gains.Add(new ItemGain(material, filled.MaterialAmount));
-                materialText = $"   +{filled.MaterialAmount} {material.DisplayName}";
-            }
-
+            // The items are on the train; the reward comes when the train is back.
             Notification?.Invoke(_train.AllFilled
                 ? $"All crates loaded! Send the train for a bonus of {FullTrainBonus:N0} coins."
-                : $"Crate loaded   +{filled.RewardCoins:N0} coins   +{filled.RewardXp} XP{materialText}");
+                : $"Crate loaded ({_train.FilledCount}/{_train.Crates.Count}). Its reward comes when the train is back.");
             CrateFilled?.Invoke(index);
-            var station = StationId;
-            if (station != null) Rewarded?.Invoke(new WorldReward(station, gains, (int)filled.RewardXp, (int)filled.RewardCoins));
             Modified?.Invoke();
             return result;
+        }
+
+        /// <summary>
+        /// Collects the reward of one loaded crate once the train is back: coins, XP and its material (if the barn has room for it,
+        /// otherwise nothing is taken). When the last reward is collected the train goes into the mountain.
+        /// </summary>
+        public CrateCollectResult Collect(int index)
+        {
+            if (_train.Phase != TrainPhase.Collecting) return CrateCollectResult.NotCollecting;
+            if (index < 0 || index >= _train.Crates.Count) return CrateCollectResult.NoSuchCrate;
+            var pending = _train.Crates[index];
+            if (!pending.RewardPending) return CrateCollectResult.NothingToCollect;
+            if (pending.MaterialId != null && !_inventory.CanAdd(pending.MaterialAmount))
+            {
+                Notification?.Invoke($"Your barn is full. Make room for {pending.MaterialAmount} {_content.ItemName(pending.MaterialId)} first.");
+                Failed?.Invoke();
+                return CrateCollectResult.NothingToCollect;
+            }
+
+            var result = _train.TryCollect(index, out var crate);
+            if (result != CrateCollectResult.Collected) return result;
+
+            _wallet.AddCoins(crate.RewardCoins);
+            if (crate.RewardXp > 0) _progress.AddXp(crate.RewardXp);
+            var gains = new List<ItemGain>();
+            string materialText = "";
+            if (crate.MaterialId != null && _content.TryGetItem(crate.MaterialId, out var material) &&
+                _inventory.TryAdd(crate.MaterialId, crate.MaterialAmount))
+            {
+                gains.Add(new ItemGain(material, crate.MaterialAmount));
+                materialText = $"   +{crate.MaterialAmount} {material.DisplayName}";
+            }
+
+            Notification?.Invoke($"Collected   +{crate.RewardCoins:N0} coins   +{crate.RewardXp} XP{materialText}");
+            CrateCollected?.Invoke(index);
+            var station = StationId;
+            if (station != null) Rewarded?.Invoke(new WorldReward(station, gains, (int)crate.RewardXp, (int)crate.RewardCoins));
+            Modified?.Invoke();
+            BeginTurnaroundIfDone();
+            return result;
+        }
+
+        /// <summary>When nothing is left to collect, the train goes into the mountain and the next one is on its way.</summary>
+        private void BeginTurnaroundIfDone()
+        {
+            if (_train.Phase != TrainPhase.Collecting || _train.PendingCollectCount > 0) return;
+            if (!_train.BeginTurnaround(NowUnixMs, _content.TrainTurnaroundSeconds * 1000L)) return;
+            Notification?.Invoke("All collected. The train is heading into the mountain; a new one will be here soon.");
+            HeadingToMountain?.Invoke();
+            Modified?.Invoke();
         }
 
         /// <summary>Sends the train away. A completely filled train pays the bonus.</summary>
         public bool SendOff()
         {
-            if (!_train.IsAtStation) return false;
+            if (_train.Phase != TrainPhase.Loading) return false;
             bool full = _train.AllFilled;
             long bonus = full ? FullTrainBonus : 0;
             _train.SendOff(NowUnixMs, _content.TrainTravelSeconds * 1000L);
@@ -206,10 +258,25 @@ namespace TownBuilder
                 return;
             }
 
-            if (_train.UpdateArrival(NowUnixMs, MakeCrates))
+            // A travelling train that is due is back (it still has to drive in, the mover plays that).
+            if (_train.UpdateArrival(NowUnixMs))
             {
-                Notification?.Invoke("The train has arrived! Tap the Train Station to load the crates.");
+                Notification?.Invoke(_train.PendingCollectCount > 0
+                    ? "The train is back! Tap the Train Station to collect the rewards."
+                    : "The train is back, but nothing was loaded on it.");
                 Arrived?.Invoke();
+                Modified?.Invoke();
+            }
+
+            // Back at the platform with nothing to collect: straight into the mountain.
+            if (_train.Phase == TrainPhase.Collecting && _train.PendingCollectCount == 0 && TrainAtPlatform) BeginTurnaroundIfDone();
+
+            // The next train comes out of the mountain once it is due and the last one is out of sight inside it.
+            if (_train.Phase == TrainPhase.Turnaround && NowUnixMs >= _train.ArrivesAtUnixMs && (InsideMountainProbe == null || InsideMountainProbe()) &&
+                _train.UpdateTurnaround(NowUnixMs, MakeCrates))
+            {
+                Notification?.Invoke("A new train is here! Tap the Train Station to load the crates.");
+                Emerged?.Invoke();
                 Modified?.Invoke();
             }
 

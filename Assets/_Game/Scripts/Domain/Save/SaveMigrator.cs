@@ -85,7 +85,7 @@ namespace TownBuilder.Domain
             data.land.ownedPlots.RemoveAll(id => !PlotCoord.TryParse(id, out _));
             data.train.crates ??= new List<TrainCrateSaveData>();
             data.train.crates.RemoveAll(c => c == null || string.IsNullOrEmpty(c.itemId) || c.amount <= 0);
-            if (data.train.state != 0 && data.train.state != 1) data.train.state = 0;
+            if (data.train.state < 0 || data.train.state > 3) data.train.state = 0;
             data.tasks.RemoveAll(t => t == null || string.IsNullOrEmpty(t.taskId));
             foreach (var t in data.tasks)
                 if (t.progress < 0) t.progress = 0;

@@ -74,18 +74,54 @@ namespace TownBuilder
                 return;
             }
 
-            bool here = train.IsAtStation;
-            cratesRow.SetActive(here);
-            sendButton.gameObject.SetActive(here);
+            var phase = train.Phase;
+            bool atPlatform = _train.TrainAtPlatform; // standing still at the platform (not still driving in)
+            bool loading = phase == TrainPhase.Loading && atPlatform;
+            bool collecting = phase == TrainPhase.Collecting && atPlatform;
+            cratesRow.SetActive(loading || collecting);
+            sendButton.gameObject.SetActive(loading);
 
             bool adsAvailable = !(_ads is NoAdService);
-            callButton.gameObject.SetActive(!here && adsAvailable);
+            callButton.gameObject.SetActive(phase == TrainPhase.Away && adsAvailable);
 
-            if (!here)
+            if (phase == TrainPhase.Away)
             {
                 statusText.text = $"The train is away. Back in {FieldPanel.FormatDuration(_train.RemainingMs)}";
                 callButton.interactable = _ads.IsRewardedReady;
                 callLabel.text = _ads.IsRewardedReady ? "Call now\n(watch ad)" : "Ad loading...";
+                return;
+            }
+
+            if (phase == TrainPhase.Turnaround)
+            {
+                statusText.text = "The train went into the mountain. The next one is coming out soon.";
+                return;
+            }
+
+            if (!atPlatform)
+            {
+                statusText.text = phase == TrainPhase.Collecting ? "The train is back and pulling in..." : "A new train is coming out of the mountain...";
+                return;
+            }
+
+            if (collecting)
+            {
+                statusText.text = $"The train is back! Collect the rewards ({train.PendingCollectCount} left)";
+                for (int i = 0; i < crates.Length; i++)
+                {
+                    if (i >= train.Crates.Count || !train.Crates[i].Filled) { crates[i].Hide(); continue; }
+                    var crate = train.Crates[i];
+                    _content.TryGetItem(crate.ItemId, out var item);
+                    int index = i;
+                    string material = crate.MaterialId != null ? $"+{crate.MaterialAmount} {_content.ItemName(crate.MaterialId)}" : null;
+                    crates[i].ShowReward(item != null ? item.Icon : null, _content.ItemName(crate.ItemId), crate.Amount, crate.RewardCoins,
+                        crate.RewardXp, !crate.RewardPending, () =>
+                        {
+                            _train.Collect(index);
+                            Refresh();
+                        }, material);
+                }
+
                 return;
             }
 

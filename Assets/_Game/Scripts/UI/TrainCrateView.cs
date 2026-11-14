@@ -22,10 +22,42 @@ namespace TownBuilder
         [SerializeField] private Button loadButton;
 
         private Action _onLoad;
+        private TMP_Text _buttonLabel;
 
         private void Awake()
         {
-            if (loadButton != null) loadButton.onClick.AddListener(() => _onLoad?.Invoke());
+            if (loadButton != null)
+            {
+                loadButton.onClick.AddListener(() => _onLoad?.Invoke());
+                _buttonLabel = loadButton.GetComponentInChildren<TMP_Text>(true);
+            }
+        }
+
+        /// <summary>
+        /// The same card once the train is back: what the crate carried and the reward to collect (the button reads "Collect"),
+        /// or "Collected" when the reward is taken.
+        /// </summary>
+        public void ShowReward(Sprite sprite, string itemName, int amount, long coins, long xp, bool collected, Action onCollect,
+            string materialLabel = null)
+        {
+            if (materialText != null)
+            {
+                materialText.gameObject.SetActive(!string.IsNullOrEmpty(materialLabel));
+                materialText.text = materialLabel ?? "";
+            }
+
+            gameObject.SetActive(true);
+            _onLoad = onCollect;
+            icon.sprite = sprite;
+            icon.enabled = sprite != null;
+            nameText.text = $"{amount} {itemName}";
+            rewardText.text = $"+{coins:N0} coins  +{xp} XP";
+            background.color = collected ? LoadedBackground : Color.white;
+            haveText.text = collected ? "Collected" : "Reward ready";
+            haveText.color = collected ? Enough : NotEnough;
+            loadButton.gameObject.SetActive(!collected);
+            loadButton.interactable = !collected;
+            if (_buttonLabel != null) _buttonLabel.text = "Collect";
         }
 
         public void Show(Sprite sprite, string itemName, int amount, int have, long coins, long xp, bool loaded, Action onLoad,
@@ -44,6 +76,7 @@ namespace TownBuilder
             nameText.text = $"{amount} {itemName}";
             rewardText.text = $"+{coins:N0} coins  +{xp} XP";
             background.color = loaded ? LoadedBackground : Color.white;
+            if (_buttonLabel != null) _buttonLabel.text = "Load";
             loadButton.gameObject.SetActive(!loaded);
             if (loaded)
             {
