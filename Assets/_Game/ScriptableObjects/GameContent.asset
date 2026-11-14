@@ -155,6 +155,7 @@ MonoBehaviour:
   trainStationId: train_station
   trainCrates: 6
   trainTravelSeconds: 1800
+  trainTurnaroundSeconds: 10
   trainCoinMultiplier: 1.4
   trainXpDivisor: 4
   trainFullBonusFraction: 0.5
