@@ -14,6 +14,11 @@ namespace TownBuilder
         private static Sprite _shadow;
         private static Sprite _puff;
         private static Sprite _pill;
+        private static Sprite _card;
+        private static Sprite _cardTail;
+        private static Sprite _statPill;
+        private static Sprite _chevron;
+        private static Sprite _clock;
 
         /// <summary>Width of <see cref="CornerArrow"/> in world units at scale 1.</summary>
         public const float CornerArrowWidth = 0.72f;
@@ -41,6 +46,11 @@ namespace TownBuilder
             _ = Shadow;
             _ = Puff;
             _ = Pill;
+            _ = Card;
+            _ = CardTail;
+            _ = StatPill;
+            _ = Chevron;
+            _ = Clock;
         }
 
         /// <summary>A soft round dust cloud, pivot in the middle, 0.64 world units at scale 1. Tint it.</summary>
@@ -48,6 +58,131 @@ namespace TownBuilder
 
         /// <summary>A dark rounded label background (9-slice: border 32 px), for the name pill shown when a building is tapped.</summary>
         public static Sprite Pill => _pill != null ? _pill : (_pill = MakePill());
+
+        /// <summary>A cream rounded card with a soft tan edge (9-slice, border 30 px): the crop info card.</summary>
+        public static Sprite Card => _card != null ? _card : (_card = MakeCard());
+
+        /// <summary>The little downward triangle under the card, pointing at the pressed icon (cream, pivot at its tip).</summary>
+        public static Sprite CardTail => _cardTail != null ? _cardTail : (_cardTail = MakeCardTail());
+
+        /// <summary>A light rounded pill (9-slice, border 24 px) behind a small icon and number.</summary>
+        public static Sprite StatPill => _statPill != null ? _statPill : (_statPill = MakeStatPill());
+
+        /// <summary>A thick white chevron pointing left (flip it for right), with round ends, for scroll buttons.</summary>
+        public static Sprite Chevron => _chevron != null ? _chevron : (_chevron = MakeChevron());
+
+        /// <summary>A small gold clock (ring, face and two hands).</summary>
+        public static Sprite Clock => _clock != null ? _clock : (_clock = MakeClock());
+
+        private static Sprite MakeCard()
+        {
+            const int n = 96;
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    float d = SdRoundBox(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f), new Vector2(n * 0.5f - 1f, n * 0.5f - 1f), 30f);
+                    float a = Mathf.Clamp01(0.7f - d);
+                    if (a <= 0f) continue;
+                    var c = d > -3f ? new Color(0.86f, 0.75f, 0.58f) : new Color(1f, 0.97f, 0.9f);
+                    pixels[y * n + x] = new Color(c.r, c.g, c.b, a);
+                }
+            }
+
+            return ToSprite(pixels, n, n, new Vector2(0.5f, 0.5f), 100f, new Vector4(32f, 32f, 32f, 32f));
+        }
+
+        private static Sprite MakeCardTail()
+        {
+            const int w = 48, h = 28;
+            var tri = new[] { new Vector2(0, h), new Vector2(w * 0.5f, 0), new Vector2(w, h) };
+            // (0,h) -> (w/2,0) -> (w,h) is counter-clockwise in y-up, as SdPolygon needs.
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdPolygon(new Vector2(x + 0.5f, y + 0.5f), tri);
+                    float a = Mathf.Clamp01(0.7f - d);
+                    if (a > 0f) pixels[y * w + x] = new Color(1f, 0.97f, 0.9f, a);
+                }
+            }
+
+            return ToSprite(pixels, w, h, new Vector2(0.5f, 0f), 100f);
+        }
+
+        private static Sprite MakeStatPill()
+        {
+            const int w = 80, h = 56;
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundBox(new Vector2(x + 0.5f, y + 0.5f), new Vector2(w * 0.5f, h * 0.5f), new Vector2(w * 0.5f - 1f, h * 0.5f - 1f), 27f);
+                    float a = Mathf.Clamp01(0.7f - d);
+                    if (a > 0f) pixels[y * w + x] = new Color(0.98f, 0.9f, 0.84f, a);
+                }
+            }
+
+            return ToSprite(pixels, w, h, new Vector2(0.5f, 0.5f), 100f, new Vector4(26f, 26f, 26f, 26f));
+        }
+
+        private static Sprite MakeChevron()
+        {
+            const int w = 64, h = 112;
+            var a = new Vector2(w - 14f, 10f);
+            var b = new Vector2(16f, h * 0.5f);
+            var c = new Vector2(w - 14f, h - 10f);
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float d = Mathf.Min(SdSegment(p, a, b), SdSegment(p, b, c)) - 9f;
+                    float al = Mathf.Clamp01(0.7f - d);
+                    if (al > 0f) pixels[y * w + x] = new Color(1f, 1f, 1f, al);
+                }
+            }
+
+            return ToSprite(pixels, w, h, new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static Sprite MakeClock()
+        {
+            const int n = 96;
+            var centre = new Vector2(n * 0.5f, n * 0.5f);
+            var brown = new Color(0.5f, 0.27f, 0.08f);
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float r = (p - centre).magnitude;
+                    float a = Mathf.Clamp01(0.7f - (r - 46f));
+                    if (a <= 0f) continue;
+                    Color c;
+                    if (r > 43f) c = brown;                       // thin dark edge
+                    else if (r > 33f) c = new Color(1f, 0.8f, 0.18f); // gold ring
+                    else c = new Color(1f, 0.97f, 0.86f);          // face
+                    float hands = Mathf.Min(SdSegment(p, centre, centre + new Vector2(0f, 24f)), SdSegment(p, centre, centre + new Vector2(17f, -9f))) - 3.2f;
+                    if (hands < 0.5f && r < 33f) c = Color.Lerp(c, brown, Mathf.Clamp01(0.5f - hands));
+                    pixels[y * n + x] = new Color(c.r, c.g, c.b, a);
+                }
+            }
+
+            return ToSprite(pixels, n, n, new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        private static float SdSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + t * ab)).magnitude;
+        }
 
         private static Sprite MakePuff()
         {

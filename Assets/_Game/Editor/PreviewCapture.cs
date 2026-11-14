@@ -641,19 +641,17 @@ namespace TownBuilder.EditorTools
 
             if (state == HudState.Field)
             {
-                var selection = Find(canvas, "SelectionActionBar");
-                selection.SetActive(true);
-                selection.transform.Find("Name").GetComponent<TMPro.TMP_Text>().text = "Field";
-                var fieldRoot = Find(canvas, "FieldPanel").transform.Find("Root").gameObject;
-                fieldRoot.SetActive(true);
-                var template = fieldRoot.GetComponentsInChildren<CropButtonView>(true).First();
-                foreach (var crop in content.Crops.Where(c => !c.GrowsOnTree))
-                {
-                    var b = UnityEngine.Object.Instantiate(template, template.transform.parent);
-                    b.gameObject.SetActive(true);
-                    b.Bind(crop, null);
-                    b.Refresh(true, true);
-                }
+                // v0.42.0: an empty field shows the dark crop bar, with the info card above the pressed icon (no HUD wiring in previews,
+                // so the bar is created here the same way FieldPanel does it).
+                var fieldContainer = (RectTransform)Find(canvas, "FieldPanel").transform;
+                var bar = CropBar.Create(fieldContainer, TMPro.TMP_Settings.defaultFontAsset,
+                    AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath),
+                    AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png"),
+                    AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath));
+                bar.Bind(content.Crops.Where(c => !c.GrowsOnTree), null, null, null, null);
+                bar.SetShown(true);
+                Canvas.ForceUpdateCanvases();
+                bar.ShowCard(bar.Buttons.First(btn => btn.Crop.Id == "corn"));
             }
 
             if (state == HudState.Collections && content.Collections.Count > 0)

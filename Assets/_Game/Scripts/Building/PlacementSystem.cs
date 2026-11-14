@@ -393,6 +393,14 @@ namespace TownBuilder
             _holdCue.Show(view, progress);
         }
 
+        /// <summary>The placed building drawn under a screen point (a crop dropped on a field, for example).</summary>
+        public bool TryPickBuildingAt(Vector2 screenPosition, out PlacedBuilding building)
+        {
+            building = null;
+            if (_town == null) return false;
+            return buildings.TryPick(grid.ScreenToWorld(worldCamera, screenPosition), out building);
+        }
+
         /// <summary>Same as a tap at a screen point (tests).</summary>
         public void TapAt(Vector2 screenPosition) => OnTapped(screenPosition);
 

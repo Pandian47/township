@@ -1392,29 +1392,6 @@ namespace TownBuilder.EditorTools
             var titleRect = MakeRect("Title", root, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(-48, 54));
             var title = Label(titleRect, "Text", "Field", 38, TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
 
-            // Empty: crop buttons
-            var crops = MakeRect("Crops", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            crops.offsetMin = new Vector2(24, 16);
-            crops.offsetMax = new Vector2(-24, -66);
-            HRow(crops, 20, TextAnchor.MiddleLeft);
-
-            var template = MakeRect("CropTemplate", crops, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(250, 176));
-            var bg = AddImage(template, Color.white);
-            Prefer(template, 250, 176);
-            var button = template.gameObject.AddComponent<Button>();
-            button.targetGraphic = bg;
-            var iconRect = MakeRect("Icon", template, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(-20, 92));
-            var icon = iconRect.gameObject.AddComponent<Image>();
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-            var nameRect = MakeRect("Name", template, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(-12, 40));
-            var nameText = Label(nameRect, "Text", "Crop", 30, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-            var infoRect = MakeRect("Info", template, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(-12, 36));
-            var infoText = Label(infoRect, "Text", "", 26, TextAnchor.MiddleCenter, Ink);
-            var cropView = template.gameObject.AddComponent<CropButtonView>();
-            Wire(cropView, ("button", button), ("icon", icon), ("nameText", nameText), ("infoText", infoText));
-            template.gameObject.SetActive(false);
-
             // Growing / ready
             var growing = MakeRect("Growing", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             growing.offsetMin = new Vector2(24, 16);
@@ -1439,9 +1416,12 @@ namespace TownBuilder.EditorTools
             growing.gameObject.SetActive(false);
 
             var panel = container.gameObject.AddComponent<FieldPanel>();
-            Wire(panel, ("panelRoot", root.gameObject), ("titleText", title), ("cropsView", crops.gameObject), ("cropsParent", crops),
-                ("cropTemplate", cropView), ("growingView", growing.gameObject), ("statusText", status), ("progressFill", fill),
-                ("actionButton", action), ("actionLabel", actionLabel), ("gemsButton", fieldGems), ("gemsLabel", fieldGemsLabel));
+            Wire(panel, ("panelRoot", root.gameObject), ("titleText", title), ("growingView", growing.gameObject), ("statusText", status), ("progressFill", fill),
+                ("actionButton", action), ("actionLabel", actionLabel), ("gemsButton", fieldGems), ("gemsLabel", fieldGemsLabel),
+                ("font", UIFontAsset),
+                ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
+                ("barnIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png")),
+                ("lockIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath)));
             root.gameObject.SetActive(false);
             return panel;
         }
