@@ -116,10 +116,6 @@ namespace TownBuilder
             return id != null && buildings != null && buildings.TryGetView(id, out view);
         }
 
-        /// <summary>The picture of the item crate <paramref name="index"/> asks for (null if none).</summary>
-        public Sprite CrateIcon(int index) =>
-            index >= 0 && index < _train.Crates.Count && _content.TryGetItem(_train.Crates[index].ItemId, out var item) ? item.Icon : null;
-
         public long FullTrainBonus => TrainCrateGenerator.FullTrainBonus(_train.Crates, _content.TrainFullBonusFraction);
 
         // ------------------------------------------------------------------ Commands

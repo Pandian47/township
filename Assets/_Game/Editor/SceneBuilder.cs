@@ -341,6 +341,7 @@ namespace TownBuilder.EditorTools
                 ("wagonLoaded", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonLoadedPath)),
                 ("wagonCap", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonCapPath)));
             SetInt(mover, "railColumn", ProjectSetup.RailColumn);
+            SetFloat(mover, "portalY", ProjectSetup.MountainPortalY);
             SetFloat(mover, "stopY", ProjectSetup.TrainStationOrigin.y + (ProjectSetup.TrainStationHeight - PlaceholderArtGenerator.TrainLengthCells) * 0.5f);
             var land = Go("LandController", systems.transform).AddComponent<LandController>();
             Wire(land, ("grid", isoGrid), ("placement", placement), ("lockedTilemap", lockedLand), ("signsRoot", landSigns.transform),
@@ -442,7 +443,8 @@ namespace TownBuilder.EditorTools
             {
                 var cell = new Vector3Int(x, y, 0);
                 bool underStation = x >= station.x && x < station.x + 2 && y >= station.y && y < station.y + ProjectSetup.TrainStationHeight;
-                if (underStation || road.HasTile(cell) || water.HasTile(cell)) continue;
+                bool beyondMountain = y < ProjectSetup.MountainPortalY; // the track starts at the mountain's far edge
+                if (underStation || beyondMountain || road.HasTile(cell) || water.HasTile(cell)) continue;
                 cells.Add(cell);
             }
 

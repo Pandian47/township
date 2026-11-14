@@ -16,14 +16,10 @@ namespace TownBuilder
             Empty,      // open red box
             Available,  // open red box + green check
             Loaded,     // closed red box with a green lid
-            Cargo,      // open blue box (arriving)
         }
 
         /// <summary>Length of a wagon along the track in grid cells (the pitch between wagons adds a little gap).</summary>
         public const float LengthCells = 1.2f;
-
-        /// <summary>Where the open top's centre is, relative to the pivot, in world units (the mover puts the item icon there).</summary>
-        public static readonly Vector2 OpeningCentre = new Vector2(-38f / PixelsPerUnit, 51f / PixelsPerUnit);
 
         public const float PixelsPerUnit = 128f;
 
@@ -60,8 +56,7 @@ namespace TownBuilder
 
         private static Palette PaletteFor(WagonLook look)
         {
-            if (look == WagonLook.Cargo)
-                return new Palette
+            return new Palette
                 {
                     Left = new Color(0.2f, 0.45f, 0.95f), Right = new Color(0.13f, 0.32f, 0.78f), Top = new Color(0.3f, 0.55f, 1f),
                     Rim = new Color(0.36f, 0.6f, 1f), Inner = new Color(0.07f, 0.16f, 0.45f), Plank = new Color(0.08f, 0.2f, 0.55f),

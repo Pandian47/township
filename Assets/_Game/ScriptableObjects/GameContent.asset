@@ -43,6 +43,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 104de84215340934bad00ed749e6d062, type: 2}
   - {fileID: 11400000, guid: 75598beb6914c6546b9d38a256c52d70, type: 2}
   - {fileID: 11400000, guid: db6a09c663a22a045a30f7324ca7170a, type: 2}
+  - {fileID: 11400000, guid: 4320e060de920324c9d88dd8c23db95a, type: 2}
   crops:
   - {fileID: 11400000, guid: a3036535aa3df024daad3d74b88f1f40, type: 2}
   - {fileID: 11400000, guid: 62b818b79b6cf7947af8159c1d81b0fa, type: 2}
@@ -95,6 +96,8 @@ MonoBehaviour:
     origin: {x: 23, y: 17}
   - building: {fileID: 11400000, guid: b024bc892ccf84444a9f2cf8b5220f6f, type: 2}
     origin: {x: 10, y: 18}
+  - building: {fileID: 11400000, guid: 4320e060de920324c9d88dd8c23db95a, type: 2}
+    origin: {x: 8, y: 10}
   baseStorageCapacity: 50
   storageExpansionCapacity: 25
   storageExpansionBaseCost: 200

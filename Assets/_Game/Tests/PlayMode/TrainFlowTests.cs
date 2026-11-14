@@ -96,11 +96,9 @@ namespace TownBuilder.Tests
             Assert.AreEqual(coins + crateCoins + bonus, scene.Wallet.Coins);
             Assert.IsFalse(train.Train.IsAtStation);
             Assert.AreEqual(stationDef.Sprite, view.SpriteRenderer.sprite, "the station picture never changes");
-            Assert.IsTrue(mover.IsDeparting, "the train pulls away along the railway");
+            Assert.IsFalse(mover.IsVisible, "the train went back into the mountain at once");
+            Assert.IsFalse(mover.IsMoving, "it does not drive off across the map");
             yield return new WaitForSecondsRealtime(0.3f);
-            Assert.Greater(mover.CurrentY, mover.StopY, "moving towards the far end of the map");
-            yield return new WaitForSecondsRealtime(0.6f);
-            Assert.IsFalse(mover.IsMoving, "gone");
             Assert.IsFalse(mover.IsVisible, "no train at the station while it's away");
             Assert.AreEqual(content.TrainTravelSeconds * 1000L, train.RemainingMs);
 
@@ -138,8 +136,10 @@ namespace TownBuilder.Tests
             int count = train.Train.Crates.Count;
             Assert.Greater(count, 1);
             Assert.AreEqual(count, mover.WagonCount, "one wagon per crate");
-            for (int i = 0; i < count; i++) Assert.AreEqual(TrainSprites.WagonLook.Cargo, mover.LookOfWagon(i));
-            Assert.IsTrue(Enumerable.Range(0, count).Any(i => mover.IconOfWagon(i) != null), "the wagons carry their items");
+            for (int i = 0; i < count; i++) Assert.AreEqual(TrainSprites.WagonLook.Empty, mover.LookOfWagon(i), "empty boxes come out of the mountain");
+            Assert.IsTrue(mover.HasPortalMask, "the part of the train still inside the mountain is cut away");
+            Assert.GreaterOrEqual(mover.CurrentY, mover.ArrivalStartY - 0.001f, "it starts with its front at the mountain's far edge");
+            Assert.Less(mover.ArrivalStartY, mover.PortalY);
 
             // Standing at the station: red wagons, open (empty) while the items are missing, with a check once the barn has them.
             yield return new WaitForSecondsRealtime(1.2f);
@@ -149,8 +149,8 @@ namespace TownBuilder.Tests
             int stationOrder = stationView.SpriteRenderer.sortingOrder;
             Assert.Greater(mover.WagonOrder(count / 2), stationOrder, "the wagons beside the platform are drawn over the station");
             for (int i = 0; i < count; i++) Assert.GreaterOrEqual(mover.WagonOrder(i), 0);
-            Assert.Less(mover.transform.Find("Wagon_0").localScale.x, 0.7f, "the wagons are drawn small enough to sit on the narrow track");
-            Assert.Less(mover.transform.Find("Locomotive").localScale.x, 0.7f, "and so is the locomotive");
+            Assert.Less(mover.transform.Find("Wagon_0").localScale.x, 0.85f, "the wagons fit the track (the first, oversized pictures were 0.85)");
+            Assert.Less(mover.transform.Find("Locomotive").localScale.x, 0.85f, "and so does the locomotive");
             for (int i = 0; i < count; i++)
                 Assert.AreEqual(train.HasItemsFor(i) ? TrainSprites.WagonLook.Available : TrainSprites.WagonLook.Empty, mover.LookOfWagon(i), "wagon " + i);
 
@@ -174,12 +174,43 @@ namespace TownBuilder.Tests
             Assert.IsFalse(mover.IsCapFalling(0), "the lid has landed");
             Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(0));
 
-            // Sending it off: the wagons keep their looks while it pulls away (the crates are cleared by then).
+            // Sending it off: the train is hidden at once, inside the mountain.
             Assert.IsTrue(train.SendOff());
             yield return null;
-            Assert.IsTrue(mover.IsDeparting);
-            Assert.AreEqual(count, mover.WagonCount);
-            Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(0));
+            Assert.IsFalse(mover.IsVisible);
+            Assert.IsFalse(mover.IsMoving);
+        }
+
+        [UnityTest]
+        public IEnumerator Mountain_IsAFixedLandmark_AtTheRailwaysEnd_AndTheTrackStartsAtIt()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var content = GameRoot.Current.Context.Content;
+            Assert.IsTrue(content.TryGetBuilding("rail_mountain", out var def), "the mountain is part of the content");
+            Assert.IsFalse(def.Movable);
+            Assert.IsFalse(def.Removable);
+            Assert.IsFalse(def.ShowInShop);
+            Assert.AreEqual(new GridCoord(3, 3), def.FootprintSize);
+
+            var mountain = scene.Town.Buildings.Single(b => b.DefinitionId == "rail_mountain");
+            var spot = content.StarterBuildings.First(s => s.building == def).origin;
+            Assert.AreEqual(new GridCoord(spot.x, spot.y), mountain.Origin);
+
+            scene.Placement.SelectBuilding(mountain.InstanceId);
+            Assert.IsFalse(scene.Placement.BeginMoveSelected(), "the mountain can't be moved");
+            Assert.IsFalse(scene.Placement.RemoveSelected(), "or removed");
+            scene.Placement.Cancel();
+
+            // The track starts at the mountain's far edge: nothing below it, rails from there on.
+            var mover = Object.FindAnyObjectByType<TrainMover>();
+            int portal = Mathf.RoundToInt(mover.PortalY);
+            Assert.AreEqual(mountain.Origin.Y + 3, portal, "the portal is the mountain's far edge");
+            var rails = Object.FindObjectsByType<UnityEngine.Tilemaps.Tilemap>().First(t => t.name == "RailTilemap");
+            int column = 9;
+            Assert.IsFalse(rails.HasTile(new Vector3Int(column, portal - 1, 0)), "no rail under the mountain");
+            Assert.IsFalse(rails.HasTile(new Vector3Int(column, 2, 0)), "and none beyond it");
+            Assert.IsTrue(rails.HasTile(new Vector3Int(column, portal, 0)), "the track starts at the mountain");
         }
 
         [UnityTest]

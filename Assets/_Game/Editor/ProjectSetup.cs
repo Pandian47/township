@@ -121,6 +121,16 @@ namespace TownBuilder.EditorTools
         /// the station's front-left side, so the station's own platform track lies on top of it.</summary>
         public const int RailColumn = 9;
 
+        /// <summary>
+        /// The mountain where the railway ends (3x3, fixed like the station). The track starts at its far edge: trains come out of the
+        /// mountain and are hidden inside it again when sent off.
+        /// </summary>
+        public static readonly Vector2Int MountainOrigin = new Vector2Int(8, 10);
+        public const int MountainSize = 3;
+
+        /// <summary>Grid Y of the mountain's far edge: the first track cell, and the line where trains appear and disappear.</summary>
+        public static int MountainPortalY => MountainOrigin.y + MountainSize;
+
         // Fields placed in a new town, next to the Town Hall.
         private static readonly Vector2Int[] StarterFieldOrigins = { new Vector2Int(21, 17), new Vector2Int(22, 17), new Vector2Int(23, 17) };
 
@@ -155,6 +165,10 @@ namespace TownBuilder.EditorTools
             new BuildingSeed { Id = "train_station", Name = "Train Station", Category = BuildingCategory.Community, Folder = "Community",
                 W = 2, H = 3, HeightPx = 95, Unlock = 5, Cost = 0, Removable = false, MaxCount = 1, Fixed = true,
                 Wall = new Color32(220, 196, 150, 255), Roof = new Color32(60, 110, 140, 255) },
+            // v0.42.0: the mountain at the end of the railway (a fixed landmark, no shop, no moving, no selling).
+            new BuildingSeed { Id = "rail_mountain", Name = "Mountain", Category = BuildingCategory.Community, Folder = "Community",
+                W = 3, H = 3, HeightPx = 150, Unlock = 1, Cost = 0, Removable = false, MaxCount = 1, Fixed = true,
+                Wall = new Color32(190, 168, 120, 255), Roof = new Color32(236, 240, 244, 255) },
             // Milestone 4 step 2: animal buildings (factories that turn feed into animal products).
             new BuildingSeed { Id = "chicken_coop", Name = "Chicken Coop", Category = BuildingCategory.Farming, Folder = "Farming",
                 W = 2, H = 2, HeightPx = 70, Unlock = 5, Cost = 800, Removable = true, BuildSeconds = 180, BuildXp = 14,
@@ -484,6 +498,15 @@ namespace TownBuilder.EditorTools
             {
                 var starters = content.StarterBuildings.ToList();
                 starters.Add(new StarterBuilding { building = station, origin = TrainStationOrigin });
+                content.EditorSetStarters(starters);
+            }
+
+            // The mountain at the end of the railway: also a landmark at a fixed spot.
+            var mountain = definitions.First(d => d.Id == "rail_mountain");
+            if (!content.StarterBuildings.Any(s => s.building == mountain))
+            {
+                var starters = content.StarterBuildings.ToList();
+                starters.Add(new StarterBuilding { building = mountain, origin = MountainOrigin });
                 content.EditorSetStarters(starters);
             }
 

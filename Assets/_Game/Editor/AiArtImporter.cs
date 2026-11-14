@@ -108,6 +108,9 @@ namespace TownBuilder.EditorTools
             new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 400, 2, 3) { NudgeCells = new Vector2(0.45f, 0f), Detail = 3 }, // 400 px wide at 128 px per cell: 25% bigger than its 2 x 3 footprint (320)
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
+            // v0.42.0: the mountain at the end of the railway, a 3 x 3 landmark. The picture is wider than its footprint (road stubs
+            // run out of its tunnel on both sides), so it is measured at 430 px wide to get the rock itself onto the footprint.
+            new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3 },
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
             new Spec("train_engine", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
             // v0.42.0: the train's wagons, one picture per state, all on the same canvas (see TrainMover).
@@ -768,7 +771,7 @@ namespace TownBuilder.EditorTools
 
         /// <summary>Square, tileable top-down texture -> isometric diamond (width x width/2), slightly oversized to avoid seams.</summary>
         /// <summary>Fraction of a cell's width the railway bed (gravel + sleepers) should cover.</summary>
-        private const float RailBandShare = 0.62f;
+        private const float RailBandShare = 0.85f;
 
         private static Img MakeRailTile(Img src, int width)
         {

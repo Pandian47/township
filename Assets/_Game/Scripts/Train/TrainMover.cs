@@ -7,9 +7,11 @@ namespace TownBuilder
     /// <summary>
     /// The visible train on the railway: a locomotive (cut from the train picture) pulling one wagon per crate. It rolls in from the
     /// map edge, stands at the platform for as long as the train is at the station, and pulls away over the far edge when it is sent
-    /// off. Each wagon shows its crate (v0.42.0): while the train rolls in the wagons are open blue boxes carrying the crate's item;
-    /// at the station they are red: an open empty box when the items are missing, an open box with a green check when the barn has
-    /// them, a closed box with a green lid once loaded. Visual only: the train's state lives in <see cref="Train"/> /
+    /// off. Each wagon shows its crate (v0.42.0): the wagons are red boxes: open and empty while the train rolls in and while the
+    /// items are missing, open with a green check when the barn has them, closed with a green lid once loaded.
+    /// The railway ends at a mountain (v0.42.0): a new train comes out of the mountain with empty boxes and stops at the platform;
+    /// a train that is sent off is hidden at once (it has gone back into the mountain). Nothing is drawn below the mountain's
+    /// far edge (<c>portalY</c>): a sprite mask cuts the train there. Visual only: the train's state lives in <see cref="Train"/> /
     /// <see cref="TrainController"/>. The railway is one grid column; the train travels towards +Y (screen up-left), locomotive first.
     /// </summary>
     public sealed class TrainMover : MonoBehaviour
@@ -21,7 +23,7 @@ namespace TownBuilder
         [Tooltip("Optional: the locomotive on its own (1 x 2 cells, pivot = rear corner of its footprint). When empty, the locomotive is cut from the train picture.")]
         [SerializeField] private Sprite engineSprite;
         [Header("Wagon pictures (all four on the same canvas; when any is missing the wagons are drawn in code)")]
-        [Tooltip("Open red box: the crate's items are missing (also the arriving train, with the item shown inside).")]
+        [Tooltip("Open red box: the crate's items are missing (also the arriving train).")]
         [SerializeField] private Sprite wagonEmpty;
         [Tooltip("Open red box with a green check: the barn has the items.")]
         [SerializeField] private Sprite wagonAvailable;
@@ -32,28 +34,28 @@ namespace TownBuilder
         [SerializeField] private int railColumn = 9;
         [Tooltip("Grid Y of the train's rear end when a train of the old length (5 cells) stands at the platform; longer trains are centred on the same spot.")]
         [SerializeField] private float stopY = 17f;
-        [SerializeField] private float enterFromY = -7f;
-        [SerializeField] private float exitToY = 42f;
+        [Tooltip("Grid Y of the mountain's far edge: the first track cell. A train appears out of the mountain here and is hidden below it.")]
+        [SerializeField] private float portalY = 13f;
         [SerializeField] private float travelSeconds = 5f;
         [Tooltip("Sideways position of the locomotive's pivot in cells from the rail column's edge.")]
         [SerializeField] private float locomotiveAcross = 0.5f;
 
         // The track is narrow (its rails are about a quarter of a cell apart), so the train is drawn small enough to sit on it.
-        private const float WagonScale = 0.55f;
-        private const float PictureWagonScale = 0.52f; // the wagon pictures are bigger than the ones drawn in code
-        private const float EngineScale = 0.5f;
+        private const float WagonScale = 0.74f;
+        private const float PictureWagonScale = 0.70f; // the wagon pictures are bigger than the ones drawn in code
+        private const float EngineScale = 0.68f;
 
         // Layout in grid cells along the track.
         private const float DrawnPitch = 1.3f * WagonScale;                     // from one wagon to the next (wagons drawn in code)
-        private const float PicturePitch = 0.68f;                               // the same for the wagon pictures
+        private const float PicturePitch = 0.92f;                               // the same for the wagon pictures
         private const float CroppedLocomotiveCells = 2.4f * EngineScale;        // length of the locomotive cut from the train picture
         private const float OwnLocomotiveCells = 2.0f * EngineScale;            // length of a locomotive picture of its own (1 x 2 cells)
 
         // Sideways positions in cells from the rail column edge, set by eye against the track picture (the engine picture and the wagons
         // are drawn differently, so their numbers differ).
-        private const float WagonAcross = 0.99f;
-        private const float PictureWagonAcross = 1.0f;
-        private const float OwnEngineAcross = 0.70f;
+        private const float WagonAcross = 1.13f;
+        private const float PictureWagonAcross = 1.145f;
+        private const float OwnEngineAcross = 0.74f;
         private const float PlatformCentreY = 19.5f;      // the station's platform is centred here
         private const float LocomotiveShare = 0.4f;       // part of the train picture (from the left) that is the locomotive
         private const int PreviewWagons = 5;
@@ -64,18 +66,13 @@ namespace TownBuilder
         private const float CapBounceSeconds = 0.14f;
         private const float CapBounceHeight = 0.07f;
 
-        // Middle of the open top on the wagon pictures, from the pivot, in world units (before scaling).
-        private static readonly Vector2 PictureOpening = new Vector2(-0.02f, 0.52f);
-
-        private enum Motion { None, Arriving, Departing }
+        private enum Motion { None, Arriving }
 
         private sealed class Wagon
         {
             public SpriteRenderer Body;
-            public SpriteRenderer Icon;
             public SpriteRenderer Cap;
             public TrainSprites.WagonLook Look = (TrainSprites.WagonLook)(-1);
-            public string IconItem;
             public float CapAge = -1f; // >= 0 while the lid is falling onto the box
         }
 
@@ -85,10 +82,10 @@ namespace TownBuilder
         private Motion _motion;
         private float _fromY, _toY, _elapsed, _y;
         private TrainSprites.WagonLook[] _preview;
-        private Sprite[] _previewIcons;
+        private SpriteMask _mask;
         private TrainSprites.WagonLook[] _frozen; // how the wagons looked when the train left (its crates are gone by then)
 
-        /// <summary>Seconds for arriving or leaving (tests make it short).</summary>
+        /// <summary>Seconds for rolling in from the mountain to the platform (tests make it short).</summary>
         public float TravelSeconds
         {
             get => travelSeconds;
@@ -97,7 +94,15 @@ namespace TownBuilder
 
         public bool IsMoving => _motion != Motion.None;
         public bool IsArriving => _motion == Motion.Arriving;
-        public bool IsDeparting => _motion == Motion.Departing;
+
+        /// <summary>Grid Y of the mountain's far edge, where the train comes out.</summary>
+        public float PortalY => portalY;
+
+        /// <summary>Grid Y of the rear end when the train has just come out of the mountain (its front is at the portal).</summary>
+        public float ArrivalStartY => portalY - TrainCells(WagonCount);
+
+        /// <summary>The cut at the mountain's far edge is in place (tests).</summary>
+        public bool HasPortalMask => _mask != null;
 
         /// <summary>Grid Y of the train's rear end now.</summary>
         public float CurrentY => _y;
@@ -116,9 +121,6 @@ namespace TownBuilder
 
         /// <summary>How wagon <paramref name="index"/> (0 = the one behind the locomotive) looks right now.</summary>
         public TrainSprites.WagonLook LookOfWagon(int index) => index >= 0 && index < _wagons.Count ? _wagons[index].Look : TrainSprites.WagonLook.Empty;
-
-        /// <summary>The item icon shown in wagon <paramref name="index"/> (arriving train), or null.</summary>
-        public Sprite IconOfWagon(int index) => index >= 0 && index < _wagons.Count && _wagons[index].Icon != null && _wagons[index].Icon.enabled ? _wagons[index].Icon.sprite : null;
 
         /// <summary>Call after <see cref="TrainController.Initialize"/>. A train already waiting just stands there.</summary>
         public void Initialize()
@@ -142,20 +144,16 @@ namespace TownBuilder
         {
             if (trainSprite == null) return;
             _frozen = null;
-            Begin(Motion.Arriving, enterFromY - Mathf.Max(0f, TrainCells(WagonCount) - 5f), StopY);
+            Begin(Motion.Arriving, ArrivalStartY, StopY); // the train's front starts at the mountain's far edge
         }
 
         private void OnDeparted(bool full)
         {
             if (trainSprite == null) return;
-            if (_motion == Motion.None && _wagons.Count > 0)
-            {
-                // The crates are cleared when the train is sent off: keep the wagons as they were (a full train: all closed).
-                _frozen = new TrainSprites.WagonLook[_wagons.Count];
-                for (int i = 0; i < _frozen.Length; i++) _frozen[i] = full ? TrainSprites.WagonLook.Loaded : _wagons[i].Look;
-            }
-
-            Begin(Motion.Departing, _motion == Motion.Arriving ? _y : StopY, exitToY);
+            // Back into the mountain: the train is hidden at once.
+            _motion = Motion.None;
+            _frozen = null;
+            SetVisible(false);
         }
 
         private void Begin(Motion motion, float from, float to)
@@ -221,13 +219,12 @@ namespace TownBuilder
 
             _elapsed += Time.unscaledDeltaTime;
             float k = Mathf.Clamp01(_elapsed / travelSeconds);
-            // Arriving: slow down into the station. Departing: pull away slowly, then speed up.
-            float eased = _motion == Motion.Arriving ? 1f - (1f - k) * (1f - k) * (1f - k) : k * k * k;
+            // Slow down into the station.
+            float eased = 1f - (1f - k) * (1f - k) * (1f - k);
             Place(Mathf.Lerp(_fromY, _toY, eased));
             if (k < 1f) return;
 
-            // Arrived: keep standing at the platform. Departed: gone.
-            if (_motion == Motion.Departing) { SetVisible(false); _frozen = null; }
+            // Arrived: keep standing at the platform.
             _motion = Motion.None;
         }
 
@@ -250,19 +247,21 @@ namespace TownBuilder
 
         /// <summary>
         /// Editor previews: shows the train standing on the rails with its rear end at grid Y <paramref name="y"/>: five wagons,
-        /// two loaded, one with its items ready, two missing items (or, with <paramref name="arriving"/>, open blue wagons).
+        /// two loaded, one with its items ready, two missing items (or, with <paramref name="arriving"/>, five empty open wagons).
         /// </summary>
-        public void PreviewAt(float y, bool arriving = false, Sprite[] icons = null)
+        public void PreviewAt(float y, bool arriving = false)
         {
             if (trainSprite == null) return;
-            _previewIcons = icons;
             _preview = arriving
-                ? new[] { TrainSprites.WagonLook.Cargo, TrainSprites.WagonLook.Cargo, TrainSprites.WagonLook.Cargo, TrainSprites.WagonLook.Cargo, TrainSprites.WagonLook.Cargo }
+                ? new[] { TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty }
                 : new[] { TrainSprites.WagonLook.Loaded, TrainSprites.WagonLook.Loaded, TrainSprites.WagonLook.Available, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty };
             EnsureParts();
             SetVisible(true);
             Place(y);
         }
+
+        /// <summary>Length of the five-wagon preview train in grid cells (editor previews).</summary>
+        public float PreviewTrainLength => TrainCells(PreviewWagons);
 
         // ------------------------------------------------------------------ Drawing
 
@@ -287,7 +286,7 @@ namespace TownBuilder
             {
                 case TrainSprites.WagonLook.Available: return wagonAvailable;
                 case TrainSprites.WagonLook.Loaded: return wagonLoaded;
-                default: return wagonEmpty; // missing items, and the arriving train (its item is drawn inside)
+                default: return wagonEmpty; // missing items, and the arriving train
             }
         }
 
@@ -329,7 +328,6 @@ namespace TownBuilder
                 w.Body.transform.position = PointAt(y + (n - 1 - k) * Pitch, UsesPictures ? PictureWagonAcross : WagonAcross);
                 int order = OrderNear(w.Body.transform.position);
                 w.Body.sortingOrder = order;
-                w.Icon.sortingOrder = order + 1;
                 w.Cap.sortingOrder = order + 2;
             }
         }
@@ -339,7 +337,7 @@ namespace TownBuilder
             if (_renderer == null) return;
             _renderer.enabled = visible;
             foreach (var w in _wagons) w.Body.enabled = visible;
-            if (!visible) foreach (var w in _wagons) { w.Icon.enabled = false; EndCap(w); }
+            if (!visible) foreach (var w in _wagons) EndCap(w);
         }
 
         /// <summary>Makes the wagon list match the crates and gives every wagon the look of its crate.</summary>
@@ -380,22 +378,6 @@ namespace TownBuilder
                         w.Body.sprite = SpriteFor(look);
                     }
                 }
-
-                // The arriving train carries the crate's item in its open wagon.
-                string item = look == TrainSprites.WagonLook.Cargo && _preview == null && train != null && train.Train != null && k < train.Train.Crates.Count
-                    ? train.Train.Crates[k].ItemId : null;
-                if (_preview != null && _previewIcons != null && look == TrainSprites.WagonLook.Cargo)
-                {
-                    w.Icon.sprite = k < _previewIcons.Length ? _previewIcons[k] : null;
-                }
-                else if (item != w.IconItem)
-                {
-                    w.IconItem = item;
-                    var icon = item != null ? train.CrateIcon(k) : null;
-                    w.Icon.sprite = icon;
-                }
-
-                w.Icon.enabled = w.Body.enabled && w.Icon.sprite != null && look == TrainSprites.WagonLook.Cargo;
             }
         }
 
@@ -403,7 +385,7 @@ namespace TownBuilder
         {
             if (_preview != null) return _preview[Mathf.Min(index, _preview.Length - 1)];
             if (_frozen != null) return _frozen[Mathf.Min(index, _frozen.Length - 1)];
-            if (_motion == Motion.Arriving) return TrainSprites.WagonLook.Cargo;
+            if (_motion == Motion.Arriving) return TrainSprites.WagonLook.Empty; // empty boxes come out of the mountain
             if (train == null || train.Train == null || index >= train.Train.Crates.Count) return TrainSprites.WagonLook.Empty;
             if (train.Train.Crates[index].Filled) return TrainSprites.WagonLook.Loaded;
             return train.HasItemsFor(index) ? TrainSprites.WagonLook.Available : TrainSprites.WagonLook.Empty;
@@ -421,8 +403,10 @@ namespace TownBuilder
                 _renderer.transform.localScale = Vector3.one * EngineScale;
                 _renderer.sortingLayerName = SortingLayers.Objects;
                 _renderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                _renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                 _renderer.enabled = false;
                 TrainSprites.Warm();
+                EnsureMask();
             }
 
             RefreshWagons();
@@ -436,27 +420,53 @@ namespace TownBuilder
             var body = go.AddComponent<SpriteRenderer>();
             body.sortingLayerName = SortingLayers.Objects;
             body.spriteSortPoint = SpriteSortPoint.Pivot;
+            body.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             body.enabled = false;
-
-            var iconGo = new GameObject("Item");
-            iconGo.transform.SetParent(go.transform, false);
-            var opening = UsesPictures ? PictureOpening : TrainSprites.OpeningCentre;
-            iconGo.transform.localPosition = new Vector3(opening.x, opening.y, 0f);
-            iconGo.transform.localScale = Vector3.one * (UsesPictures ? 0.55f : 0.7f); // (inside the scaled wagon)
-            var icon = iconGo.AddComponent<SpriteRenderer>();
-            icon.sortingLayerName = SortingLayers.Objects;
-            icon.spriteSortPoint = SpriteSortPoint.Pivot;
-            icon.sortingOrder = 1;
-            icon.enabled = false;
 
             var capGo = new GameObject("Cap");
             capGo.transform.SetParent(go.transform, false);
             var cap = capGo.AddComponent<SpriteRenderer>();
             cap.sortingLayerName = SortingLayers.Objects;
             cap.spriteSortPoint = SpriteSortPoint.Pivot;
+            cap.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             cap.sortingOrder = 2;
             cap.enabled = false;
-            return new Wagon { Body = body, Icon = icon, Cap = cap };
+            return new Wagon { Body = body, Cap = cap };
+        }
+
+        private static Sprite _maskSprite;
+
+        /// <summary>
+        /// A big square sprite mask lying on the far side of the mountain's far edge (the line of cells at <c>portalY</c>, along the grid's X
+        /// axis). The train only shows inside it, so the part of the train that is still "inside the mountain" is cut away.
+        /// </summary>
+        private void EnsureMask()
+        {
+            if (_mask != null || grid == null) return;
+            if (_maskSprite == null)
+            {
+                var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                var pixels = new Color32[16];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                _maskSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 1f);
+            }
+
+            var go = new GameObject("PortalMask");
+            go.transform.SetParent(transform, false);
+            _mask = go.AddComponent<SpriteMask>();
+            _mask.sprite = _maskSprite;
+            _mask.alphaCutoff = 0.1f;
+
+            const float size = 120f;
+            var along = grid.AxisX.normalized;                                   // the cut runs along the grid's X axis
+            var inwards = new Vector2(-along.y, along.x);                        // perpendicular, towards the track's far end
+            if (Vector2.Dot(inwards, grid.AxisY) < 0f) inwards = -inwards;
+            var edge = PointAt(portalY, 0.5f);
+            go.transform.position = edge + (Vector3)(inwards * (size * 0.5f));
+            go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg);
+            go.transform.localScale = new Vector3(size / 4f, size / 4f, 1f);
         }
 
         /// <summary>The locomotive: the left part of the train picture, pivot on the track's centre line at its rear end.</summary>

@@ -55,7 +55,7 @@ namespace TownBuilder.EditorTools
             var layout = new (string id, int x, int y)[]
             {
                 ("town_hall", 18, 18), ("cottage", 13, 19), ("cottage", 13, 22), ("barn", 20, 12),
-                ("bakery", 17, 12), ("silo", 24, 19), ("cottage", 18, 22), ("feed_mill", 23, 12), ("chicken_coop", 21, 23), ("dairy_shed", 24, 22), ("sugar_mill", 27, 21), ("creamery", 27, 17), ("train_station", 10, 18), ("tree", 15, 17), ("tree", 15, 19), ("flower_bed", 17, 21), ("bench", 21, 21), ("fountain", 13, 13),
+                ("bakery", 17, 12), ("silo", 24, 19), ("cottage", 18, 22), ("feed_mill", 23, 12), ("chicken_coop", 21, 23), ("dairy_shed", 24, 22), ("sugar_mill", 27, 21), ("creamery", 27, 17), ("train_station", 10, 18), ("tree", 15, 17), ("tree", 15, 19), ("flower_bed", 17, 21), ("bench", 21, 21), ("fountain", 13, 13), ("rail_mountain", 8, 10),
                 ("field", 21, 17), ("field", 22, 17), ("field", 23, 17), ("field", 24, 17),
                 ("apple_tree", 25, 17), ("cherry_tree", 26, 17), ("apple_tree", 25, 18), ("cherry_tree", 26, 18), ("juice_press", 17, 24),
                 ("field", 21, 18), ("field", 22, 18), ("field", 23, 18), ("field", 24, 18),
@@ -214,8 +214,9 @@ namespace TownBuilder.EditorTools
                 // The Train Station on its own with its 2 x 3 footprint cells under it (red), the camera close: shows how a new picture
                 // lines up with the grid and the railway.
                 var station = UnityEngine.Object.FindObjectsByType<BuildingView>().First(v => v.Definition != null && v.Definition.Id == "train_station");
+                var mountain = UnityEngine.Object.FindObjectsByType<BuildingView>().First(v => v.Definition != null && v.Definition.Id == "rail_mountain");
                 foreach (var v in UnityEngine.Object.FindObjectsByType<BuildingView>())
-                    if (v != station) v.gameObject.SetActive(false);
+                    if (v != station && !(hud == HudState.StationArriving && v == mountain)) v.gameObject.SetActive(false);
                 var stationCanvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
                 if (stationCanvas != null) stationCanvas.gameObject.SetActive(false);
                 var stationDef = station.Definition;
@@ -230,13 +231,18 @@ namespace TownBuilder.EditorTools
                 {
                     if (hud == HudState.StationArriving)
                     {
-                        var icons = content.Materials.Where(m => m != null && m.Icon != null).Select(m => m.Icon)
-                            .Concat(content.Crops.Where(c => c != null && !c.GrowsOnTree).Select(c => c.Icon)).Take(5).ToArray();
-                        mover.PreviewAt(mover.StopY - 2.5f, arriving: true, icons: icons);
+                        // Half out of the mountain: front end 60% of the way along its length past the portal.
+                        mover.PreviewAt(mover.PortalY - mover.PreviewTrainLength * 0.4f, arriving: true);
+                        var m = mountain.SpriteRenderer.bounds;
+                        cam.orthographicSize = 6.2f;
+                        cam.transform.position = new Vector3((m.center.x + sb.center.x) * 0.5f, (m.center.y + sb.center.y) * 0.5f, -10f);
                     }
-                    else mover.PreviewAt(mover.StopY);
-                    cam.orthographicSize = 4.6f;
-                    cam.transform.position += new Vector3(-1.2f, 0.4f, 0f);
+                    else
+                    {
+                        mover.PreviewAt(mover.StopY);
+                        cam.orthographicSize = 4.6f;
+                        cam.transform.position += new Vector3(-1.2f, 0.4f, 0f);
+                    }
                 }
             }
 

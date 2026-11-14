@@ -278,6 +278,32 @@ Background: plain solid flat magenta (#FF00FF), no gradient. The locomotive itse
 
 Save it as `train_engine.png` next to the other pictures and run the art importer on that folder (or on a folder holding just this file).
 
+## Railway end and road bridge (fixed pieces, like the Train Station)
+
+Two fixed, unmovable pieces on the railway: a rocky mountain with a tunnel mouth where the track ends (the train drives into it),
+and a stone arch bridge where a road crosses the track (the train goes under the road). Both use the same angle as the station
+and the rail: rails run diagonally from the upper left to the lower right.
+
+### Mountain with tunnel → `rail_mountain.png` (footprint 3 x 3)
+
+```
+Same art style, angle, lighting and outline as the train station. Create a rocky mountain on a 3x3 tile footprint: grey-tan rock blocks stacked into a mountain with a few green moss patches and tufts of grass, rounded cartoon shapes, a thin darker outline. On the lower-right face of the mountain (the face towards the lower right of the picture) a round-arched stone tunnel mouth with a dark opening and a few track sleepers and two short rails running out of it towards the lower right. The track enters the tunnel along the diagonal that goes from the lower right to the upper left, at the same angle as the platform edge of the train station.
+Exact 2:1 isometric angle, orthographic. Light from the upper left. The base is an isometric diamond. No ground, no grass patch around it, no shadow outside the base, no text.
+Single object, centered, fully visible, nothing cropped.
+Background: plain solid flat magenta (#FF00FF), no gradient. The mountain itself must contain no pink or magenta.
+```
+
+### Stone arch road bridge → `rail_bridge.png` (footprint 3 x 1)
+
+```
+Same art style, angle, lighting and outline as the train station. Create a short stone arch road bridge on a 3x1 tile footprint: a low brick and stone bridge with a flat grey cobblestone road deck on top, low green-capped parapet walls on both sides, and a round arch underneath through which a railway track passes. The road deck runs along the diagonal that goes from the lower left to the upper right (3 tiles long). The railway passes under the arch along the other diagonal, from the upper left to the lower right: show the dark arch opening and the track (two rails and sleepers) running through it and out of it. Slim ramps at both ends of the deck blend into a flat road.
+Exact 2:1 isometric angle, orthographic. Light from the upper left. The base is an isometric parallelogram 3 tiles long and 1 tile wide. No ground around it, no shadow outside the base, no text.
+Single object, centered, fully visible, nothing cropped.
+Background: plain solid flat magenta (#FF00FF), no gradient. The bridge itself must contain no pink or magenta.
+```
+
+Save them as `rail_mountain.png` and `rail_bridge.png` next to the other pictures.
+
 ## Milestone 6 step 2: the moving train → `train.png` (older; only used when there is no `train_engine.png`)
 
 The train drives along the railway towards the **upper left**. It must be one straight line of cars seen from the

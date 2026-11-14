@@ -96,7 +96,8 @@ namespace TownBuilder.Tests
 
         private static GridCoord FreeOrigin(Town town, GridCoord size)
         {
-            for (int x = 12; x <= 22; x++)
+            // (x from 15: the mountain's rock at the railway's end covers the cells around (12, 12), and a press there picks the mountain.)
+            for (int x = 15; x <= 22; x++)
             for (int y = 12; y <= 22; y++)
                 if (town.CanPlace(new GridCoord(x, y), size) == PlacementResult.Valid) return new GridCoord(x, y);
             Assert.Fail("no free spot in the start area");
