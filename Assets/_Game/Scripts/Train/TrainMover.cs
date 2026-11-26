@@ -190,6 +190,12 @@ namespace TownBuilder
         /// <summary>Grid Y of the lower end when the train stands at the platform (the train is centred on the platform).</summary>
         public float StopY => stopY + 2.5f - TrainCells(WagonCount) * 0.5f;
 
+        /// <summary>There is a picture of the locomotive facing down-right (tests).</summary>
+        public bool HasBackEngine => engineBackSprite != null;
+
+        /// <summary>The locomotive is drawn facing down-right now, at the lower end of the train (tests).</summary>
+        public bool ShowsBackEngine => _renderer != null && engineBackSprite != null && _renderer.sprite == engineBackSprite;
+
         /// <summary>The cut at the mountain's far edge is in place (tests).</summary>
         public bool HasPortalMask => _mask != null;
 
@@ -379,13 +385,13 @@ namespace TownBuilder
         /// Editor previews: shows the train standing on the rails with its lower end at grid Y <paramref name="y"/>: five wagons,
         /// two loaded, one with its items ready, two missing items (or, with <paramref name="arriving"/>, five empty open wagons).
         /// </summary>
-        public void PreviewAt(float y, bool arriving = false)
+        public void PreviewAt(float y, bool arriving = false, float facing = 1f)
         {
             if (trainSprite == null) return;
             _preview = arriving
                 ? new[] { TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty }
                 : new[] { TrainSprites.WagonLook.Loaded, TrainSprites.WagonLook.Loaded, TrainSprites.WagonLook.Available, TrainSprites.WagonLook.Empty, TrainSprites.WagonLook.Empty };
-            _facing = 1f;
+            _facing = facing;
             EnsureParts();
             SetVisible(true);
             Place(y);

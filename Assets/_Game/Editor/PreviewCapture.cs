@@ -209,7 +209,7 @@ namespace TownBuilder.EditorTools
                 MotionPreferences.ReduceMotion = reduce;
             }
 
-            if (hud == HudState.Station || hud == HudState.StationArriving)
+            if (hud == HudState.Station || hud == HudState.StationArriving || hud == HudState.StationReturned)
             {
                 // The Train Station on its own with its 2 x 3 footprint cells under it (red), the camera close: shows how a new picture
                 // lines up with the grid and the railway.
@@ -239,7 +239,7 @@ namespace TownBuilder.EditorTools
                     }
                     else
                     {
-                        mover.PreviewAt(mover.StopY);
+                        mover.PreviewAt(mover.StopY, facing: hud == HudState.StationReturned ? -1f : 1f);
                         cam.orthographicSize = 4.6f;
                         cam.transform.position += new Vector3(-1.2f, 0.4f, 0f);
                     }
@@ -255,7 +255,7 @@ namespace TownBuilder.EditorTools
             return outputPath;
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving }
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned }
 
         /// <summary>
         /// Command line (v0.37.0): animation frames of the Feed Mill, idle then working, into &lt;-previewOut&gt;/MillLife
@@ -380,6 +380,7 @@ namespace TownBuilder.EditorTools
                 Capture(Path.Combine(folder, "Preview_Town_Tap.png"), HudState.Tap);
                 Capture(Path.Combine(folder, "Preview_Town_Station.png"), HudState.Station);
                 Capture(Path.Combine(folder, "Preview_Town_StationArriving.png"), HudState.StationArriving);
+                Capture(Path.Combine(folder, "Preview_Town_StationReturned.png"), HudState.StationReturned);
             }
             catch (Exception e)
             {

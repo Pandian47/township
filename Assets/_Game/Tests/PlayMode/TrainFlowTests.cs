@@ -150,6 +150,9 @@ namespace TownBuilder.Tests
             Assert.IsTrue(mover.IsVisible);
             last = mover.CurrentY;
             Assert.AreEqual(mover.ExitY, last, 3f, "it re-enters from the same end it left by");
+            Assert.IsTrue(mover.HasBackEngine, "a picture of the locomotive facing down-right exists");
+            Assert.IsTrue(mover.ShowsBackEngine, "driving back down-right the locomotive faces that way and leads");
+            Assert.AreEqual(-1f, mover.Facing);
             frames = 0;
             while (mover.State != TrainState.WaitingForCollection)
             {

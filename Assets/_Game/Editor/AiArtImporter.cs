@@ -267,6 +267,76 @@ namespace TownBuilder.EditorTools
             EditorUtility.DisplayDialog("AI art import", report, "OK");
         }
 
+        /// <summary>
+        /// Makes <c>PH_Vehicle_train_engine_back.png</c> (the locomotive facing down-right, for the way back) from the up-left one, so the
+        /// locomotive leads in both directions until there is a drawn picture (<c>train_engine_back.png</c> through the importer replaces it).
+        /// The picture shows the side of the locomotive that faces the camera, so it is mirrored along the track: flipped left to right and
+        /// sheared along the slope of its wheel line so it still sits on the same rails.
+        /// The pivot (the footprint's lower corner) stays where it is, so the picture sits on the same cells. The roof and the front face
+        /// are only approximately right (they were not on that side), the long side is exact.
+        /// </summary>
+        [MenuItem("TownBuilder/Art/Make Back-Facing Engine From The Front One", priority = 31)]
+        public static void MakeEngineBackFromCommandLine()
+        {
+            try
+            {
+                const string frontPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine.png";
+                const string backPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine_back.png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(frontPath);
+                if (importer == null) throw new InvalidOperationException("No locomotive picture yet: import train_engine.png first.");
+                var src = Load(Path.Combine(Directory.GetCurrentDirectory(), frontPath));
+                float px = importer.spritePivot.x * src.W, py = importer.spritePivot.y * src.H;
+
+                // Where the locomotive is and how its wheels slope: the lower edge of the picture (a line through the wheels) rises or falls
+                // by this much per pixel. The mirrored picture must slope the same way (it runs along the same rails), so it is sheared.
+                int minX = src.W, maxX = -1;
+                for (int x = 0; x < src.W; x++)
+                for (int y = 0; y < src.H; y++)
+                    if (src[x, y].a > 0.5f) { minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x); break; }
+                if (maxX <= minX) throw new InvalidOperationException("The locomotive picture is empty.");
+                float centre = (minX + maxX + 1) * 0.5f;
+                int from = minX + (maxX - minX) / 5, to = minX + (maxX - minX) * 85 / 100;
+                double sx = 0, sy = 0, sxx = 0, sxy = 0;
+                int count = 0;
+                for (int x = from; x <= to; x++)
+                {
+                    int low = -1;
+                    for (int y = 0; y < src.H; y++)
+                        if (src[x, y].a > 0.78f) { low = y; break; }
+                    if (low < 0) continue;
+                    sx += x; sy += low; sxx += (double)x * x; sxy += (double)x * low; count++;
+                }
+
+                float slope = count > 2 ? (float)((count * sxy - sx * sy) / (count * sxx - sx * sx)) : -0.5f;  // rows per pixel, rows go up
+                float shear = -2f * slope;                                   // old row = new row + shear * (x - centre)
+
+                // The sheared picture needs room above and below (one end moves up, the other down).
+                int pad = Mathf.CeilToInt(Mathf.Abs(shear) * 0.5f * src.W) + 4;
+                var dst = new Img(src.W, src.H + 2 * pad);
+                for (int y = 0; y < dst.H; y++)
+                for (int x = 0; x < dst.W; x++)
+                {
+                    float xx = x + 0.5f;
+                    float ox = 2f * centre - xx - 0.5f;                       // flipped along the locomotive
+                    float oy = (y - pad + 0.5f) + shear * (xx - centre) - 0.5f;
+                    if (ox < 1f || oy < 1f || ox > src.W - 2f || oy > src.H - 2f) continue;
+                    var c = Bilinear(src, ox, oy);
+                    dst[x, y] = c.a > 0.001f ? new Color(c.r / c.a, c.g / c.a, c.b / c.a, c.a) : Color.clear;
+                }
+
+                var spec = new Spec("train_engine_back", backPath, Kind.Flat, 192, 1, 2) { Pivot = new Vector2(importer.spritePivot.x, (pad + py) / dst.H) };
+                Debug.Log($"[AiArt] locomotive wheel line slope {slope:0.###} rows per pixel, centre {centre:0.#}, shear {shear:0.###}");
+                WritePng(dst, backPath);
+                ConfigureImporter(spec);
+                Debug.Log($"[AiArt] Back-facing locomotive made from the front one: {backPath} ({dst.W}x{dst.H}).");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         public static void ImportFromCommandLine()
         {
             try
