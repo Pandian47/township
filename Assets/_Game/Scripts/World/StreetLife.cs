@@ -18,24 +18,43 @@ namespace TownBuilder
         [SerializeField] private Sprite[] peopleSprites = new Sprite[0];
         [Tooltip("True when the townsfolk art faces/walks to the left (it's mirrored when they walk right).")]
         [SerializeField] private bool peopleFaceLeft = true;
-        [Tooltip("Car seen from the front / back, along the grid X axis (pivot at the bottom corner).")]
+        [Tooltip("Car seen from the front / back, along the grid X axis (pivot at the bottom corner). Used when no vehicle types are set.")]
         [SerializeField] private Sprite carFront;
         [SerializeField] private Sprite carBack;
+
+        /// <summary>v0.44.5: a kind of vehicle on the roads (car, van, shop van, ambulance, fire engine).</summary>
+        [System.Serializable]
+        public sealed class VehicleType
+        {
+            public string id;
+            [Tooltip("Driving towards the viewer (nose at the lower left), pivot at the rear bottom corner.")]
+            public Sprite front;
+            [Tooltip("Driving away (rear at the lower left).")]
+            public Sprite back;
+            [Tooltip("Length along the road and width across it, in cells (centres the vehicle in its lane).")]
+            public float length = 0.98f;
+            public float width = 0.52f;
+            [Tooltip("How often it appears compared with the others.")]
+            [Min(0f)] public float weight = 1f;
+        }
+
+        [SerializeField] private VehicleType[] vehicleTypes = new VehicleType[0];
         [SerializeField] private int basePeople = 3;
         [SerializeField] private int maxPeople = 10;
-        [SerializeField] private int cars = 2;
+        [SerializeField] private int cars = 4;
         [SerializeField] private float walkSpeed = 0.55f;  // cells per second
         [SerializeField] private float driveSpeed = 1.9f;
         [Tooltip("Sideways offset from the road centre, in cells: people on the edge, cars in the right-hand lane.")]
         [SerializeField] private float sidewalkOffset = 0.36f;
         [SerializeField] private float laneOffset = 0.17f;
 
-        // Car footprint centre relative to its pivot (bottom corner), in cells: 1.3 long (X) × 0.7 wide (Y).
-        private const float CarCenterAlong = 0.65f, CarCenterAcross = 0.35f;
+        // Fallback car (no vehicle types): footprint 1.3 long (X) × 0.7 wide (Y) cells.
+        private const float CarLength = 1.3f, CarWidth = 0.7f;
 
         private sealed class Agent
         {
             public bool IsCar;
+            public VehicleType Vehicle;
             public SpriteRenderer Renderer;
             public GridCoord From, To;
             public float T;
@@ -53,6 +72,32 @@ namespace TownBuilder
 
         public int People => _agents.FindAll(a => !a.IsCar).Count;
         public int Cars => _agents.FindAll(a => a.IsCar).Count;
+
+        /// <summary>Kinds of vehicle on the road now (tests).</summary>
+        public IEnumerable<string> VehicleKinds()
+        {
+            foreach (var a in _agents)
+                if (a.IsCar) yield return a.Vehicle != null ? a.Vehicle.id : "car";
+        }
+
+        public IReadOnlyList<VehicleType> VehicleTypes => vehicleTypes;
+
+        private VehicleType PickVehicle()
+        {
+            if (vehicleTypes == null || vehicleTypes.Length == 0) return null;
+            float total = 0f;
+            foreach (var v in vehicleTypes) if (v != null && v.front != null) total += v.weight;
+            if (total <= 0f) return null;
+            float r = (float)_random.NextDouble() * total;
+            foreach (var v in vehicleTypes)
+            {
+                if (v == null || v.front == null) continue;
+                r -= v.weight;
+                if (r <= 0f) return v;
+            }
+
+            return vehicleTypes[vehicleTypes.Length - 1];
+        }
         public int RoadCellCount => _roadCells.Count;
 
         /// <summary>World positions of all agents (tests).</summary>
@@ -127,7 +172,8 @@ namespace TownBuilder
         private bool Spawn(bool car)
         {
             if (_roadCells.Count == 0) return false;
-            var sprite = car ? carFront : peopleSprites.Length > 0 ? peopleSprites[_random.Next(peopleSprites.Length)] : null;
+            var vehicle = car ? PickVehicle() : null;
+            var sprite = car ? (vehicle != null ? vehicle.front : carFront) : peopleSprites.Length > 0 ? peopleSprites[_random.Next(peopleSprites.Length)] : null;
             if (sprite == null) return false;
 
             var start = _roadCells[_random.Next(_roadCells.Count)];
@@ -145,7 +191,7 @@ namespace TownBuilder
 
             var agent = new Agent
             {
-                IsCar = car, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
+                IsCar = car, Vehicle = vehicle, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
                 T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f,
             };
             _agents.Add(agent);
@@ -193,10 +239,13 @@ namespace TownBuilder
                 // Along X: as drawn; along Y: mirrored. Towards the viewer (−X / −Y): front; away: back.
                 bool alongY = dx == 0;
                 bool towardViewer = dx < 0 || dy < 0;
-                a.Renderer.sprite = towardViewer || carBack == null ? carFront : carBack;
+                var front = a.Vehicle != null ? a.Vehicle.front : carFront;
+                var back = a.Vehicle != null ? a.Vehicle.back : carBack;
+                a.Renderer.sprite = towardViewer || back == null ? front : back;
                 a.Renderer.flipX = alongY;
-                // Centre the car's footprint on the lane point (the sprite's pivot is its bottom corner).
-                Vector2 centre = grid.AxisX * CarCenterAlong + grid.AxisY * CarCenterAcross;
+                // Centre the vehicle's footprint on the lane point (the sprite's pivot is its bottom corner).
+                float length = a.Vehicle != null ? a.Vehicle.length : CarLength, width = a.Vehicle != null ? a.Vehicle.width : CarWidth;
+                Vector2 centre = grid.AxisX * (length * 0.5f) + grid.AxisY * (width * 0.5f);
                 if (alongY) centre = new Vector2(-centre.x, centre.y);
                 a.Renderer.transform.localPosition = new Vector3(-centre.x, -centre.y, 0f);
             }

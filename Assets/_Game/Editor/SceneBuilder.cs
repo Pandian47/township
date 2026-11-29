@@ -337,6 +337,38 @@ namespace TownBuilder.EditorTools
             Wire(streetLife, ("grid", isoGrid), ("roadTilemap", road),
                 ("carFront", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarFrontPath)),
                 ("carBack", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarBackPath)));
+            // v0.44.5: vehicle types (owner pictures; a type without pictures is left out).
+            StreetLife.VehicleType V(string id, string file, float widthPx, float lengthShare, float weight)
+            {
+                float cells = widthPx / 64f;
+                return new StreetLife.VehicleType
+                {
+                    id = id, weight = weight, length = cells * lengthShare, width = cells * (1f - lengthShare),
+                    front = AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderArtGenerator.VehiclesArtFolder}/PH_Vehicle_{file}_front.png"),
+                    back = AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderArtGenerator.VehiclesArtFolder}/PH_Vehicle_{file}_back.png"),
+                };
+            }
+
+            var vehicleTypes = new[]
+            {
+                V("car", "car", 96f, 13f / 20f, 3f), V("van", "van", 104f, 13f / 20f, 2f), V("shop_van", "shop_van", 104f, 13f / 20f, 1.5f),
+                V("ambulance", "ambulance", 104f, 13f / 20f, 0.8f), V("fire_engine", "fire_engine", 120f, 15f / 22f, 0.6f),
+            }.Where(v => v.front != null).ToArray();
+            var typesProp = new SerializedObject(streetLife);
+            var arr = typesProp.FindProperty("vehicleTypes");
+            arr.arraySize = vehicleTypes.Length;
+            for (int i = 0; i < vehicleTypes.Length; i++)
+            {
+                var e = arr.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("id").stringValue = vehicleTypes[i].id;
+                e.FindPropertyRelative("front").objectReferenceValue = vehicleTypes[i].front;
+                e.FindPropertyRelative("back").objectReferenceValue = vehicleTypes[i].back;
+                e.FindPropertyRelative("length").floatValue = vehicleTypes[i].length;
+                e.FindPropertyRelative("width").floatValue = vehicleTypes[i].width;
+                e.FindPropertyRelative("weight").floatValue = vehicleTypes[i].weight;
+            }
+
+            typesProp.ApplyModifiedPropertiesWithoutUndo();
             WireArray(streetLife, "peopleSprites", Enumerable.Range(1, PlaceholderArtGenerator.PersonVariants)
                 .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var mover = Go("TrainMover", world.transform).AddComponent<TrainMover>();

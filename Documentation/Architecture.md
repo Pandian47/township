@@ -642,6 +642,13 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zb. Vehicles (v0.44.5)
+
+* `StreetLife.vehicleTypes`: car, van, shop van, ambulance, fire engine (owner pictures, front = driving towards the viewer,
+  back = driving away; mirrored along Y), each with its length/width in cells (lane centring) and a weight (ambulance and fire
+  engine rarer). 4 vehicles on the roads. Importer specs size them on screen: car 96 px (was 128), vans and ambulance 104,
+  fire engine 120. Tests: `VehicleArtTests`, `StreetLifeFlowTests`.
+
 ## 6g6x. Population (v0.44.0)
 
 * `Domain/Town/Population.cs` (`TownPopulation.Count`): residents of finished buildings. `BuildingDefinition.residents`

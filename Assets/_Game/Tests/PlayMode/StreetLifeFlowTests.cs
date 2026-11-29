@@ -40,6 +40,9 @@ namespace TownBuilder.Tests
             Assert.Greater(street.RoadCellCount, 10, "road graph built from the road tilemap");
             Assert.Greater(street.People, 0);
             Assert.Greater(street.Cars, 0);
+            // v0.44.5: five kinds of vehicle (car, van, shop van, ambulance, fire engine).
+            Assert.AreEqual(5, street.VehicleTypes.Count);
+            Assert.IsTrue(street.VehicleTypes.All(v => v.front != null && v.back != null && v.length < 1.3f), "every type has both pictures; even the fire engine is under 1.3 cells long");
 
             var before = street.Positions().ToList();
             yield return new WaitForSecondsRealtime(1.0f);

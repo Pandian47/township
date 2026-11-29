@@ -613,7 +613,7 @@ namespace TownBuilder.EditorTools
                     source.text.Replace("{version}", PlayerSettings.bundleVersion);
             }
             if (state == HudState.Idle) { var m = UnityEngine.Object.FindAnyObjectByType<TrainMover>(); m?.PreviewAt(m.StopY); } // train standing at the platform
-            if (state == HudState.Idle) UnityEngine.Object.FindAnyObjectByType<StreetLife>()?.PreviewPopulate(8, 2);
+            if (state == HudState.Idle) UnityEngine.Object.FindAnyObjectByType<StreetLife>()?.PreviewPopulate(8, 6);
 
             if (state == HudState.Placing)
             {
