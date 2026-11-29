@@ -642,6 +642,13 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zc. Asphalt road (v0.44.6)
+
+* `RoadTileBuilder.RenderAsphalt` draws the main road style (Terrain.Road) in code: dark asphalt, a light raised kerb with a
+  darker face on every side without a road and kerb corners between joining streets, a dashed yellow centre line through
+  straight pieces, bends and dead ends, and zebra crossings at junctions (3-4 joins). The other road styles keep their kerbs.
+  Redraw: delete `Tiles/Roads/PH_Road_Road_*.png` and run the setup. Tests: `AsphaltRoadTests`.
+
 ## 6g6zb. Vehicles (v0.44.5)
 
 * `StreetLife.vehicleTypes`: car, van, shop van, ambulance, fire engine (owner pictures, front = driving towards the viewer,
