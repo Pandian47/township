@@ -682,36 +682,34 @@ namespace TownBuilder.EditorTools
 
             if (state == HudState.Land)
             {
-                // v0.44.3: a plot at level 20 (our table): coins, axe, shovel, saw and population; some missing (red).
-                var root = Find(canvas, "LandPanel").transform.Find("Root").gameObject;
+                // v0.44.4: the Expansion Conditions window for a level-20 plot (our table): coins, axe, shovel met; saw and people not.
+                var panel = Find(canvas, "LandPanel").GetComponent<LandPanel>();
+                var root = panel.transform.Find("Root").gameObject;
                 root.SetActive(true);
-                root.transform.Find("Info/Text").GetComponent<TMPro.TMP_Text>().text = "3 × 3 tiles to build on";
                 var r = content.LandExpansion.ToTable().For(20);
-                var texts = root.transform.Find("Costs").GetComponentsInChildren<TMPro.TMP_Text>(true);
-                var icons = root.transform.Find("Costs").GetComponentsInChildren<UnityEngine.UI.Image>(true).Where(img => img.name == "Icon").ToArray();
                 Sprite Icon(string id) => content.TryGetItem(id, out var item) ? item.Icon : null;
-                var green = new Color(0.2f, 0.55f, 0.25f);
-                var red = new Color(0.8f, 0.25f, 0.2f);
-                var rows = new (Sprite icon, string text, bool ok)[]
+                var template = root.GetComponentsInChildren<ExpansionCardView>(true).First();
+                var rowT = template.transform.parent;
+                var shown = new (string key, Sprite icon, long have, long need, bool ok, bool buy)[]
                 {
-                    (AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath), $"{r.Coins:N0}", true),
-                    (Icon("axe"), $"3/{r.Axes}", true),
-                    (Icon("shovel"), $"1/{r.Shovels}", true),
-                    (Icon("saw"), $"0/{r.Saws}", false),
-                    (AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PeopleIconPath), $"190/{r.Population}", false),
+                    ("coins", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath), 9250, r.Coins, true, false),
+                    ("axe", Icon("axe"), 3, r.Axes, true, false),
+                    ("shovel", Icon("shovel"), 1, r.Shovels, true, false),
+                    ("saw", Icon("saw"), 0, r.Saws, false, true),
+                    ("population", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PeopleIconPath), 190, r.Population, false, false),
                 };
-                for (int i = 0; i < texts.Length && i < icons.Length; i++)
+                foreach (var c in shown)
                 {
-                    bool used = i < rows.Length;
-                    icons[i].transform.parent.gameObject.SetActive(used);
-                    if (!used) continue;
-                    texts[i].text = rows[i].text;
-                    texts[i].color = rows[i].ok ? green : red;
-                    icons[i].sprite = rows[i].icon;
-                    icons[i].enabled = rows[i].icon != null;
+                    var card = UnityEngine.Object.Instantiate(template, rowT);
+                    card.gameObject.SetActive(true);
+                    card.Show(c.key, c.icon, c.have, c.need, c.ok, c.buy ? "BUY  4" : null, c.buy ? () => { } : (System.Action)null);
                 }
 
-                root.transform.Find("BuyButton").GetComponent<UnityEngine.UI.Button>().interactable = false;
+                var frameRt = (RectTransform)root.transform.Find("Frame");
+                frameRt.sizeDelta = new Vector2(2f * 70f + 5 * 210f + 4 * 24f, frameRt.sizeDelta.y);
+                frameRt.Find("Info/Text").GetComponent<TMPro.TMP_Text>().text = "Not enough people yet: build more houses to grow your town.";
+                frameRt.Find("Info/Text").GetComponent<TMPro.TMP_Text>().color = new Color(0.78f, 0.24f, 0.16f);
+                frameRt.Find("ExpandButton").GetComponent<UnityEngine.UI.Button>().interactable = false;
             }
 
             if (state == HudState.Train)

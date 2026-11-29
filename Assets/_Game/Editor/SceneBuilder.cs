@@ -1727,53 +1727,95 @@ namespace TownBuilder.EditorTools
             return panel;
         }
 
+        /// <summary>
+        /// v0.44.4: the Expansion Conditions window. A cream rounded window with a darker rim over a dimmed town, a brown title,
+        /// a warm brown well holding one cream card per requirement (icon, have/need, a tick when met, BUY for missing tools),
+        /// and a big green EXPAND button. The window's width is set by LandPanel from the number of cards.
+        /// </summary>
         private static LandPanel BuildLandPanel(RectTransform safe)
         {
+            var brown = new Color(0.45f, 0.26f, 0.12f);
+            var cream = new Color(1f, 0.96f, 0.86f);
+            var rim = new Color(0.84f, 0.62f, 0.36f);
+            var well = new Color(0.62f, 0.41f, 0.22f);
+            var cardColor = new Color(1f, 0.98f, 0.91f);
+
             var container = Stretch("LandPanel", safe);
-            var root = MakeRect("Root", container, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(1320, 300));
-            AddImage(root, PanelColor);
+            var root = Stretch("Root", container);
+            AddImage(root, Dim, rounded: false); // dims the town and blocks taps behind the window
 
-            var title = Label(MakeRect("Title", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28, -12), new Vector2(700, 56)),
-                "Text", "Land for sale", 42, TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
-            var info = Label(MakeRect("Info", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28, -68), new Vector2(700, 40)),
-                "Text", "", 28, TextAnchor.MiddleLeft, new Color(0.4f, 0.38f, 0.34f));
+            const float height = 660f;
+            var frameRect = MakeRect("Frame", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1000, height));
+            var rimRect = MakeRect("Rim", frameRect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(20, 20));
+            AddImage(rimRect, rim);
+            var body = MakeRect("Body", frameRect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            AddImage(body, cream);
 
-            // v0.44.3: up to five requirement chips (coins, axe, shovel, saw, population).
-            var costs = MakeRect("Costs", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28, 40), new Vector2(910, 110));
-            HRow(costs, 10, TextAnchor.MiddleLeft);
-            var icons = new Image[5];
-            var texts = new TMP_Text[5];
-            for (int i = 0; i < 5; i++)
-            {
-                var chip = MakeRect($"Cost{i + 1}", costs, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(174, 100));
-                Prefer(chip, 174, 100);
-                AddImage(chip, Color.white, raycast: false);
-                var iconRect = MakeRect("Icon", chip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10, 0), new Vector2(64, 64));
-                icons[i] = iconRect.gameObject.AddComponent<Image>();
-                icons[i].preserveAspect = true;
-                icons[i].raycastTarget = false;
-                texts[i] = Label(MakeRect("Text", chip, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(38, 0), new Vector2(-84, -8)),
-                    "Text", "", 28, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-                texts[i].enableAutoSizing = true;
-                texts[i].fontSizeMin = 16;
-                texts[i].fontSizeMax = 28;
-            }
+            var title = Label(MakeRect("Title", frameRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -26), new Vector2(-160, 80)),
+                "Text", "EXPANSION CONDITIONS", 54, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 34;
+            title.fontSizeMax = 54;
 
-            var buy = MakeButton(root, "BuyButton", "Buy land", new Vector2(300, 120), Green, out var buyLabel, 40);
+            // The well with the cards.
+            var wellRect = MakeRect("Well", frameRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -118), new Vector2(-70, 330));
+            AddImage(wellRect, well);
+            var row = MakeRect("Cards", wellRect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var layout = HRow(row, 24, TextAnchor.MiddleCenter);
+
+            var card = MakeRect("CardTemplate", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 290));
+            Prefer(card, 210, 290);
+            AddImage(card, cardColor, raycast: false);
+            var iconRect = MakeRect("Icon", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(124, 124));
+            var icon = iconRect.gameObject.AddComponent<Image>();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var amount = Label(MakeRect("Amount", card, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -148), new Vector2(-16, 56)),
+                "Text", "0/0", 40, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            amount.richText = true;
+            amount.enableAutoSizing = true;
+            amount.fontSizeMin = 22;
+            amount.fontSizeMax = 40;
+            var checkRect = MakeRect("Check", card, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-18, -18), new Vector2(64, 54));
+            var check = checkRect.gameObject.AddComponent<Image>();
+            check.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Daily/PH_UI_RewardTick.png");
+            check.preserveAspect = true;
+            check.raycastTarget = false;
+            if (check.sprite == null) check.color = Green;
+            var buy = MakeButton(card, "BuyButton", "BUY", new Vector2(176, 64), Green, out var buyLabel, 30);
             var buyRect = (RectTransform)buy.transform;
-            buyRect.anchorMin = buyRect.anchorMax = buyRect.pivot = new Vector2(1f, 0f);
-            buyRect.anchoredPosition = new Vector2(-28, 34);
-            var close = MakeButton(root, "CloseButton", "X", new Vector2(90, 90), Red, 44);
-            var closeRect = (RectTransform)close.transform;
-            closeRect.anchorMin = closeRect.anchorMax = closeRect.pivot = new Vector2(1f, 1f);
-            closeRect.anchoredPosition = new Vector2(-20, -16);
+            buyRect.anchorMin = buyRect.anchorMax = buyRect.pivot = new Vector2(0.5f, 0f);
+            buyRect.anchoredPosition = new Vector2(0, 14);
+            Object.DestroyImmediate(buy.GetComponent<LayoutElement>());
+            var cardView = card.gameObject.AddComponent<ExpansionCardView>();
+            Wire(cardView, ("icon", icon), ("amountText", amount), ("check", checkRect.gameObject), ("buyButton", buy), ("buyLabel", buyLabel));
+            card.gameObject.SetActive(false);
+
+            var info = Label(MakeRect("Info", frameRect, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 160), new Vector2(-80, 48)),
+                "Text", "", 28, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            info.enableAutoSizing = true;
+            info.fontSizeMin = 18;
+            info.fontSizeMax = 28;
+
+            var expand = MakeButton(frameRect, "ExpandButton", "EXPAND", new Vector2(420, 120), Green, out var expandLabel, 56);
+            var expandRect = (RectTransform)expand.transform;
+            expandRect.anchorMin = expandRect.anchorMax = expandRect.pivot = new Vector2(0.5f, 0f);
+            expandRect.anchoredPosition = new Vector2(0, 30);
+            Object.DestroyImmediate(expand.GetComponent<LayoutElement>());
+
+            var closeRect = MakeRect("CloseButton", frameRect, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-14, -14), new Vector2(104, 104));
+            var closeImage = closeRect.gameObject.AddComponent<Image>();
+            closeImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/UI/Barn/PH_UI_BarnClose.png");
+            closeImage.preserveAspect = true;
+            if (closeImage.sprite == null) closeImage.color = Red;
+            var close = closeRect.gameObject.AddComponent<Button>();
+            close.targetGraphic = closeImage;
 
             var panel = container.gameObject.AddComponent<LandPanel>();
-            Wire(panel, ("panelRoot", root.gameObject), ("titleText", title), ("infoText", info), ("buyButton", buy), ("buyLabel", buyLabel),
-                ("closeButton", close), ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
+            Wire(panel, ("panelRoot", root.gameObject), ("frame", frameRect), ("titleText", title), ("infoText", info), ("cardsRow", row),
+                ("cardTemplate", cardView), ("expandButton", expand), ("expandLabel", expandLabel), ("closeButton", close),
+                ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
                 ("populationIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PeopleIconPath)));
-            WireArray(panel, "costIcons", icons);
-            WireArray(panel, "costTexts", texts);
             root.gameObject.SetActive(false);
             return panel;
         }

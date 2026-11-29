@@ -197,7 +197,55 @@ namespace TownBuilder
 
         public int Have(MaterialDefinition material) => material != null ? _inventory.Count(material.Id) : 0;
 
+        // ------------------------------------------------------------------ Missing tools (v0.44.4)
+
+        /// <summary>How many of a tool are still missing for a plot (0 = enough).</summary>
+        public int Missing(PlotCoord plot, string toolId)
+        {
+            foreach (var (id, amount) in RequirementFor(plot).Tools())
+                if (id == toolId) return Math.Max(0, amount - Have(id));
+            return 0;
+        }
+
+        public MaterialDefinition Tool(string toolId) =>
+            _content != null && _content.TryGetItem(toolId, out var item) ? item as MaterialDefinition : null;
+
+        /// <summary>Gems to buy exactly the missing tools of one kind (0 when none are missing or it can't be bought).</summary>
+        public long GemCostForMissing(PlotCoord plot, string toolId) => MaterialReward.GemCost(Tool(toolId), Missing(plot, toolId));
+
+        /// <summary>
+        /// Buys exactly the missing tools of one kind with gems (never more). Checks the price, the gems and the barn space first;
+        /// gems are only taken when the tools fit. Population can't be bought.
+        /// </summary>
+        public bool BuyMissingTools(PlotCoord plot, string toolId)
+        {
+            var tool = Tool(toolId);
+            int missing = Missing(plot, toolId);
+            long gems = MaterialReward.GemCost(tool, missing);
+            if (tool == null || missing <= 0 || gems <= 0) return false;
+            if (!_inventory.CanAdd(missing))
+            {
+                Notification?.Invoke("The barn is full. Make room first.");
+                Failed?.Invoke();
+                return false;
+            }
+
+            if (!_wallet.TrySpendGems(gems))
+            {
+                Notification?.Invoke($"You need {gems} gems.");
+                Failed?.Invoke();
+                return false;
+            }
+
+            _inventory.TryAdd(toolId, missing);
+            Notification?.Invoke($"+{missing} {tool.DisplayName}");
+            Modified?.Invoke();
+            return true;
+        }
+
         public bool HasCoins(long coins) => _wallet.CanAffordCoins(coins);
+
+        public long Coins => _wallet != null ? _wallet.Coins : 0;
 
         // ------------------------------------------------------------------ Commands
 

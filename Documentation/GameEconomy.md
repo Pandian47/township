@@ -326,6 +326,10 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 | 90 | 21,000 | 1,900 | 7 | 7 | 5 |
 | 100 | 26,000 | 2,200 | 8 | 8 | 6 |
 
+* **Expansion Conditions window (v0.44.4):** tapping land for sale opens it: one card per requirement (coins, axe, shovel,
+  saw, people; none for a zero need), have/need with a tick when met or the amount in red. Missing tools have a **BUY**
+  button: exactly the missing ones for gems (price per tool), after a confirmation, and only if the barn has room. People
+  can't be bought (the window says to build houses). **EXPAND** checks everything again and buys the plot in one step.
 * The ring tiers below are now used only for the clearing XP (their coin and material prices are no longer charged).
   Previous ring prices (A plot is a quarter of the old 6×6 size):
 

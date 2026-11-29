@@ -301,7 +301,7 @@ namespace TownBuilder
         {
             if (land == null || landPanel == null) return;
             _land = land;
-            landPanel.Initialize(land);
+            landPanel.Initialize(land, confirmDialog);
             land.PlotTapped += landPanel.ShowFor;
             land.Notification += toast.Show;
             land.ClearingTapped += OnClearingTapped;

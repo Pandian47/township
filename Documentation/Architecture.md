@@ -624,8 +624,10 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   unlock level, rows, plot overrides). Save: `LandSaveData.offers`, `expansions`.
 * `LandController`: `RequirementFor`, `IsLevelReached`, `HasPopulation` (population from `PopulationService` via
   `SetPopulation`), `CanAfford`; `TryBuy` checks all, then pays coins + tools in one go. `LandTier` only gives clearing XP.
-* `LandPanel`: up to five chips (coins, axe, shovel, saw, people), have/need, green/red. Step 4 replaces it with the
-  Expansion Conditions window. Tests: `ExpansionRequirementsTests`, `LandRequirementsFlowTests`, `LandFlowTests`.
+* `LandPanel` (v0.44.4: the Expansion Conditions window, built by `SceneBuilder.BuildLandPanel`): pooled
+  `ExpansionCardView` cards per requirement, width from the card count, BUY → the HUD's `ConfirmDialog` →
+  `LandController.BuyMissingTools` (exactly the missing ones, gems + barn space checked first), EXPAND → `TryBuy`.
+  Tests: `ExpansionWindowFlowTests`. Tests: `ExpansionRequirementsTests`, `LandRequirementsFlowTests`, `LandFlowTests`.
 
 ## 6g6z. Expansion tools (v0.44.2)
 
