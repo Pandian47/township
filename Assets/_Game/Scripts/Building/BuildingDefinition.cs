@@ -36,6 +36,8 @@ namespace TownBuilder
         [SerializeField, Min(0)] private int maxCount;
         [Tooltip("False for landmarks with a fixed place in every town (e.g. the Train Station by the railway).")]
         [SerializeField] private bool movable = true;
+        [Tooltip("False = scenery: tapping it does nothing of its own (the tap goes to the ground under it, e.g. locked land).")]
+        [SerializeField] private bool tappable = true;
         [Tooltip("False for buildings the player can't buy (landmarks that every town already has).")]
         [SerializeField] private bool showInShop = true;
         [Tooltip("Tapping this building opens the Barn window (every stored item, sell buttons, expansion). The Barn itself.")]
@@ -94,6 +96,7 @@ namespace TownBuilder
         public int CoinCost => coinCost;
         public bool Removable => removable;
         public bool Movable => movable;
+        public bool Tappable => tappable;
         public bool ShowInShop => showInShop;
         public bool OpensBarn => opensBarn;
         public bool EventOnly => eventOnly;
@@ -127,6 +130,8 @@ namespace TownBuilder
             seasonal = true;
             season = value;
         }
+
+        public void EditorSetTappable(bool value) => tappable = value;
 
         public void EditorConfigureLandmark(bool isMovable, bool inShop)
         {

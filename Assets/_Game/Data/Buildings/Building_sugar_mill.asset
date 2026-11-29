@@ -23,6 +23,7 @@ MonoBehaviour:
   removable: 1
   maxCount: 0
   movable: 1
+  tappable: 1
   showInShop: 1
   opensBarn: 0
   happiness: 0

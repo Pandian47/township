@@ -78,6 +78,11 @@ namespace TownBuilder.EditorTools
             /// <summary>Skip the magenta-fringe cleanup (for art that is itself pink, like the pink ribbon).</summary>
             public bool NoFringeFix;
             /// <summary>
+            /// The art has no pinks or purples of its own: every purple pixel left after keying (magenta seen through a dark opening,
+            /// such as a tunnel floor) becomes a neutral shadow of the same brightness.
+            /// </summary>
+            public bool PurgeMagenta;
+            /// <summary>
             /// The picture sits on a plain (white) background that is NOT transparent: only the background connected to the picture's edge is
             /// removed, so white parts inside the art (the letters of a button) stay.
             /// </summary>
@@ -117,7 +122,7 @@ namespace TownBuilder.EditorTools
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
             // v0.42.0: the mountain at the end of the railway, a 3 x 3 landmark. The picture is wider than its footprint (road stubs
             // run out of its tunnel on both sides), so it is measured at 430 px wide to get the rock itself onto the footprint.
-            new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3 },
+            new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3, PurgeMagenta = true, NudgeCells = new Vector2(0f, -0.6f) }, // tunnel arch on the road's row;
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
             // v0.43.1 pictures, named by the side of the engine they show:
             // * going away (up-left, towards the mountain), seen from behind: train_engine_back.png → the engine sprite;
@@ -504,6 +509,7 @@ namespace TownBuilder.EditorTools
             if (spec.Kind == Kind.IsoRail) return MakeRailTile(KeyBackground(src), spec.Width);
 
             var keyed = spec.FloodKey ? KeyBackgroundFromEdge(src) : KeyBackground(src, !spec.NoFringeFix);
+            if (spec.PurgeMagenta) PurgeMagentaPixels(keyed);
             if (spec.Kind == Kind.Layer)
             {
                 int outW = spec.Width, outH = Mathf.RoundToInt(src.H * (outW / (float)src.W));
@@ -577,6 +583,20 @@ namespace TownBuilder.EditorTools
         }
 
         /// <summary>Background colour = median of the border pixels; alpha from the distance to it; colour unmixed at edges.</summary>
+        private static void PurgeMagentaPixels(Img img)
+        {
+            for (int i = 0; i < img.P.Length; i++)
+            {
+                var c = img.P[i];
+                if (c.a <= 0f) continue;
+                float excess = Mathf.Min(c.r, c.b) - c.g;
+                if (excess <= 0.06f) continue;
+                // Same brightness, no colour, a touch cool and dark: shadow inside an opening.
+                float lum = Mathf.Min(0.35f, 0.3f * c.r + 0.59f * c.g + 0.11f * c.b) * 0.8f;
+                img.P[i] = new Color(lum * 0.95f, lum, lum * 1.05f, c.a);
+            }
+        }
+
         private static Img KeyBackground(Img src, bool fixFringe = true)
         {
             var border = new List<Color>();

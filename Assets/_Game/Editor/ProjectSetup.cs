@@ -425,7 +425,15 @@ namespace TownBuilder.EditorTools
                     if (s.Fixed) def.EditorConfigureLandmark(false, false);
                     AssetDatabase.CreateAsset(def, path);
                 }
-                else if (def.Sprite == null)
+                // v0.43.7: the mountain is scenery: taps go to the (locked) ground under it.
+                bool tappable = s.Id != "rail_mountain";
+                if (def.Tappable != tappable)
+                {
+                    def.EditorSetTappable(tappable);
+                    EditorUtility.SetDirty(def);
+                }
+
+                if (def.Sprite == null)
                 {
                     def.EditorConfigure(def.Id, def.DisplayName, def.Category, art.Buildings[s.Id],
                         new Vector2Int(def.FootprintSize.X, def.FootprintSize.Y), def.UnlockLevel, def.CoinCost, def.Removable, def.MaxCount);

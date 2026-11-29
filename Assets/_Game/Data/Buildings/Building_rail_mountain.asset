@@ -23,7 +23,9 @@ MonoBehaviour:
   removable: 0
   maxCount: 1
   movable: 0
+  tappable: 0
   showInShop: 0
+  opensBarn: 0
   happiness: 0
   landscapeTool: 0
   landscapeToolKind: 0

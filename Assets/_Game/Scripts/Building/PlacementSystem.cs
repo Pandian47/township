@@ -308,7 +308,8 @@ namespace TownBuilder
                 default:
                 {
                     var world = grid.ScreenToWorld(worldCamera, screenPosition);
-                    if (buildings.TryPick(world, out var building))
+                    // Scenery (the mountain) can't be tapped: the tap goes to the ground under it.
+                    if (buildings.TryPick(world, out var building) && _content.TryGetBuilding(building.DefinitionId, out var tappedDef) && tappedDef.Tappable)
                     {
                         BuildingTapped?.Invoke(building);
                         if (InterceptTap(building))

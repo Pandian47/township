@@ -472,6 +472,25 @@ namespace TownBuilder.EditorTools
             EditorUtility.SetDirty(rail);
         }
 
+        /// <summary>
+        /// The starter roads. The main street runs along row 16 and up column 16. v0.43.7: its west end no longer runs past the
+        /// mountain: at column 12 it turns down to the mountain's middle row (the row of the tunnel in the mountain picture) and goes
+        /// under the mountain to the map edge. Cells under the mountain have no road tile (a landmark can't stand on road); the
+        /// picture's own tunnel and road pieces join the two ends.
+        /// </summary>
+        public static bool IsStarterRoad(int x, int y)
+        {
+            var m = ProjectSetup.MountainOrigin;
+            int tunnelRow = m.y + ProjectSetup.MountainSize / 2;
+            const int turnColumn = 12; // one cell clear of the mountain, so the road leaves the tunnel mouth before turning
+            bool underMountain = x >= m.x && x < m.x + ProjectSetup.MountainSize && y >= m.y && y < m.y + ProjectSetup.MountainSize;
+            if (underMountain) return false;
+            return (y == 16 && x >= turnColumn && x <= 30)          // main street
+                   || (x == 16 && y >= 16)                          // street up past the Town Hall
+                   || (x == turnColumn && y >= tunnelRow && y <= 16) // the turn down to the tunnel
+                   || (y == tunnelRow && x <= turnColumn);           // through the mountain to the map edge
+        }
+
         private static void PaintStarterMap(Tilemap ground, Tilemap road, Tilemap water, PlaceholderArtGenerator.Result art)
         {
             // Small starter island. Designers can repaint it freely with the Tile Palette; the game reads it at runtime.
@@ -496,7 +515,7 @@ namespace TownBuilder.EditorTools
                     groundCells.Add(cell);
                     groundTiles.Add(lake <= 1.7f ? art.Sand : art.Grass);
 
-                    bool isRoad = (y == 16 && x <= 30) || (x == 16 && y >= 16);
+                    bool isRoad = IsStarterRoad(x, y);
                     if (isRoad) roadCells.Add(cell);
                 }
             }
