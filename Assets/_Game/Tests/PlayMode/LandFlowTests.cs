@@ -53,22 +53,27 @@ namespace TownBuilder.Tests
             var controller = scene.LandController;
             var content = GameRoot.Current.Context.Content;
             var plot = land.PlotsForSale().First();
-            var tier = controller.TierFor(plot);
             var cell = land.PlotOrigin(plot);
             content.TryGetBuilding("cottage", out var cottage);
 
             Assert.AreEqual(PlacementResult.LockedLand, scene.Town.CanPlace(cell, cottage.FootprintSize));
             Assert.IsFalse(controller.TryBuy(plot), "level too low");
 
+            // v0.44.3: the price was frozen when the plot was first offered (level 1); levelling up doesn't raise it.
+            var price = controller.RequirementFor(plot);
+            Assert.AreEqual(content.LandExpansion.ToTable().For(1), price);
             scene.Progress.AddXp(10_000);
-            scene.Wallet.AddCoins(10_000);
-            Assert.IsFalse(controller.TryBuy(plot), "no materials yet");
+            Assert.AreEqual(price, controller.RequirementFor(plot), "same price after levelling up");
 
-            foreach (var m in tier.materials) scene.Inventory.TryAdd(m.material.Id, m.amount);
+            scene.Wallet.AddCoins(10_000);
+            foreach (var (id, amount) in price.Tools()) scene.Inventory.TryAdd(id, amount);
             long coins = scene.Wallet.Coins;
+            int people = scene.Population.Current;
             Assert.IsTrue(controller.TryBuy(plot));
-            Assert.AreEqual(coins - tier.coins, scene.Wallet.Coins);
-            foreach (var m in tier.materials) Assert.AreEqual(0, scene.Inventory.Count(m.material.Id), $"{m.material.Id} spent");
+            Assert.AreEqual(coins - price.Coins, scene.Wallet.Coins, "coins paid once");
+            Assert.AreEqual(people, scene.Population.Current, "population is never spent");
+            Assert.AreEqual(1, land.Expansions);
+
             // v0.43.8: bought land is cleared first: not usable yet, a timer frozen at purchase.
             Assert.IsFalse(land.IsOwned(plot));
             Assert.IsTrue(land.TryGetClearing(plot, out var clearing));

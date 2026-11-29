@@ -44,6 +44,7 @@ namespace TownBuilder.Domain
         private readonly HashSet<PlotCoord> _owned = new HashSet<PlotCoord>();
         private readonly Dictionary<PlotCoord, LandClearing> _clearing = new Dictionary<PlotCoord, LandClearing>();
         private readonly List<GridRect> _reserved = new List<GridRect>();
+        private readonly Dictionary<PlotCoord, ExpansionRequirement> _offers = new Dictionary<PlotCoord, ExpansionRequirement>();
 
         /// <param name="bounds">Cell bounds of the map.</param>
         /// <param name="plotSize">Plot edge length in cells.</param>
@@ -86,6 +87,38 @@ namespace TownBuilder.Domain
             _reserved.Clear();
             if (plotAreas != null) _reserved.AddRange(plotAreas);
             Changed?.Invoke();
+        }
+
+        /// <summary>Plots bought so far (v0.44.3; the start area doesn't count). Saved.</summary>
+        public int Expansions { get; private set; }
+
+        /// <summary>The price a plot was offered at (v0.44.3): set once, when it is first for sale, and kept.</summary>
+        public bool TryGetOffer(PlotCoord p, out ExpansionRequirement requirement) => _offers.TryGetValue(p, out requirement);
+
+        public IReadOnlyDictionary<PlotCoord, ExpansionRequirement> Offers => _offers;
+
+        /// <summary>Gives every plot for sale that has no price yet one from <paramref name="priceFor"/>. Returns how many got one.</summary>
+        public int AssignOffers(Func<PlotCoord, ExpansionRequirement> priceFor)
+        {
+            int n = 0;
+            foreach (var p in PlotsForSale())
+            {
+                if (_offers.ContainsKey(p)) continue;
+                _offers[p] = priceFor(p);
+                n++;
+            }
+
+            return n;
+        }
+
+        /// <summary>Restores saved prices and the purchase count (load).</summary>
+        public void RestoreOffers(IEnumerable<KeyValuePair<PlotCoord, ExpansionRequirement>> offers, int expansions)
+        {
+            _offers.Clear();
+            if (offers != null)
+                foreach (var pair in offers)
+                    if (IsValid(pair.Key) && !_owned.Contains(pair.Key) && !_clearing.ContainsKey(pair.Key)) _offers[pair.Key] = pair.Value;
+            Expansions = Math.Max(0, expansions);
         }
 
         public bool IsReserved(PlotCoord p)
@@ -161,6 +194,8 @@ namespace TownBuilder.Domain
         {
             if (clearing == null || !clearing.Plot.Equals(p) || !IsForSale(p)) return false;
             _clearing[p] = clearing;
+            _offers.Remove(p);
+            Expansions++;
             PlotBought?.Invoke(p);
             Changed?.Invoke();
             return true;

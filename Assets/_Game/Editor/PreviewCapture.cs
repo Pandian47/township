@@ -682,26 +682,33 @@ namespace TownBuilder.EditorTools
 
             if (state == HudState.Land)
             {
+                // v0.44.3: a plot at level 20 (our table): coins, axe, shovel, saw and population; some missing (red).
                 var root = Find(canvas, "LandPanel").transform.Find("Root").gameObject;
                 root.SetActive(true);
-                root.transform.Find("Info/Text").GetComponent<TMPro.TMP_Text>().text = "6 × 6 tiles to build on";
-                var tier = content.LandTierForRing(1);
+                root.transform.Find("Info/Text").GetComponent<TMPro.TMP_Text>().text = "3 × 3 tiles to build on";
+                var r = content.LandExpansion.ToTable().For(20);
                 var texts = root.transform.Find("Costs").GetComponentsInChildren<TMPro.TMP_Text>(true);
                 var icons = root.transform.Find("Costs").GetComponentsInChildren<UnityEngine.UI.Image>(true).Where(img => img.name == "Icon").ToArray();
-                texts[0].text = $"{tier.coins:N0} coins";
-                texts[0].color = new Color(0.2f, 0.55f, 0.25f);
-                icons[0].enabled = false;
-                int[] have = { 2, 0 };
-                for (int i = 1; i < texts.Length; i++)
+                Sprite Icon(string id) => content.TryGetItem(id, out var item) ? item.Icon : null;
+                var green = new Color(0.2f, 0.55f, 0.25f);
+                var red = new Color(0.8f, 0.25f, 0.2f);
+                var rows = new (Sprite icon, string text, bool ok)[]
                 {
-                    bool used = i - 1 < tier.materials.Count;
+                    (AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath), $"{r.Coins:N0}", true),
+                    (Icon("axe"), $"3/{r.Axes}", true),
+                    (Icon("shovel"), $"1/{r.Shovels}", true),
+                    (Icon("saw"), $"0/{r.Saws}", false),
+                    (AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PeopleIconPath), $"190/{r.Population}", false),
+                };
+                for (int i = 0; i < texts.Length && i < icons.Length; i++)
+                {
+                    bool used = i < rows.Length;
                     icons[i].transform.parent.gameObject.SetActive(used);
                     if (!used) continue;
-                    var cost = tier.materials[i - 1];
-                    int h = i - 1 < have.Length ? have[i - 1] : 0;
-                    texts[i].text = $"{cost.material.DisplayName}  {h}/{cost.amount}";
-                    texts[i].color = h >= cost.amount ? new Color(0.2f, 0.55f, 0.25f) : new Color(0.8f, 0.25f, 0.2f);
-                    icons[i].sprite = cost.material.Icon;
+                    texts[i].text = rows[i].text;
+                    texts[i].color = rows[i].ok ? green : red;
+                    icons[i].sprite = rows[i].icon;
+                    icons[i].enabled = rows[i].icon != null;
                 }
 
                 root.transform.Find("BuyButton").GetComponent<UnityEngine.UI.Button>().interactable = false;

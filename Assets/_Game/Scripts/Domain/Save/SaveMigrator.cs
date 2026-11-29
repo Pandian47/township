@@ -73,6 +73,9 @@ namespace TownBuilder.Domain
             if (data.truck.state != 0 && data.truck.state != 1) data.truck.state = 1;
             data.land ??= new LandSaveData();
             data.land.clearing ??= new List<LandClearingSaveData>();
+            data.land.offers ??= new List<LandOfferSaveData>();
+            data.land.offers.RemoveAll(o => o == null || string.IsNullOrEmpty(o.plot));
+            if (data.land.expansions < 0) data.land.expansions = 0;
             data.land.clearing.RemoveAll(c => c == null || string.IsNullOrEmpty(c.plot) || c.durationMs < 0);
             data.daily ??= new DailySaveData();
             data.achievements ??= new AchievementsSaveData();

@@ -1738,21 +1738,25 @@ namespace TownBuilder.EditorTools
             var info = Label(MakeRect("Info", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28, -68), new Vector2(700, 40)),
                 "Text", "", 28, TextAnchor.MiddleLeft, new Color(0.4f, 0.38f, 0.34f));
 
-            var costs = MakeRect("Costs", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28, 40), new Vector2(880, 110));
-            HRow(costs, 14, TextAnchor.MiddleLeft);
-            var icons = new Image[4];
-            var texts = new TMP_Text[4];
-            for (int i = 0; i < 4; i++)
+            // v0.44.3: up to five requirement chips (coins, axe, shovel, saw, population).
+            var costs = MakeRect("Costs", root, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28, 40), new Vector2(910, 110));
+            HRow(costs, 10, TextAnchor.MiddleLeft);
+            var icons = new Image[5];
+            var texts = new TMP_Text[5];
+            for (int i = 0; i < 5; i++)
             {
-                var chip = MakeRect($"Cost{i + 1}", costs, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 100));
-                Prefer(chip, 210, 100);
+                var chip = MakeRect($"Cost{i + 1}", costs, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(174, 100));
+                Prefer(chip, 174, 100);
                 AddImage(chip, Color.white, raycast: false);
                 var iconRect = MakeRect("Icon", chip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10, 0), new Vector2(64, 64));
                 icons[i] = iconRect.gameObject.AddComponent<Image>();
                 icons[i].preserveAspect = true;
                 icons[i].raycastTarget = false;
-                texts[i] = Label(MakeRect("Text", chip, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(38, 0), new Vector2(-88, -8)),
-                    "Text", "", 26, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+                texts[i] = Label(MakeRect("Text", chip, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(38, 0), new Vector2(-84, -8)),
+                    "Text", "", 28, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+                texts[i].enableAutoSizing = true;
+                texts[i].fontSizeMin = 16;
+                texts[i].fontSizeMax = 28;
             }
 
             var buy = MakeButton(root, "BuyButton", "Buy land", new Vector2(300, 120), Green, out var buyLabel, 40);
@@ -1766,7 +1770,8 @@ namespace TownBuilder.EditorTools
 
             var panel = container.gameObject.AddComponent<LandPanel>();
             Wire(panel, ("panelRoot", root.gameObject), ("titleText", title), ("infoText", info), ("buyButton", buy), ("buyLabel", buyLabel),
-                ("closeButton", close));
+                ("closeButton", close), ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
+                ("populationIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PeopleIconPath)));
             WireArray(panel, "costIcons", icons);
             WireArray(panel, "costTexts", texts);
             root.gameObject.SetActive(false);

@@ -616,6 +616,17 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   Tests: `LandClearingFlowTests` (two at once, level-up, finish with gems), `LandFlowTests` (buy, restart, finish).
 * Not done: server time (the game is offline-first, so the device clock is trusted, as for every other timer).
 
+## 6g6za. Land prices by level (v0.44.3)
+
+* `Domain/Land/ExpansionRequirements.cs`: `ExpansionRequirement` (coins, population, axes, shovels, saws), `ExpansionTable`
+  (rows by level, interpolated). `LandPlots` keeps a frozen price per plot on offer (`AssignOffers`, `TryGetOffer`,
+  `RestoreOffers`) and the purchase count `Expansions`. Settings: `GameContent.landExpansion` (`Land/LandExpansionSettings`:
+  unlock level, rows, plot overrides). Save: `LandSaveData.offers`, `expansions`.
+* `LandController`: `RequirementFor`, `IsLevelReached`, `HasPopulation` (population from `PopulationService` via
+  `SetPopulation`), `CanAfford`; `TryBuy` checks all, then pays coins + tools in one go. `LandTier` only gives clearing XP.
+* `LandPanel`: up to five chips (coins, axe, shovel, saw, people), have/need, green/red. Step 4 replaces it with the
+  Expansion Conditions window. Tests: `ExpansionRequirementsTests`, `LandRequirementsFlowTests`, `LandFlowTests`.
+
 ## 6g6z. Expansion tools (v0.44.2)
 
 * `MaterialDefinition.expansionTool` / `gemPrice`; seeds axe, shovel, saw (`ProjectSetup.MaterialSeeds`, icons

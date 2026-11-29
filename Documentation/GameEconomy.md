@@ -304,8 +304,30 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 
 * The 36×36 map is split into **3×3-cell plots** (12×12 plots; v0.43.4, were 6×6 cells). A new town owns the
   **4×4 plots in the middle** (cells 12–23, the same ground as before).
-* A plot can be bought when it shares an edge with land you own. Price by ring (distance from the start area). A plot is a
-  quarter of the old size, so prices are about a quarter and there are twice as many rings:
+* **Prices (v0.44.3):** a plot needs coins and expansion tools (spent) and a minimum town population (checked, never
+  spent), from our own table by the player's level (interpolated, rounded). A plot's price is fixed when it is first
+  offered: levelling up never makes it dearer; plots newly for sale get the price of that day. Land opens at level 3.
+  Single plots can have a fixed price (`GameContent → Land expansion requirements → Plot Overrides`).
+
+| Level | Coins | Population | Axe | Shovel | Saw |
+|---|---|---|---|---|---|
+| 3 | 40 | 30 | – | – | – |
+| 5 | 80 | 40 | – | – | – |
+| 8 | 200 | 70 | 1 | – | – |
+| 12 | 500 | 110 | 1 | 1 | – |
+| 16 | 900 | 160 | 1 | 1 | 1 |
+| 20 | 1,400 | 220 | 2 | 1 | 1 |
+| 25 | 2,200 | 300 | 2 | 2 | 1 |
+| 30 | 3,200 | 400 | 2 | 2 | 2 |
+| 40 | 5,200 | 600 | 3 | 3 | 2 |
+| 50 | 7,600 | 850 | 4 | 4 | 3 |
+| 60 | 10,500 | 1,100 | 5 | 5 | 3 |
+| 75 | 15,000 | 1,500 | 6 | 6 | 4 |
+| 90 | 21,000 | 1,900 | 7 | 7 | 5 |
+| 100 | 26,000 | 2,200 | 8 | 8 | 6 |
+
+* The ring tiers below are now used only for the clearing XP (their coin and material prices are no longer charged).
+  Previous ring prices (A plot is a quarter of the old 6×6 size):
 
 | Ring | Unlock level | Price |
 |---|---|---|

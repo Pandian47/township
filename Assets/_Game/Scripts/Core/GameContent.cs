@@ -122,6 +122,8 @@ namespace TownBuilder
         [SerializeField] private List<LandTier> landTiers = new List<LandTier>();
         [Tooltip("v0.44.1: plots never for sale (fixed scenery, e.g. the railway side), as rectangles in plot coordinates (x, y, width, height).")]
         [SerializeField] private List<RectInt> landReservedPlots = new List<RectInt>();
+        [Tooltip("v0.44.3: what a plot needs (coins, minimum population, axes, shovels, saws) by player level.")]
+        [SerializeField] private LandExpansionSettings landExpansion = new LandExpansionSettings();
         [Tooltip("v0.43.8: how long bought land takes to clear (by level and plot difficulty) and the finish-now price.")]
         [SerializeField] private LandClearingSettings landClearing = new LandClearingSettings();
 
@@ -178,6 +180,7 @@ namespace TownBuilder
         public void EditorSetDailyRewards(List<DailyRewardEntry> list) => dailyRewards = list;
 
         public int LandPlotSize => landPlotSize;
+        public LandExpansionSettings LandExpansion => landExpansion ??= new LandExpansionSettings();
         public IReadOnlyList<RectInt> LandReservedPlots => landReservedPlots ??= new List<RectInt>();
         public IEnumerable<TownBuilder.Domain.GridRect> LandReservedAreas()
         {

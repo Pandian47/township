@@ -48,6 +48,7 @@ namespace TownBuilder
         public event Action<LandClearing, int> ClearingCompleted;
 
         public LandPlots Land => _land;
+        public GameContent Content => _content;
         public ClearingRules Rules => _rules ??= (_content != null ? _content.LandClearing.ToRules() : ClearingRules.Default);
         public long NowUnixMs => _clock != null ? _clock.UtcNowUnixMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -72,6 +73,7 @@ namespace TownBuilder
             PaintPlotGrid();
             UpdatePlotGrid();
             CompleteDue(); // time that passed while the game was closed counts
+            AssignPrices();
         }
 
         private void Update()
@@ -97,7 +99,11 @@ namespace TownBuilder
             if (_land == null) return;
             var done = _land.CompleteDue(NowUnixMs);
             foreach (var c in done) Reward(c);
-            if (done.Count > 0) Modified?.Invoke();
+            if (done.Count > 0)
+            {
+                AssignPrices();
+                Modified?.Invoke();
+            }
         }
 
         /// <summary>Finishes a clearing now for gems.</summary>
@@ -141,54 +147,94 @@ namespace TownBuilder
 
         // ------------------------------------------------------------------ Queries
 
+        /// <summary>Ring tier of a plot: only its clearing XP is used now (v0.44.3: prices come from the expansion table).</summary>
         public LandTier TierFor(PlotCoord plot) => _content.LandTierForRing(_land.Ring(plot));
 
-        public bool IsLevelReached(PlotCoord plot)
+        private ExpansionTable _table;
+        private Func<int> _population;
+
+        public ExpansionTable Table => _table ??= _content.LandExpansion.ToTable();
+
+        /// <summary>Town population for the requirement check (v0.44.3; without it population isn't checked).</summary>
+        public void SetPopulation(Func<int> population) => _population = population;
+
+        public int Population => _population != null ? _population() : int.MaxValue;
+
+        /// <summary>
+        /// What a plot needs: its frozen price when it has one, otherwise a fixed per-plot price from the settings, otherwise the
+        /// table at the player's level now.
+        /// </summary>
+        public ExpansionRequirement RequirementFor(PlotCoord plot)
         {
-            var tier = TierFor(plot);
-            return tier == null || _progress.IsUnlocked(tier.unlockLevel);
+            if (_land.TryGetOffer(plot, out var offered)) return offered;
+            return NewPrice(plot);
         }
+
+        private ExpansionRequirement NewPrice(PlotCoord plot) =>
+            _content.LandExpansion.TryGetOverride(plot, out var fixedPrice) ? fixedPrice : Table.For(_progress != null ? _progress.Level : 1);
+
+        /// <summary>Freezes the price of every plot newly for sale (on start and whenever the land changes).</summary>
+        private void AssignPrices()
+        {
+            if (_land == null || _content == null) return;
+            if (_land.AssignOffers(NewPrice) > 0) Modified?.Invoke();
+        }
+
+        public bool IsLevelReached(PlotCoord plot) => _progress == null || _progress.Level >= Table.UnlockLevel;
+
+        public bool HasPopulation(PlotCoord plot) => Population >= RequirementFor(plot).Population;
+
+        public int Have(string itemId) => _inventory != null ? _inventory.Count(itemId) : 0;
 
         public bool CanAfford(PlotCoord plot)
         {
-            var tier = TierFor(plot);
-            if (tier == null) return false;
-            if (!_wallet.CanAffordCoins(tier.coins)) return false;
-            foreach (var m in tier.materials)
-                if (m.material != null && _inventory.Count(m.material.Id) < m.amount) return false;
+            var r = RequirementFor(plot);
+            if (!_wallet.CanAffordCoins(r.Coins)) return false;
+            foreach (var (id, amount) in r.Tools())
+                if (amount > 0 && Have(id) < amount) return false;
             return true;
         }
 
         public int Have(MaterialDefinition material) => material != null ? _inventory.Count(material.Id) : 0;
 
-        public bool HasCoins(int coins) => _wallet.CanAffordCoins(coins);
+        public bool HasCoins(long coins) => _wallet.CanAffordCoins(coins);
 
         // ------------------------------------------------------------------ Commands
 
         public bool TryBuy(PlotCoord plot)
         {
-            var tier = TierFor(plot);
-            if (tier == null || !_land.IsForSale(plot)) return false;
+            if (_land == null || !_land.IsForSale(plot)) return false;
             if (!IsLevelReached(plot))
             {
-                Notification?.Invoke($"This land opens at level {tier.unlockLevel}.");
+                Notification?.Invoke($"Land opens at level {Table.UnlockLevel}.");
+                Failed?.Invoke();
+                return false;
+            }
+
+            var r = RequirementFor(plot);
+            if (!HasPopulation(plot))
+            {
+                Notification?.Invoke($"You need {r.Population:N0} people in town. Build more houses!");
                 Failed?.Invoke();
                 return false;
             }
 
             if (!CanAfford(plot))
             {
-                Notification?.Invoke("Not enough coins or materials for this land yet.");
+                Notification?.Invoke("Not enough coins or tools for this land yet.");
                 Failed?.Invoke();
                 return false;
             }
 
-            _wallet.TrySpendCoins(tier.coins);
-            foreach (var m in tier.materials)
-                if (m.material != null) _inventory.TryRemove(m.material.Id, m.amount);
+            // Everything checked: pay coins and tools (population is only a requirement), all at once.
+            if (!_wallet.TrySpendCoins(r.Coins)) return false;
+            foreach (var (id, amount) in r.Tools())
+                if (amount > 0) _inventory.TryRemove(id, amount);
+
             // v0.43.8: bought land is cleared first; the time is frozen now (levelling up later doesn't change it).
             var clearing = new LandClearing(plot, DifficultyOf(plot), _progress != null ? _progress.Level : 1, ClearingDurationFor(plot), NowUnixMs);
             _land.BuyWithClearing(plot, clearing);
+            AssignPrices(); // the plots that just came up for sale get their price now
             Notification?.Invoke($"Clearing the land... ready in {ClearingRules.Format(clearing.DurationMs)}");
             Bought?.Invoke(plot);
             Modified?.Invoke();

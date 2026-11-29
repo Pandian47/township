@@ -102,6 +102,18 @@ namespace TownBuilder.Domain
         public int plotSize;
         /// <summary>Plots bought and still being cleared (v0.43.8).</summary>
         public List<LandClearingSaveData> clearing = new List<LandClearingSaveData>();
+        /// <summary>Prices of plots on offer, frozen when first offered (v0.44.3).</summary>
+        public List<LandOfferSaveData> offers = new List<LandOfferSaveData>();
+        /// <summary>Plots bought so far (v0.44.3).</summary>
+        public int expansions;
+    }
+
+    [Serializable]
+    public sealed class LandOfferSaveData
+    {
+        public string plot;
+        public long coins;
+        public int population, axes, shovels, saws;
     }
 
     [Serializable]

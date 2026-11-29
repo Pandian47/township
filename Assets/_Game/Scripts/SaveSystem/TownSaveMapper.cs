@@ -227,6 +227,15 @@ namespace TownBuilder
             }
 
             land.RestoreClearings(list);
+
+            // v0.44.3: frozen prices of plots on offer (only when saved with the same plot size), and the purchase count.
+            var offers = new List<KeyValuePair<PlotCoord, ExpansionRequirement>>();
+            bool samePlots = save.land.plotSize <= 0 || save.land.plotSize == land.PlotSize;
+            if (samePlots && save.land.offers != null)
+                foreach (var o in save.land.offers)
+                    if (o != null && PlotCoord.TryParse(o.plot, out var p))
+                        offers.Add(new KeyValuePair<PlotCoord, ExpansionRequirement>(p, new ExpansionRequirement(o.coins, o.population, o.axes, o.shovels, o.saws)));
+            land.RestoreOffers(offers, save.land.expansions);
         }
 
         /// <summary>Restores achievement counters (unknown kinds dropped) and claimed tiers (unknown ids dropped).</summary>
@@ -311,6 +320,15 @@ namespace TownBuilder
                     plot = c.Plot.Id, difficulty = c.Difficulty.ToString(), levelAtPurchase = c.LevelAtPurchase,
                     durationMs = c.DurationMs, startUnixMs = c.StartUnixMs,
                 });
+            save.land.offers ??= new List<LandOfferSaveData>();
+            save.land.offers.Clear();
+            foreach (var pair in land.Offers)
+                save.land.offers.Add(new LandOfferSaveData
+                {
+                    plot = pair.Key.Id, coins = pair.Value.Coins, population = pair.Value.Population,
+                    axes = pair.Value.Axes, shovels = pair.Value.Shovels, saws = pair.Value.Saws,
+                });
+            save.land.expansions = land.Expansions;
         }
 
         public static void WriteOrders(SaveData save, OrderBoard board)

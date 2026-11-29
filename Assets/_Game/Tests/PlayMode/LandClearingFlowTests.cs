@@ -56,7 +56,7 @@ namespace TownBuilder.Tests
             var plots = land.PlotsForSale().Take(2).ToList();
             foreach (var plot in plots)
             {
-                foreach (var m in controller.TierFor(plot).materials) scene.Inventory.TryAdd(m.material.Id, m.amount);
+                foreach (var (id, amount) in controller.RequirementFor(plot).Tools()) scene.Inventory.TryAdd(id, amount);
                 Assert.IsTrue(controller.TryBuy(plot));
             }
 

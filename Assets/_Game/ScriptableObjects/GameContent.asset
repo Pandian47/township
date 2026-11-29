@@ -253,6 +253,94 @@ MonoBehaviour:
     y: 8
     width: 1
     height: 4
+  landExpansion:
+    unlockLevel: 3
+    rows:
+    - level: 3
+      coins: 40
+      population: 30
+      axes: 0
+      shovels: 0
+      saws: 0
+    - level: 5
+      coins: 80
+      population: 40
+      axes: 0
+      shovels: 0
+      saws: 0
+    - level: 8
+      coins: 200
+      population: 70
+      axes: 1
+      shovels: 0
+      saws: 0
+    - level: 12
+      coins: 500
+      population: 110
+      axes: 1
+      shovels: 1
+      saws: 0
+    - level: 16
+      coins: 900
+      population: 160
+      axes: 1
+      shovels: 1
+      saws: 1
+    - level: 20
+      coins: 1400
+      population: 220
+      axes: 2
+      shovels: 1
+      saws: 1
+    - level: 25
+      coins: 2200
+      population: 300
+      axes: 2
+      shovels: 2
+      saws: 1
+    - level: 30
+      coins: 3200
+      population: 400
+      axes: 2
+      shovels: 2
+      saws: 2
+    - level: 40
+      coins: 5200
+      population: 600
+      axes: 3
+      shovels: 3
+      saws: 2
+    - level: 50
+      coins: 7600
+      population: 850
+      axes: 4
+      shovels: 4
+      saws: 3
+    - level: 60
+      coins: 10500
+      population: 1100
+      axes: 5
+      shovels: 5
+      saws: 3
+    - level: 75
+      coins: 15000
+      population: 1500
+      axes: 6
+      shovels: 6
+      saws: 4
+    - level: 90
+      coins: 21000
+      population: 1900
+      axes: 7
+      shovels: 7
+      saws: 5
+    - level: 100
+      coins: 26000
+      population: 2200
+      axes: 8
+      shovels: 8
+      saws: 6
+    plotOverrides: []
   landClearing:
     bands:
     - minLevel: 1

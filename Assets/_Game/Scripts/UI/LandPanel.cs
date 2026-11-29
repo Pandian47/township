@@ -20,6 +20,8 @@ namespace TownBuilder
         [SerializeField] private Button buyButton;
         [SerializeField] private TMP_Text buyLabel;
         [SerializeField] private Button closeButton;
+        [SerializeField] private Sprite coinIcon;
+        [SerializeField] private Sprite populationIcon;
 
         private LandController _land;
         private PlotCoord _plot;
@@ -53,37 +55,48 @@ namespace TownBuilder
             panelRoot.SetActive(false);
         }
 
+        /// <summary>The requirement lines shown (tests): "label have/need".</summary>
+        public System.Collections.Generic.List<string> Lines { get; } = new System.Collections.Generic.List<string>();
+
         private void Refresh()
         {
-            var tier = _land.TierFor(_plot);
+            var r = _land.RequirementFor(_plot);
             var cells = _land.Land.PlotCells(_plot);
             titleText.text = "Land for sale";
             infoText.text = $"{cells.X} × {cells.Y} tiles to build on";
 
+            // v0.44.3: coins, the tools it needs, then the minimum population (checked, never spent). Zero needs are left out.
+            var lines = new System.Collections.Generic.List<(Sprite icon, string label, long have, long need)>
+            {
+                (coinIcon, "Coins", _land.HasCoins(r.Coins) ? r.Coins : -1, r.Coins),
+            };
+            foreach (var (id, amount) in r.Tools())
+            {
+                if (amount <= 0) continue;
+                _land.Content.TryGetItem(id, out var item);
+                lines.Add((item != null ? item.Icon : null, item != null ? item.DisplayName : id, _land.Have(id), amount));
+            }
+
+            if (r.Population > 0) lines.Add((populationIcon, "People", _land.Population, r.Population));
+
+            Lines.Clear();
             for (int i = 0; i < costTexts.Length; i++)
             {
-                bool used = tier != null && (i == 0 || i - 1 < tier.materials.Count);
+                bool used = i < lines.Count;
                 costIcons[i].transform.parent.gameObject.SetActive(used); // the whole chip
                 if (!used) continue;
-                if (i == 0)
-                {
-                    costTexts[i].text = $"{tier.coins:N0} coins";
-                    costTexts[i].color = _land.HasCoins(tier.coins) ? Enough : NotEnough;
-                    costIcons[i].enabled = false;
-                    continue;
-                }
-
-                var cost = tier.materials[i - 1];
-                int have = _land.Have(cost.material);
-                costTexts[i].text = $"{(cost.material != null ? cost.material.DisplayName : "?")}  {have}/{cost.amount}";
-                costTexts[i].color = have >= cost.amount ? Enough : NotEnough;
-                costIcons[i].sprite = cost.material != null ? cost.material.Icon : null;
-                costIcons[i].enabled = costIcons[i].sprite != null;
+                var (icon, label, have, need) = lines[i];
+                bool enough = i == 0 ? have >= 0 : have >= need;
+                costTexts[i].text = i == 0 ? $"{need:N0}" : $"{have:N0}/{need:N0}";
+                costTexts[i].color = enough ? Enough : NotEnough;
+                costIcons[i].sprite = icon;
+                costIcons[i].enabled = icon != null;
+                Lines.Add($"{label} {costTexts[i].text}");
             }
 
             bool levelOk = _land.IsLevelReached(_plot);
-            buyButton.interactable = levelOk && _land.CanAfford(_plot);
-            buyLabel.text = levelOk ? "Buy land" : $"Level {tier?.unlockLevel}";
+            buyButton.interactable = levelOk && _land.CanAfford(_plot) && _land.HasPopulation(_plot);
+            buyLabel.text = levelOk ? "Buy land" : $"Level {_land.Table.UnlockLevel}";
         }
     }
 }
