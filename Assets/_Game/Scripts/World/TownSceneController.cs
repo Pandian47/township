@@ -134,6 +134,7 @@ namespace TownBuilder
             var c0 = _context.Content;
             _land = new LandPlots(grid.Bounds, c0.LandPlotSize, new PlotCoord(c0.LandStartMin.x, c0.LandStartMin.y),
                 new PlotCoord(c0.LandStartMax.x, c0.LandStartMax.y));
+            _land.SetReserved(c0.LandReservedAreas()); // v0.44.1: the railway side is fixed scenery, never for sale
             TownSaveMapper.LoadLand(save, _town, _land, c0);
             _town.SetLandCheck(_land.IsCellUnlocked);
             if (landscapeController != null)

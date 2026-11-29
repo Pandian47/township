@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using TownBuilder.Domain;
 using UnityEngine;
@@ -53,7 +54,8 @@ namespace TownBuilder.Tests
             Assert.IsTrue(land.PlotGridVisible, "shown in edit mode");
             var start = land.Land.PlotOrigin(land.Land.StartMin);
             Assert.IsFalse(land.PlotGridHasTile(new GridCoord(start.X + 3, start.Y + 3)), "no lines on a plot border inside owned land");
-            Assert.IsTrue(land.PlotGridHasTile(new GridCoord(0, 0)), "locked land is outlined");
+            Assert.IsTrue(land.PlotGridHasTile(land.Land.PlotOrigin(land.Land.PlotsForSale().First())), "land for sale is outlined");
+            Assert.IsFalse(land.PlotGridHasTile(new GridCoord(1, 1)), "the fixed railway side is not");
 
             scene.Placement.Cancel();
             yield return null;

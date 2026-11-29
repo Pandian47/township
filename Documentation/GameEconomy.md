@@ -305,6 +305,8 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 | 3 | 9 | 300 coins + 1 Planks + 1 Bricks |
 | 4 (and beyond, to the map edge) | 9 | 320 coins + 1 Bricks + 1 Nails |
 
+* **Fixed railway side (v0.44.1):** plot columns 0–3 (cells 0–11, the whole map: railway, Train Station, mountain) and
+  the strip left of the north road above the start are scenery, never for sale (`GameContent → Land reserved plots`).
 * While a building is placed or moved (edit mode) dashed lines outline the plots not bought yet (v0.43.5: owned land has no lines).
 * **Clearing (v0.43.8).** A bought plot is not usable at once: workers clear it first (a building site with a countdown bar).
   The price is paid once, at purchase. Time = base time for the player's level × the plot's difficulty, rounded to the nearest

@@ -66,7 +66,13 @@ namespace TownBuilder.Tests
 
             DevTools.UnlockAllLand(scene);
             Assert.AreEqual(0, scene.Land.PlotsForSale().Count());
-            Assert.AreEqual(scene.Land.Columns * scene.Land.Rows, scene.Land.Owned.Count);
+            // Every plot except the fixed railway side (v0.44.1: never for sale).
+            for (int x = 0; x < scene.Land.Columns; x++)
+            for (int y = 0; y < scene.Land.Rows; y++)
+            {
+                var p = new TownBuilder.Domain.PlotCoord(x, y);
+                if (!scene.Land.IsReserved(p)) Assert.IsTrue(scene.Land.IsOwned(p), $"plot {p}");
+            }
         }
 
         private static IEnumerator LoadTown()

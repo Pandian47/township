@@ -241,6 +241,15 @@ MonoBehaviour:
     - material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
       amount: 1
     clearXp: 5
+  landReservedPlots:
+  - x: 0
+    y: 0
+    width: 4
+    height: 12
+  - x: 4
+    y: 8
+    width: 1
+    height: 4
   landClearing:
     bands:
     - minLevel: 1

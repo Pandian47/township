@@ -43,6 +43,7 @@ namespace TownBuilder.Domain
     {
         private readonly HashSet<PlotCoord> _owned = new HashSet<PlotCoord>();
         private readonly Dictionary<PlotCoord, LandClearing> _clearing = new Dictionary<PlotCoord, LandClearing>();
+        private readonly List<GridRect> _reserved = new List<GridRect>();
 
         /// <param name="bounds">Cell bounds of the map.</param>
         /// <param name="plotSize">Plot edge length in cells.</param>
@@ -75,6 +76,24 @@ namespace TownBuilder.Domain
         public IReadOnlyCollection<LandClearing> Clearings => _clearing.Values;
 
         public bool IsClearing(PlotCoord p) => _clearing.ContainsKey(p);
+
+        /// <summary>
+        /// v0.44.1: plots that are never for sale: fixed scenery such as the railway side with the station and the mountain.
+        /// Rectangles in plot coordinates. Land already owned there stays owned.
+        /// </summary>
+        public void SetReserved(IEnumerable<GridRect> plotAreas)
+        {
+            _reserved.Clear();
+            if (plotAreas != null) _reserved.AddRange(plotAreas);
+            Changed?.Invoke();
+        }
+
+        public bool IsReserved(PlotCoord p)
+        {
+            foreach (var r in _reserved)
+                if (r.Contains(new GridCoord(p.X, p.Y))) return true;
+            return false;
+        }
 
         public bool IsCellClearing(GridCoord cell) => _clearing.ContainsKey(PlotOf(cell));
 
@@ -117,7 +136,7 @@ namespace TownBuilder.Domain
         /// <summary>Not bought yet and next to (sharing an edge with) land owned or being cleared.</summary>
         public bool IsForSale(PlotCoord p)
         {
-            if (!IsValid(p) || IsOwned(p) || IsClearing(p)) return false;
+            if (!IsValid(p) || IsOwned(p) || IsClearing(p) || IsReserved(p)) return false;
             return Claimed(new PlotCoord(p.X - 1, p.Y)) || Claimed(new PlotCoord(p.X + 1, p.Y)) ||
                    Claimed(new PlotCoord(p.X, p.Y - 1)) || Claimed(new PlotCoord(p.X, p.Y + 1));
         }

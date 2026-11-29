@@ -318,7 +318,7 @@ namespace TownBuilder
             for (int x = b.MinX; x < b.MaxX; x++)
             for (int y = b.MinY; y < b.MaxY; y++)
             {
-                int m = EdgeMask(new GridCoord(x, y), b, _land.PlotSize, c => !_land.IsCellUnlocked(c));
+                int m = EdgeMask(new GridCoord(x, y), b, _land.PlotSize, c => !_land.IsCellUnlocked(c) && !_land.IsReserved(_land.PlotOf(c)));
                 if (m != 0 && _edgeTiles[m] != null) plotGridTilemap.SetTile(new Vector3Int(x, y, 0), _edgeTiles[m]);
             }
         }

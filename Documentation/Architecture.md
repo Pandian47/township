@@ -616,6 +616,12 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   Tests: `LandClearingFlowTests` (two at once, level-up, finish with gems), `LandFlowTests` (buy, restart, finish).
 * Not done: server time (the game is offline-first, so the device clock is trusted, as for every other timer).
 
+## 6g6y. Fixed land (v0.44.1)
+
+* `LandPlots.SetReserved(plot rectangles)` / `IsReserved`: never for sale (no sign, no outline, `BuyWithClearing` refuses).
+  `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
+  Land already owned there stays owned. Tests: `ReservedLandTests`.
+
 ## 6g6x. Population (v0.44.0)
 
 * `Domain/Town/Population.cs` (`TownPopulation.Count`): residents of finished buildings. `BuildingDefinition.residents`

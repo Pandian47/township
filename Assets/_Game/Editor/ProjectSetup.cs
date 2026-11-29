@@ -973,6 +973,12 @@ namespace TownBuilder.EditorTools
         private static void ConfigureLand()
         {
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            if (content.LandReservedPlots.Count == 0)
+            {
+                content.EditorSetLandReservedPlots(new List<RectInt> { new RectInt(0, 0, 4, 12), new RectInt(4, 8, 1, 4) });
+                EditorUtility.SetDirty(content);
+            }
+
             bool resized = content.LandPlotSize != LandPlotSize;
             if (resized) content.EditorSetLandPlots(LandPlotSize, new Vector2Int(4, 4), new Vector2Int(7, 7));
             if (content.LandTiers.Count > 0 && !resized) return;

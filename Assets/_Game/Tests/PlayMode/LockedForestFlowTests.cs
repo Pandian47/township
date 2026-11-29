@@ -55,6 +55,10 @@ namespace TownBuilder.Tests
                 if (land.IsCellUnlocked(new GridCoord(x, y)))
                     Assert.IsFalse(forest.HasForestAt(new GridCoord(x, y)), $"forest on owned cell {x},{y}");
 
+            // v0.44.1: no plot on the railway side is for sale (no signs there).
+            foreach (var p in land.PlotsForSale()) Assert.IsFalse(land.IsReserved(p), $"{p} is reserved but for sale");
+            Assert.IsFalse(land.IsForSale(land.PlotOf(new GridCoord(10, 18))), "the station's plot");
+
             // Buy a plot for sale that has forest on it: its forest goes.
             PlotCoord plot = default;
             bool found = false;

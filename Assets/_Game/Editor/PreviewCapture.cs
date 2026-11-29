@@ -124,6 +124,7 @@ namespace TownBuilder.EditorTools
             {
                 var land = new LandPlots(grid.Bounds, content.LandPlotSize, new PlotCoord(content.LandStartMin.x, content.LandStartMin.y),
                     new PlotCoord(content.LandStartMax.x, content.LandStartMax.y));
+                land.SetReserved(content.LandReservedAreas());
                 var occupied = town.Buildings.SelectMany(b => Enumerable.Range(0, b.Size.X * b.Size.Y)
                     .Select(i => new GridCoord(b.Origin.X + i % b.Size.X, b.Origin.Y + i / b.Size.X)));
                 land.InitializeDefault(occupied);
