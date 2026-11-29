@@ -616,6 +616,13 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   Tests: `LandClearingFlowTests` (two at once, level-up, finish with gems), `LandFlowTests` (buy, restart, finish).
 * Not done: server time (the game is offline-first, so the device clock is trusted, as for every other timer).
 
+## 6g6x. Population (v0.44.0)
+
+* `Domain/Town/Population.cs` (`TownPopulation.Count`): residents of finished buildings. `BuildingDefinition.residents`
+  (Town Hall 30, Cottage 20 from `ProjectSetup`). `Town/PopulationService` recounts on buildings added/removed and on
+  construction sites starting/finishing; `TownSceneController.Population`; top bar `PopulationPill` (`TopBarView.BindPopulation`).
+* Not saved: always recounted from the buildings. Tests: `PopulationTests`, `PopulationFlowTests`.
+
 ## 6h0. Game font
 
 UI text uses **Fredoka SemiBold** (`Fonts/Fredoka-SemiBold SDF.asset`, a dynamic TMP font asset made by

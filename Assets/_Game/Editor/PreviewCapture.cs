@@ -568,6 +568,11 @@ namespace TownBuilder.EditorTools
             var progress = new PlayerProgress(1, 6, content.CreateLevelCurve());
             var barn = new Inventory(50); barn.TryAdd("wheat", 12); barn.TryAdd("corn", 6);
             UnityEngine.Object.FindAnyObjectByType<TopBarView>().Bind(wallet, progress, barn);
+            // v0.44.0: population of the sample town (its Town Hall and three Cottages).
+            var sampleTown = new Town(new GridRect(0, 0, 36, 36));
+            sampleTown.TryAdd("hall", "town_hall", new GridCoord(18, 18), new GridCoord(3, 3), out _);
+            for (int i = 0; i < 3; i++) sampleTown.TryAdd($"home{i}", "cottage", new GridCoord(2 + 3 * i, 2), new GridCoord(2, 2), out _);
+            UnityEngine.Object.FindAnyObjectByType<TopBarView>().BindPopulation(new PopulationService(sampleTown, content));
 
             var taskRows = canvas.GetComponentsInChildren<TaskRowView>(true);
             taskRows[0].Show("Harvest 6 Wheat", 4, 6, "+20 coins  +3 XP", false);

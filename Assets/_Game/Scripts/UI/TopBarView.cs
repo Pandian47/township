@@ -11,6 +11,8 @@ namespace TownBuilder
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text gemsText;
         [SerializeField] private TMP_Text barnText;
+        [Tooltip("v0.44.0: town population (optional).")]
+        [SerializeField] private TMP_Text populationText;
         [Tooltip("XP progress bar next to the level star (optional).")]
         [SerializeField] private Image xpFill;
         [SerializeField] private TMP_Text xpText;
@@ -23,6 +25,26 @@ namespace TownBuilder
         private bool _hasShown;
         private long _lastCoins, _lastGems, _lastXp;
         private int _lastBarn;
+
+        private PopulationService _population;
+
+        /// <summary>Shows the town's population (v0.44.0).</summary>
+        public void BindPopulation(PopulationService population)
+        {
+            if (_population != null) _population.Changed -= ShowPopulation;
+            _population = population;
+            if (_population != null) _population.Changed += ShowPopulation;
+            if (populationText != null) populationText.transform.parent.gameObject.SetActive(_population != null);
+            ShowPopulation();
+        }
+
+        /// <summary>The population shown (tests).</summary>
+        public string PopulationLabel => populationText != null ? populationText.text : null;
+
+        private void ShowPopulation()
+        {
+            if (populationText != null && _population != null) populationText.text = _population.Current.ToString("N0");
+        }
 
         public void Bind(Wallet wallet, PlayerProgress progress, Inventory inventory = null)
         {

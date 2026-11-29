@@ -284,6 +284,13 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
   **50 %** of all crate coins; a partly loaded one leaves without bonus. It returns after **30 minutes** with new crates
   (also while the app is closed). "Call now" with a rewarded ad skips the wait.
 
+## Population (v0.44.0)
+
+* The town's **population** is the number of people living in its finished buildings: the **Town Hall houses 30**, every
+  **Cottage 20** (once built; a Cottage still under construction doesn't count). Shown in the top bar (people icon).
+* Population is a requirement only (land expansion will check it); it is never spent. Residents per building:
+  `BuildingDefinition → Residents` (set by setup; example values).
+
 ## Land expansion (Milestone 5 step 4, `GameContent` → Land expansion)
 
 * The 36×36 map is split into **3×3-cell plots** (12×12 plots; v0.43.4, were 6×6 cells). A new town owns the

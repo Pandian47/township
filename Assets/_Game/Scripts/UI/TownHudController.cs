@@ -291,6 +291,12 @@ namespace TownBuilder
 
         public EventPanel EventPanel => eventPanel;
 
+        /// <summary>v0.44.0: the population pill in the top bar.</summary>
+        public void InitializePopulation(PopulationService population)
+        {
+            if (topBar != null) topBar.BindPopulation(population);
+        }
+
         public void InitializeLand(LandController land)
         {
             if (land == null || landPanel == null) return;

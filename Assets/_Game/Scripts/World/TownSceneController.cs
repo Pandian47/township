@@ -52,6 +52,7 @@ namespace TownBuilder
         private TaskService _tasks;
         private Train _train;
         private LandPlots _land;
+        private PopulationService _population;
         private DailyRewardService _daily;
         private AchievementService _achievements;
         private WeekendEventService _events;
@@ -81,6 +82,8 @@ namespace TownBuilder
         public LandscapeController Landscape => landscapeController;
         public LandController LandController => landController;
         public LandPlots Land => _land;
+        /// <summary>v0.44.0: the town's population.</summary>
+        public PopulationService Population => _population;
         public DailyRewardService Daily => _daily;
         public AchievementService Achievements => _achievements;
         public WeekendEventService Events => _events;
@@ -170,6 +173,7 @@ namespace TownBuilder
 
             _progression = new ProgressionService(_progress, _wallet, content);
             construction.Initialize(_town, _sites, _wallet, _progress, content, _context.Clock);
+            _population = new PopulationService(_town, content, construction); // v0.44.0
             construction.Modified += ScheduleSave;
             _orderBoard = new OrderBoard(content.OrderSlots);
             TownSaveMapper.LoadOrders(save, content, _orderBoard, warnings);
@@ -264,6 +268,7 @@ namespace TownBuilder
             hud.InitializeSeasons(seasonController);
             hud.InitializeLandscape(landscapeController);
             if (landController != null) hud.InitializeLand(landController);
+            hud.InitializePopulation(_population);
             hud.InitializeDev(this, _context.Content);
             hud.InitializeDaily(_daily);
             hud.InitializeAchievements(_achievements);
@@ -273,6 +278,7 @@ namespace TownBuilder
 
         private void OnDestroy()
         {
+            _population?.Dispose();
             if (_storage != null)
             {
                 _storage.Modified -= ScheduleSave;

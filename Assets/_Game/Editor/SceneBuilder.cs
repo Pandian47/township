@@ -623,10 +623,11 @@ namespace TownBuilder.EditorTools
             var topBarRect = MakeRect("TopBar", safe, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -16), new Vector2(-48, 120));
             var levelText = LevelBadge(topBarRect, out var xpFill, out var xpText, out var levelPill);
 
-            var right = MakeRect("RightGroup", topBarRect, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(1240, 120));
-            HRow(right, 40, TextAnchor.MiddleRight);
-            var coinsText = Pill(right, "CoinsPill", 300, PlaceholderArtGenerator.CoinIconPath);
-            var gemsText = Pill(right, "GemsPill", 230, PlaceholderArtGenerator.GemIconPath);
+            var right = MakeRect("RightGroup", topBarRect, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(1420, 120));
+            HRow(right, 26, TextAnchor.MiddleRight);
+            var coinsText = Pill(right, "CoinsPill", 280, PlaceholderArtGenerator.CoinIconPath);
+            var gemsText = Pill(right, "GemsPill", 210, PlaceholderArtGenerator.GemIconPath);
+            var populationText = Pill(right, "PopulationPill", 220, PlaceholderArtGenerator.PeopleIconPath); // v0.44.0
             var barnText = Pill(right, "BarnPill", 270, PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png");
             var menuButton = MakeButton(right, "MenuButton", "", new Vector2(104, 104), new Color(0.18f, 0.52f, 0.95f), 30);
             var menuImg = menuButton.GetComponent<Image>();
@@ -642,6 +643,7 @@ namespace TownBuilder.EditorTools
             barnPillButton.targetGraphic = barnPill.GetComponent<Image>();
             var topBar = topBarRect.gameObject.AddComponent<TopBarView>();
             Wire(topBar, ("levelText", levelText), ("coinsText", coinsText), ("gemsText", gemsText), ("barnText", barnText),
+                ("populationText", populationText),
                 ("xpFill", xpFill), ("xpText", xpText));
 
             // --- Bottom navigation

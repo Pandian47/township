@@ -27,6 +27,7 @@ MonoBehaviour:
   showInShop: 1
   opensBarn: 0
   happiness: 0
+  residents: 0
   landscapeTool: 0
   landscapeToolKind: 0
   seasonal: 0

@@ -314,6 +314,7 @@ namespace TownBuilder.EditorTools
             PlaceholderArtGenerator.CreateTrainSprite();
             PlaceholderArtGenerator.CreatePeopleSprites();
             PlaceholderArtGenerator.CreateRewardIcons();
+            PlaceholderArtGenerator.CreatePeopleIcon(); // v0.44.0: the population pill
             PlaceholderArtGenerator.CreateCarSprite(true);
             PlaceholderArtGenerator.CreateCarSprite(false);
             PlaceholderArtGenerator.CreateSaleSign();
@@ -426,6 +427,14 @@ namespace TownBuilder.EditorTools
                     if (s.Fixed) def.EditorConfigureLandmark(false, false);
                     AssetDatabase.CreateAsset(def, path);
                 }
+                // v0.44.0: town population. The Town Hall houses the first townsfolk; every Cottage adds a family block.
+                int residents = s.Id == "town_hall" ? TownHallResidents : s.Id == "cottage" ? CottageResidents : 0;
+                if (def.Residents != residents)
+                {
+                    def.EditorSetResidents(residents);
+                    EditorUtility.SetDirty(def);
+                }
+
                 // v0.43.7: the mountain is scenery: taps go to the (locked) ground under it.
                 bool tappable = s.Id != "rail_mountain";
                 if (def.Tappable != tappable)
@@ -952,6 +961,10 @@ namespace TownBuilder.EditorTools
 
         /// <summary>v0.43.4: land plots are 3 × 3 cells (were 6 × 6); the start area (plots 4-7) covers the same cells as before (12-23).</summary>
         public const int LandPlotSize = 3;
+
+        /// <summary>v0.44.0: people living in the Town Hall and in each Cottage (example values; edit the building assets).</summary>
+        public const int TownHallResidents = 30;
+        public const int CottageResidents = 20;
 
         /// <summary>
         /// Land plots and prices per ring. Set when none are set yet, and when the plots were still 6 × 6 (a plot is now a quarter of the

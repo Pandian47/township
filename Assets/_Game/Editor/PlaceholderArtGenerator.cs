@@ -2285,6 +2285,43 @@ namespace TownBuilder.EditorTools
         public const string WoodPath = UiArtFolder + "/Build/PH_UI_Wood.png";
         public const string CirclePath = UiArtFolder + "/Build/PH_UI_Circle.png";
         public const string MenuIconPath = UiArtFolder + "/PH_Icon_Menu.png";
+        public const string PeopleIconPath = UiArtFolder + "/PH_Icon_People.png";
+
+        /// <summary>v0.44.0: population icon (two townsfolk) for the top bar.</summary>
+        public static Sprite CreatePeopleIcon() =>
+            CreateSprite(PeopleIconPath, RenderPeopleIcon, new Vector2(0.5f, 0.5f), SpriteMeshType.FullRect);
+
+        private static Texture2D RenderPeopleIcon()
+        {
+            const int size = 128;
+            var tex = NewTexture(size, size);
+            var pixels = new Color32[size * size];
+            void Person(float cx, float baseY, float s, Color32 shirt, Color32 hair)
+            {
+                var skin = new Color32(250, 206, 166, 255);
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float px = (x + 0.5f - cx) / s, py = (y + 0.5f - baseY) / s;
+                    Color32? c = null;
+                    // Shoulders: a rounded half-disc.
+                    if (py >= 0f && py < 26f && px * px / (30f * 30f) + (py - 26f) * (py - 26f) / (26f * 26f) < 1f)
+                        c = Scale(shirt, px < 0 ? 1.08f : 0.9f);
+                    // Head and hair.
+                    float hx = px, hy = py - 42f;
+                    if (hx * hx + hy * hy < 16f * 16f) c = skin;
+                    if (hx * hx + hy * hy < 17f * 17f && hy > 4f) c = hair;
+                    if (c.HasValue) pixels[y * size + x] = c.Value;
+                }
+            }
+
+            Person(42f, 40f, 1.1f, new Color32(70, 150, 230, 255), new Color32(110, 70, 40, 255));   // behind
+            Person(80f, 20f, 1.32f, new Color32(250, 150, 50, 255), new Color32(60, 44, 36, 255));  // in front
+            AddOutline(pixels, size, size);
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return tex;
+        }
 
         // v0.41.0 production window pieces (replace with UI_Production_*.png art via the AI art importer if you like).
         public const string BasketPath = UiArtFolder + "/Production/PH_UI_Basket.png";

@@ -44,6 +44,8 @@ namespace TownBuilder
         [SerializeField] private bool opensBarn;
         [Tooltip("Decorations: happiness this gives every home within GameContent → Happiness radius (0 = none).")]
         [SerializeField, Min(0)] private int happiness;
+        [Tooltip("People living here once it is built (v0.44.0, town population). Homes most, the Town Hall some, others 0.")]
+        [SerializeField, Min(0)] private int residents;
         [Tooltip("Not a building: the shop card that opens landscape painting.")]
         [SerializeField] private bool landscapeTool;
         [Tooltip("Which landscape tool the card opens: Ground (landscape), Roads (roads & paths) or Paving.")]
@@ -101,6 +103,7 @@ namespace TownBuilder
         public bool OpensBarn => opensBarn;
         public bool EventOnly => eventOnly;
         public int Happiness => happiness;
+        public int Residents => residents;
         public bool IsSeasonal => seasonal;
         public bool IsLandscapeTool => landscapeTool;
         public TownBuilder.Domain.LandscapeTool LandscapeTool => landscapeToolKind;
@@ -119,6 +122,7 @@ namespace TownBuilder
         public void EditorSetEventOnly(bool value) => eventOnly = value;
         public void EditorSetOpensBarn(bool value) => opensBarn = value;
         public void EditorSetHappiness(int value) => happiness = value;
+        public void EditorSetResidents(int value) => residents = value;
         public void EditorSetLandscapeTool(TownBuilder.Domain.LandscapeTool kind = TownBuilder.Domain.LandscapeTool.Ground)
         {
             landscapeTool = true;
