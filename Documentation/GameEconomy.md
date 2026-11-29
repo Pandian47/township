@@ -291,6 +291,15 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 * Population is a requirement only (land expansion will check it); it is never spent. Residents per building:
   `BuildingDefinition → Residents` (set by setup; example values).
 
+## Expansion tools (v0.44.2)
+
+* **Axe, Shovel, Saw**: materials (kept in the barn) that land expansion will need (step 3). Gem price each when missing:
+  Axe 3, Shovel 3, Saw 4 (`Material asset → Gem Price`; example values). Sell price 12 / 12 / 14.
+* Where they come from: train crates and truck loads (like every material), day 3 of the daily calendar (a Shovel), the
+  2nd and last prize of every weekend event (Axe, Saw), and every collection chest (Axe, Shovel, Saw in turn). A full barn
+  pays twice the tool's sell price in coins instead.
+* Own pictures: put `axe.png`, `shovel.png`, `saw.png` (magenta background) in Sources and run the art importer.
+
 ## Land expansion (Milestone 5 step 4, `GameContent` → Land expansion)
 
 * The 36×36 map is split into **3×3-cell plots** (12×12 plots; v0.43.4, were 6×6 cells). A new town owns the

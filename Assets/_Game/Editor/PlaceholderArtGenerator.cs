@@ -1783,6 +1783,7 @@ namespace TownBuilder.EditorTools
         public const string ProductsArtFolder = "Assets/_Game/Art/Products";
 
         public enum ProductStyle { Bread, CornBread, ChickenFeed, CowFeed, Egg, Milk, Sugar, Cookies, Cake, Butter, Cheese, Planks, Bricks, Nails,
+            Axe, Shovel, Saw, // v0.44.2 expansion tools (before Apple: the orchard icons start there)
             Apple, Cherry, AppleJuice, CherryJuice }
 
         public const string MaterialsArtFolder = "Assets/_Game/Art/Materials";
@@ -1795,6 +1796,81 @@ namespace TownBuilder.EditorTools
         public static Sprite CreateProductIcon(string productId, ProductStyle style) =>
             CreateSprite($"{ProductsArtFolder}/PH_Product_{productId}.png", () => RenderProduct(style), new Vector2(0.5f, 0.5f), SpriteMeshType.FullRect);
 
+        /// <summary>v0.44.2: the land expansion tools, drawn diagonally like a tool lying on a table (y up).</summary>
+        private static void RenderToolIcon(Color32[] pixels, int size, ProductStyle style)
+        {
+            var wood = new Color32(188, 124, 64, 255);
+            var steel = new Color32(176, 186, 198, 255);
+            var steelDark = new Color32(118, 128, 142, 255);
+            var red = new Color32(214, 64, 52, 255);
+            float Seg(float px, float py, float ax, float ay, float bx, float by)
+            {
+                float dx = bx - ax, dy = by - ay;
+                float t = Mathf.Clamp01(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy));
+                float qx = ax + dx * t - px, qy = ay + dy * t - py;
+                return Mathf.Sqrt(qx * qx + qy * qy);
+            }
+
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float px = x + 0.5f, py = y + 0.5f;
+                Color32? c = null;
+                switch (style)
+                {
+                    case ProductStyle.Axe:
+                    {
+                        // Handle from lower left to upper right; the head across its top end, the blade to the right.
+                        if (Seg(px, py, 30f, 16f, 86f, 104f) < 6.5f) c = Scale(wood, px - py * 0.6f > 0f ? 0.9f : 1.08f);
+                        float hx = px - 84f, hy = py - 98f;
+                        bool head = Mathf.Abs(hx * 0.83f + hy * 0.55f) < 9f && Mathf.Abs(-hx * 0.55f + hy * 0.83f) < 13f;
+                        float bx = px - 93f, by = py - 92f;
+                        bool blade = bx * bx / (20f * 20f) + by * by / (26f * 26f) < 1f && bx * 0.83f - by * 0.55f > -4f;
+                        if (blade) c = Scale(steel, by > 0 ? 1.1f : 0.92f);
+                        if (blade && bx * 0.83f - by * 0.55f > 13f) c = new Color32(234, 240, 246, 255); // sharp edge
+                        if (head) c = steelDark;
+                        break;
+                    }
+                    case ProductStyle.Shovel:
+                    {
+                        // Grip at the top left, shaft down to the blade at the bottom right.
+                        if (Seg(px, py, 30f, 102f, 76f, 50f) < 5.5f) c = Scale(wood, 1f);
+                        if (Seg(px, py, 18f, 92f, 40f, 112f) < 5f) c = Scale(wood, 0.85f); // T-grip
+                        float bx = px - 88f, by = py - 36f;
+                        float u = bx * 0.75f + by * 0.66f, v = -bx * 0.66f + by * 0.75f; // along / across the shaft
+                        bool blade = v * v / (18f * 18f) + (u - 2f) * (u - 2f) / (26f * 26f) < 1f && u > -16f;
+                        if (blade) c = Scale(steel, v < 0 ? 1.1f : 0.9f);
+                        if (Seg(px, py, 72f, 54f, 80f, 46f) < 7f) c = steelDark; // collar
+                        break;
+                    }
+                    default: // Saw
+                    {
+                        // Blade from the upper left down to the handle at the lower right; teeth on its lower edge.
+                        float ax = 14f, ay = 92f, bx = 88f, by = 44f;
+                        float dx = bx - ax, dy = by - ay, len = Mathf.Sqrt(dx * dx + dy * dy);
+                        float t = ((px - ax) * dx + (py - ay) * dy) / (len * len);
+                        float across = ((px - ax) * -dy + (py - ay) * dx) / len; // + = above the line
+                        float width = Mathf.Lerp(10f, 22f, Mathf.Clamp01(t));
+                        if (t >= 0f && t <= 1f && across < width && across > -4f)
+                        {
+                            float tooth = Mathf.Repeat(t * len, 7f);
+                            bool teeth = across > -4f && across < 0f && tooth < 7f - (across + 4f) * 1.7f;
+                            if (across >= 0f || teeth) c = Scale(steel, across > width * 0.6f ? 1.12f : 0.95f);
+                        }
+
+                        float hx = px - 98f, hy = py - 42f;
+                        bool handle = hx * hx / (20f * 20f) + hy * hy / (24f * 24f) < 1f;
+                        bool hole = (hx - 2f) * (hx - 2f) / (9f * 9f) + (hy + 1f) * (hy + 1f) / (12f * 12f) < 1f;
+                        if (handle && !hole) c = Scale(red, hy > 0 ? 1.08f : 0.9f);
+                        if (handle && hole) c = null;
+                        break;
+                    }
+                }
+
+                if (c.HasValue) pixels[y * size + x] = c.Value;
+            }
+        }
+
         private static Texture2D RenderProduct(ProductStyle style)
         {
             const int size = 128;
@@ -1804,6 +1880,15 @@ namespace TownBuilder.EditorTools
             if (style >= ProductStyle.Apple)
             {
                 RenderOrchardIcon(pixels, size, style);
+                AddOutline(pixels, size, size);
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                return tex;
+            }
+
+            if (style == ProductStyle.Axe || style == ProductStyle.Shovel || style == ProductStyle.Saw)
+            {
+                RenderToolIcon(pixels, size, style);
                 AddOutline(pixels, size, size);
                 tex.SetPixels32(pixels);
                 tex.Apply();

@@ -13,6 +13,7 @@ namespace TownBuilder
     /// </summary>
     public sealed class WeekendEventService : IDisposable
     {
+        private readonly Inventory _inventory;
         public const long DayMs = 86_400_000L;
 
         private readonly EventProgress _progress;
@@ -25,8 +26,10 @@ namespace TownBuilder
         private long _devKey = EventProgress.NoEvent;
 
         public WeekendEventService(EventProgress progress, IEnumerable<string> unlockedDecorations, GameContent content, Wallet wallet,
-            IClock clock, Func<long> utcOffsetMs, FarmingController farming, ProductionController production, OrderService orders)
+            IClock clock, Func<long> utcOffsetMs, FarmingController farming, ProductionController production, OrderService orders,
+            Inventory inventory = null)
         {
+            _inventory = inventory;
             _progress = progress;
             _unlockedDecorations = new HashSet<string>(unlockedDecorations ?? Enumerable.Empty<string>());
             _content = content;
@@ -116,6 +119,12 @@ namespace TownBuilder
             if (m.coins > 0) _wallet.AddCoins(m.coins);
             if (m.gems > 0) _wallet.AddGems(m.gems);
             string extra = "";
+            if (m.material != null && m.materialAmount > 0)
+            {
+                string given = MaterialReward.Give(m.material, m.materialAmount, _inventory, _wallet);
+                if (given.StartsWith("barn full")) extra += $"   ({given})";
+            }
+
             if (m.decoration != null && _unlockedDecorations.Add(m.decoration.Id))
                 extra = $"   {m.decoration.DisplayName} is now in Build → Decorations!";
             Notification?.Invoke($"{Current.DisplayName} prize!   +{m.RewardText()}{extra}");

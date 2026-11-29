@@ -15,12 +15,16 @@ namespace TownBuilder
         [Min(0)] public int gems;
         [Tooltip("Event-only decoration this prize unlocks in the Build shop (Decorations).")]
         public BuildingDefinition decoration;
+        [Tooltip("v0.44.2: a material in the prize too (e.g. an expansion tool).")]
+        public MaterialDefinition material;
+        [Min(0)] public int materialAmount;
 
         public string RewardText()
         {
             var parts = new List<string>();
             if (coins > 0) parts.Add($"{coins:N0} coins");
             if (gems > 0) parts.Add(gems == 1 ? "1 gem" : $"{gems} gems");
+            if (material != null && materialAmount > 0) parts.Add($"{materialAmount} {material.DisplayName}");
             if (decoration != null) parts.Add(decoration.DisplayName);
             return string.Join(" + ", parts);
         }

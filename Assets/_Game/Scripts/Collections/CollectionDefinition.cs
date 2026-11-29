@@ -33,6 +33,9 @@ namespace TownBuilder
         [SerializeField] private List<CollectionItem> items = new List<CollectionItem>();
         [SerializeField, Min(0)] private int rewardCoins;
         [SerializeField, Min(0)] private int rewardGems;
+        [Tooltip("v0.44.2: a material in the reward too (e.g. an expansion tool).")]
+        [SerializeField] private MaterialDefinition rewardMaterial;
+        [SerializeField, Min(0)] private int rewardMaterialAmount;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrEmpty(displayName) ? id : displayName;
@@ -41,6 +44,8 @@ namespace TownBuilder
         public IReadOnlyList<CollectionItem> Items => items;
         public int RewardCoins => rewardCoins;
         public int RewardGems => rewardGems;
+        public MaterialDefinition RewardMaterial => rewardMaterial;
+        public int RewardMaterialAmount => rewardMaterial != null ? rewardMaterialAmount : 0;
 
         public CollectionSetSpec ToSpec() => new CollectionSetSpec(id, source, dropChance, items.Where(i => i != null).Select(i => i.id));
 
@@ -63,6 +68,7 @@ namespace TownBuilder
             var parts = new List<string>();
             if (rewardCoins > 0) parts.Add($"{rewardCoins:N0} coins");
             if (rewardGems > 0) parts.Add(rewardGems == 1 ? "1 gem" : $"{rewardGems} gems");
+            if (RewardMaterialAmount > 0) parts.Add($"{rewardMaterialAmount} {rewardMaterial.DisplayName}");
             return string.Join(" + ", parts);
         }
 
@@ -75,6 +81,12 @@ namespace TownBuilder
             items = newItems;
             rewardCoins = coins;
             rewardGems = gems;
+        }
+
+        public void EditorSetRewardMaterial(MaterialDefinition material, int amount)
+        {
+            rewardMaterial = material;
+            rewardMaterialAmount = amount;
         }
     }
 }

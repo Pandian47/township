@@ -215,6 +215,10 @@ namespace TownBuilder.EditorTools
             new Spec("planks", Art + "/Materials/PH_Material_planks.png", Kind.Icon, 128),
             new Spec("bricks", Art + "/Materials/PH_Material_bricks.png", Kind.Icon, 128),
             new Spec("nails", Art + "/Materials/PH_Material_nails.png", Kind.Icon, 128),
+            // v0.44.2 expansion tools (axe.png, shovel.png, saw.png on magenta).
+            new Spec("axe", Art + "/Materials/PH_Material_axe.png", Kind.Icon, 128),
+            new Spec("shovel", Art + "/Materials/PH_Material_shovel.png", Kind.Icon, 128),
+            new Spec("saw", Art + "/Materials/PH_Material_saw.png", Kind.Icon, 128),
             new Spec("person_1", Art + "/Characters/PH_Person_1.png", Kind.Prop, 64),
             new Spec("person_2", Art + "/Characters/PH_Person_2.png", Kind.Prop, 64),
             new Spec("person_3", Art + "/Characters/PH_Person_3.png", Kind.Prop, 64),

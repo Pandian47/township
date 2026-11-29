@@ -196,13 +196,13 @@ namespace TownBuilder
 
             _events = new WeekendEventService(TownSaveMapper.LoadEvents(save), save.events.unlockedDecorations, content, _wallet,
                 _context.Clock, () => (long)System.TimeZoneInfo.Local.GetUtcOffset(System.DateTime.UtcNow).TotalMilliseconds,
-                farming, production, _orders);
+                farming, production, _orders, _inventory);
             _events.Modified += ScheduleSave;
 
             var collectionBook = new CollectionBook(content.Collections.Where(c => c != null && !string.IsNullOrEmpty(c.Id) && c.Items.Count > 0)
                 .Select(c => c.ToSpec()));
             TownSaveMapper.LoadCollections(save, collectionBook);
-            _collections = new CollectionService(collectionBook, content, _wallet, farming, production, _orders);
+            _collections = new CollectionService(collectionBook, content, _wallet, farming, production, _orders, null, _inventory);
             _collections.Modified += ScheduleSave;
 
             _train = new Train();

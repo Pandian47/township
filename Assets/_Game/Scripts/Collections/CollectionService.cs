@@ -10,6 +10,7 @@ namespace TownBuilder
     /// </summary>
     public sealed class CollectionService : IDisposable
     {
+        private readonly Inventory _inventory;
         private readonly CollectionBook _book;
         private readonly GameContent _content;
         private readonly Wallet _wallet;
@@ -17,8 +18,9 @@ namespace TownBuilder
         private readonly Action _unsubscribe;
 
         public CollectionService(CollectionBook book, GameContent content, Wallet wallet, FarmingController farming,
-            ProductionController production, OrderService orders, Random random = null)
+            ProductionController production, OrderService orders, Random random = null, Inventory inventory = null)
         {
+            _inventory = inventory;
             _book = book;
             _content = content;
             _wallet = wallet;
@@ -54,7 +56,9 @@ namespace TownBuilder
             if (!_content.TryGetCollection(setId, out var def) || !_book.TryComplete(setId)) return false;
             if (def.RewardCoins > 0) _wallet.AddCoins(def.RewardCoins);
             if (def.RewardGems > 0) _wallet.AddGems(def.RewardGems);
-            Notification?.Invoke($"{def.DisplayName} complete!   +{def.RewardText()}");
+            string given = MaterialReward.Give(def.RewardMaterial, def.RewardMaterialAmount, _inventory, _wallet);
+            string extra = given.StartsWith("barn full") ? $"   ({given})" : "";
+            Notification?.Invoke($"{def.DisplayName} complete!   +{def.RewardText()}{extra}");
             Completed?.Invoke(setId);
             Modified?.Invoke();
             return true;

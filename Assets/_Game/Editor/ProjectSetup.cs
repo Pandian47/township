@@ -340,6 +340,7 @@ namespace TownBuilder.EditorTools
             CreateAchievements();
             CreateWeekendEvents();
             CreateCollections();
+            ConfigureToolRewards(); // v0.44.2: after the calendar, events and collections exist
             CreateTasks();
             ConfigureAds();
             ConfigureAudio();
@@ -782,6 +783,8 @@ namespace TownBuilder.EditorTools
             public string Id, Name;
             public PlaceholderArtGenerator.ProductStyle Style;
             public int SellPrice;
+            public bool Tool;
+            public int GemPrice;
         }
 
         // Milestone 5 step 3. Sell prices are low on purpose: materials are worth more when spent on land.
@@ -790,6 +793,10 @@ namespace TownBuilder.EditorTools
             new MaterialSeed { Id = "planks", Name = "Planks", Style = PlaceholderArtGenerator.ProductStyle.Planks, SellPrice = 10 },
             new MaterialSeed { Id = "bricks", Name = "Bricks", Style = PlaceholderArtGenerator.ProductStyle.Bricks, SellPrice = 14 },
             new MaterialSeed { Id = "nails", Name = "Nails", Style = PlaceholderArtGenerator.ProductStyle.Nails, SellPrice = 8 },
+            // v0.44.2: expansion tools (land expansion). Gem prices are example values.
+            new MaterialSeed { Id = "axe", Name = "Axe", Style = PlaceholderArtGenerator.ProductStyle.Axe, SellPrice = 12, Tool = true, GemPrice = 3 },
+            new MaterialSeed { Id = "shovel", Name = "Shovel", Style = PlaceholderArtGenerator.ProductStyle.Shovel, SellPrice = 12, Tool = true, GemPrice = 3 },
+            new MaterialSeed { Id = "saw", Name = "Saw", Style = PlaceholderArtGenerator.ProductStyle.Saw, SellPrice = 14, Tool = true, GemPrice = 4 },
         };
 
         private static readonly (string Id, string Name, AchievementKind Kind, int[] Goals)[] AchievementSeeds =
@@ -959,6 +966,49 @@ namespace TownBuilder.EditorTools
             EditorUtility.SetDirty(content);
         }
 
+        /// <summary>
+        /// v0.44.2: expansion tools as rewards: day 3 of the daily calendar gives a shovel; the second weekend-event prize an axe and
+        /// the last one a saw; every collection chest one tool (axe, shovel, saw in turn). Only where no tool is set yet.
+        /// </summary>
+        private static void ConfigureToolRewards()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            MaterialDefinition M(string id) => content.TryGetItem(id, out var item) ? item as MaterialDefinition : null;
+            var tools = new[] { M("axe"), M("shovel"), M("saw") };
+            if (tools.Any(t => t == null)) return;
+
+            var daily = content.DailyRewards;
+            if (daily.Count >= 3 && !daily.Any(d => d.material != null && d.material.IsExpansionTool))
+            {
+                daily[2].material = M("shovel");
+                daily[2].materialAmount = 1;
+                EditorUtility.SetDirty(content);
+            }
+
+            foreach (var e in content.WeekendEvents.Where(e => e != null))
+            {
+                var milestones = e.Milestones;
+                if (milestones.Count < 2 || milestones.Any(m => m.material != null)) continue;
+                milestones[1].material = M("axe");
+                milestones[1].materialAmount = 1;
+                milestones[milestones.Count - 1].material = M("saw");
+                milestones[milestones.Count - 1].materialAmount = 1;
+                EditorUtility.SetDirty(e);
+            }
+
+            int i = 0;
+            foreach (var c in content.Collections.Where(c => c != null))
+            {
+                if (c.RewardMaterial == null)
+                {
+                    c.EditorSetRewardMaterial(tools[i % tools.Length], 1);
+                    EditorUtility.SetDirty(c);
+                }
+
+                i++;
+            }
+        }
+
         /// <summary>v0.43.4: land plots are 3 × 3 cells (were 6 × 6); the start area (plots 4-7) covers the same cells as before (12-23).</summary>
         public const int LandPlotSize = 3;
 
@@ -1008,6 +1058,18 @@ namespace TownBuilder.EditorTools
                     material = ScriptableObject.CreateInstance<MaterialDefinition>();
                     material.EditorConfigure(s.Id, s.Name, PlaceholderArtGenerator.CreateMaterialIcon(s.Id, s.Style), s.SellPrice);
                     AssetDatabase.CreateAsset(material, path);
+                }
+
+                var icon = PlaceholderArtGenerator.CreateMaterialIcon(s.Id, s.Style); // redraws a missing icon (kept when it exists)
+                if (material.Icon == null && icon != null)
+                {
+                    material.EditorConfigure(material.Id, material.DisplayName, icon, material.SellPrice);
+                    EditorUtility.SetDirty(material);
+                }
+                if (s.Tool && !material.IsExpansionTool)
+                {
+                    material.EditorSetTool(true, s.GemPrice);
+                    EditorUtility.SetDirty(material);
                 }
 
                 if (!materials.Contains(material)) materials.Add(material);

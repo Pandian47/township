@@ -21,11 +21,17 @@ MonoBehaviour:
     coins: 150
     gems: 0
     decoration: {fileID: 0}
+    material: {fileID: 0}
+    materialAmount: 0
   - goal: 80
     coins: 0
     gems: 3
     decoration: {fileID: 0}
+    material: {fileID: 11400000, guid: 65537529bce0dc243bad2b49b9361e44, type: 2}
+    materialAmount: 1
   - goal: 150
     coins: 100
     gems: 0
     decoration: {fileID: 11400000, guid: 52615fd43c1403a499b5e4fffbd48973, type: 2}
+    material: {fileID: 11400000, guid: 12cea64f01263a049b6cdde27582fb31, type: 2}
+    materialAmount: 1

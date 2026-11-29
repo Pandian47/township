@@ -616,6 +616,13 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   Tests: `LandClearingFlowTests` (two at once, level-up, finish with gems), `LandFlowTests` (buy, restart, finish).
 * Not done: server time (the game is offline-first, so the device clock is trusted, as for every other timer).
 
+## 6g6z. Expansion tools (v0.44.2)
+
+* `MaterialDefinition.expansionTool` / `gemPrice`; seeds axe, shovel, saw (`ProjectSetup.MaterialSeeds`, icons
+  `PlaceholderArtGenerator.RenderToolIcon`, importer specs for owner art). `Inventory/MaterialReward` (`Give`: barn or coins
+  when full; `GemCost`: price × missing). `EventMilestone.material`, `CollectionDefinition.rewardMaterial`; the services take
+  the inventory. `ProjectSetup.ConfigureToolRewards` fills daily/event/collection rewards. Tests: `ExpansionToolsTests`.
+
 ## 6g6y. Fixed land (v0.44.1)
 
 * `LandPlots.SetReserved(plot rectangles)` / `IsReserved`: never for sale (no sign, no outline, `BuyWithClearing` refuses).

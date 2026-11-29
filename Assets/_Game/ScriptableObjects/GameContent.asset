@@ -83,6 +83,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
   - {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
   - {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
+  - {fileID: 11400000, guid: 65537529bce0dc243bad2b49b9361e44, type: 2}
+  - {fileID: 11400000, guid: da379f9159059f84ca98f9f322e3a387, type: 2}
+  - {fileID: 11400000, guid: 12cea64f01263a049b6cdde27582fb31, type: 2}
   startingCoins: 1500
   startingGems: 20
   starterBuildings:
@@ -199,7 +202,7 @@ MonoBehaviour:
     materialAmount: 0
   - coins: 60
     gems: 0
-    material: {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
+    material: {fileID: 11400000, guid: da379f9159059f84ca98f9f322e3a387, type: 2}
     materialAmount: 1
   - coins: 120
     gems: 0

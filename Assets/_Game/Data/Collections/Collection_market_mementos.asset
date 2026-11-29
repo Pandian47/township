@@ -34,3 +34,5 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 392bf91a4396f024f9d51e35d26182f4, type: 3}
   rewardCoins: 250
   rewardGems: 4
+  rewardMaterial: {fileID: 11400000, guid: 12cea64f01263a049b6cdde27582fb31, type: 2}
+  rewardMaterialAmount: 1
