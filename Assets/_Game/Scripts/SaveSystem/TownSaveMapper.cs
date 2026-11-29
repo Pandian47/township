@@ -201,6 +201,8 @@ namespace TownBuilder
             var owned = new List<PlotCoord>();
             foreach (var id in save.land.ownedPlots)
                 if (PlotCoord.TryParse(id, out var p)) owned.Add(p);
+            // Saved with another plot size (v0.43.4: 6 → 3 cells): keep exactly the same ground.
+            if (save.land.plotSize > 0 && save.land.plotSize != land.PlotSize) owned = land.PlotsInside(owned, save.land.plotSize);
             foreach (var cell in occupied) owned.Add(land.PlotOf(cell));
             land.Restore(owned);
         }
@@ -278,6 +280,7 @@ namespace TownBuilder
         {
             save.land.ownedPlots.Clear();
             foreach (var p in land.Owned) save.land.ownedPlots.Add(p.Id);
+            save.land.plotSize = land.PlotSize;
         }
 
         public static void WriteOrders(SaveData save, OrderBoard board)
@@ -338,9 +341,29 @@ namespace TownBuilder
             foreach (var starter in content.StarterBuildings)
             {
                 var def = starter.building;
-                if (def == null || def.Movable) continue;
+                if (def == null) continue;
                 var origin = new GridCoord(starter.origin.x, starter.origin.y);
                 var size = def.FootprintSize;
+                if (def.Movable)
+                {
+                    // A default building (the Barn, like the Town Hall: one only, can't be removed) an older save never had: add it,
+                    // on its starting spot or the nearest free one. Movable ones the player has are left where they put them.
+                    if (!def.Removable && def.MaxCount == 1 && town.CountOf(def.Id) == 0)
+                    {
+                        GridCoord spot = origin;
+                        if (town.CanPlace(origin, size) != PlacementResult.Valid && !TryFindFreeOrigin(town, origin, size, null, out spot))
+                        {
+                            warnings.Add($"{def.DisplayName} could not be added: no free spot near ({origin.X},{origin.Y}).");
+                            continue;
+                        }
+
+                        var added = town.TryAdd(System.Guid.NewGuid().ToString("N"), def.Id, spot, size, out _);
+                        if (added != PlacementResult.Valid) warnings.Add($"{def.DisplayName} could not be placed at ({spot.X},{spot.Y}): {added}.");
+                    }
+
+                    continue;
+                }
+
                 var existing = town.Buildings.FirstOrDefault(b => b.DefinitionId == def.Id);
                 if (existing != null && existing.Origin == origin) continue;
 

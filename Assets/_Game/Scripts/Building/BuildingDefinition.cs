@@ -38,6 +38,8 @@ namespace TownBuilder
         [SerializeField] private bool movable = true;
         [Tooltip("False for buildings the player can't buy (landmarks that every town already has).")]
         [SerializeField] private bool showInShop = true;
+        [Tooltip("Tapping this building opens the Barn window (every stored item, sell buttons, expansion). The Barn itself.")]
+        [SerializeField] private bool opensBarn;
         [Tooltip("Decorations: happiness this gives every home within GameContent → Happiness radius (0 = none).")]
         [SerializeField, Min(0)] private int happiness;
         [Tooltip("Not a building: the shop card that opens landscape painting.")]
@@ -93,6 +95,7 @@ namespace TownBuilder
         public bool Removable => removable;
         public bool Movable => movable;
         public bool ShowInShop => showInShop;
+        public bool OpensBarn => opensBarn;
         public bool EventOnly => eventOnly;
         public int Happiness => happiness;
         public bool IsSeasonal => seasonal;
@@ -111,6 +114,7 @@ namespace TownBuilder
         public void EditorSetFruit(CropDefinition crop) => fruit = crop;
         public void EditorSetCategory(BuildingCategory newCategory) => category = newCategory;
         public void EditorSetEventOnly(bool value) => eventOnly = value;
+        public void EditorSetOpensBarn(bool value) => opensBarn = value;
         public void EditorSetHappiness(int value) => happiness = value;
         public void EditorSetLandscapeTool(TownBuilder.Domain.LandscapeTool kind = TownBuilder.Domain.LandscapeTool.Ground)
         {

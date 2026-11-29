@@ -100,11 +100,11 @@ namespace TownBuilder.Tests
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
-            GameRoot.Current.Context.Content.TryGetBuilding("barn", out var barn);
+            GameRoot.Current.Context.Content.TryGetBuilding("bakery", out var bakery);
 
-            scene.Placement.BeginPlacement(barn);
+            scene.Placement.BeginPlacement(bakery);
             scene.Placement.Confirm();
-            var placed = scene.Town.Buildings.Single(b => b.DefinitionId == "barn");
+            var placed = scene.Town.Buildings.Single(b => b.DefinitionId == "bakery");
             var start = placed.Origin;
 
             // Select by id (tapping with a real finger is covered by the device checklist).
@@ -128,7 +128,7 @@ namespace TownBuilder.Tests
             Assert.AreEqual(PlacementSystem.Mode.Idle, scene.Placement.CurrentMode, "placing or cancelling ends edit mode");
             scene.Placement.SelectBuilding(placed.InstanceId);
             Assert.IsTrue(scene.Placement.RemoveSelected());
-            Assert.IsFalse(scene.Town.Buildings.Any(b => b.DefinitionId == "barn"));
+            Assert.IsFalse(scene.Town.Buildings.Any(b => b.DefinitionId == "bakery"));
         }
 
         [UnityTest]

@@ -37,7 +37,9 @@ namespace TownBuilder.EditorTools
 
         public sealed class Result
         {
-            public Tile Grass, Sand, Soil, Water, Road;
+            /// <summary>The ground grass: the flowing grass pattern (GrassFieldArt, v0.43.2), or the plain grass tile without it.</summary>
+            public TileBase Grass;
+            public Tile Sand, Soil, Water, Road;
             public Sprite CellHighlight;
             public readonly Dictionary<string, Sprite> Buildings = new Dictionary<string, Sprite>();
         }
@@ -53,7 +55,7 @@ namespace TownBuilder.EditorTools
                                       ?? throw new System.InvalidOperationException($"Missing tile {name}. Run the full setup first.");
             return new Result
             {
-                Grass = Load("PH_Tile_Grass"),
+                Grass = (TileBase)GrassFieldArt.LoadTile(TownBuilder.Domain.Season.Spring) ?? Load("PH_Tile_Grass"),
                 Sand = Load("PH_Tile_Sand"),
                 Soil = Load("PH_Tile_Soil"),
                 Water = Load("PH_Tile_Water"),
@@ -66,7 +68,7 @@ namespace TownBuilder.EditorTools
         {
             var result = new Result
             {
-                Grass = CreateTile("PH_Tile_Grass", new Color32(118, 186, 82, 255), TileStyle.Grass),
+                Grass = (TileBase)GrassFieldArt.LoadTile(TownBuilder.Domain.Season.Spring) ?? CreateTile("PH_Tile_Grass", new Color32(118, 186, 82, 255), TileStyle.Grass),
                 Sand = CreateTile("PH_Tile_Sand", new Color32(232, 212, 150, 255), TileStyle.Plain),
                 Soil = CreateTile("PH_Tile_Soil", new Color32(150, 104, 66, 255), TileStyle.Soil),
                 Water = CreateTile("PH_Tile_Water", new Color32(72, 160, 220, 255), TileStyle.Water),
@@ -161,7 +163,7 @@ namespace TownBuilder.EditorTools
         public const string LockedTileName = "PH_Tile_Locked";
         public const string SaleSignPath = "Assets/_Game/Art/Environment/PH_Sign_ForSale.png";
 
-        /// <summary>Overlay tile for land the player doesn't own: dark, see-through, with diagonal hatching.</summary>
+        /// <summary>Overlay tile for land the player doesn't own: a light, see-through tint (the forest does the rest).</summary>
         public static Tile CreateLockedTile()
         {
             var sprite = CreateSprite($"{TilesArtFolder}/{LockedTileName}.png", RenderLockedTile, new Vector2(0.5f, 0.5f), SpriteMeshType.FullRect);
@@ -188,8 +190,8 @@ namespace TownBuilder.EditorTools
                 float px = x + 0.5f, py = y + 0.5f;
                 float d = Mathf.Abs(px - HalfW) / HalfW + Mathf.Abs(py - HalfH) / HalfH;
                 if (d > 1.02f) continue; // slight overlap so neighbouring tiles leave no gaps
-                bool hatch = ((x + 2 * y) % 16) < 3;
-                pixels[y * TileWidth + x] = hatch ? new Color32(20, 26, 22, 150) : new Color32(16, 22, 20, 105);
+                // v0.43.6: a plain, light tint (no hatching): the forest on locked land shows it isn't yours.
+                pixels[y * TileWidth + x] = new Color32(18, 30, 20, 46);
             }
 
             tex.SetPixels32(pixels);
@@ -262,6 +264,7 @@ namespace TownBuilder.EditorTools
             {
                 Object tile = null;
                 if (TownBuilder.Domain.TerrainRules.IsRoad(t)) tile = AssetDatabase.LoadAssetAtPath<JoinedRoadTile>(RoadTileBuilder.TilePath(t));
+                if (t == TownBuilder.Domain.Terrain.Grass) tile = GrassFieldArt.LoadTile(TownBuilder.Domain.Season.Spring);
                 if (tile == null) tile = AssetDatabase.LoadAssetAtPath<Tile>(TileAssetPath(TileNameFor(t)));
                 result[(int)t] = tile;
             }
@@ -275,7 +278,7 @@ namespace TownBuilder.EditorTools
             var tiles = LoadLandscapeTiles();
             var result = new Object[tiles.Length];
             for (int i = 0; i < tiles.Length; i++)
-                result[i] = tiles[i] is JoinedRoadTile road ? road.Preview : tiles[i] is Tile t ? t.sprite : null;
+                result[i] = tiles[i] is JoinedRoadTile road ? road.Preview : tiles[i] is PatternTile pattern ? pattern.Preview : tiles[i] is Tile t ? t.sprite : null;
             return result;
         }
 
@@ -1004,7 +1007,8 @@ namespace TownBuilder.EditorTools
         public static SeasonArt LoadSeasonArt()
         {
             var art = new SeasonArt();
-            for (int s = 0; s < 4; s++) art.Grass[s] = AssetDatabase.LoadAssetAtPath<Tile>(TileAssetPath(SeasonGrassName(s)));
+            for (int s = 0; s < 4; s++)
+                art.Grass[s] = (Object)GrassFieldArt.LoadTile((TownBuilder.Domain.Season)s) ?? AssetDatabase.LoadAssetAtPath<Tile>(TileAssetPath(SeasonGrassName(s)));
             for (int s = 0; s < 4; s++) art.Trees[s] = AssetDatabase.LoadAssetAtPath<Sprite>(SeasonTreePath(s));
             art.Falling[0] = AssetDatabase.LoadAssetAtPath<Sprite>(FallingPath("Petal"));
             art.Falling[2] = AssetDatabase.LoadAssetAtPath<Sprite>(FallingPath("Leaf"));

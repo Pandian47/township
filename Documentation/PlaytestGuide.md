@@ -61,7 +61,7 @@ Use **developer mode** to get there in a minute: tap the purple **DEV** button (
 | Max barn + 10 of every item | Barn fully expanded, then 10 of each crop, product and material |
 | Finish all timers + call train | Crops ready, factories done, construction finished, train back now |
 | Unlock all land | Owns every plot for free |
-| Daily reward again | Lets you claim the next calendar day right away (to see all 7 days) |
+| Daily reward again | Lets you claim the next calendar day right away (to see all 5 days) |
 
 Suggested order: Unlock everything → +coins → Max barn → build the buildings → Finish all timers. Then test:
 

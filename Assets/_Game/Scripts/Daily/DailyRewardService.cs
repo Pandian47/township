@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TownBuilder.Domain;
 
 namespace TownBuilder
@@ -44,6 +45,7 @@ namespace TownBuilder
 
         public DailyRewardTrack Track => _track;
         public int CalendarLength => _content.DailyRewards.Count;
+        public IReadOnlyList<DailyRewardEntry> Entries => _content.DailyRewards;
         public long Today => DailyRewardTrack.LocalDay(_clock.UtcNowUnixMs, _utcOffsetMs());
         public bool CanClaim => CalendarLength > 0 && _track.CanClaim(Today);
 

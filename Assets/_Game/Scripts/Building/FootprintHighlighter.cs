@@ -34,11 +34,12 @@ namespace TownBuilder
                 _arrows[3] = CreateCue("ArrowBackRight", CueSprites.CornerArrow, true, 5);
                 _arrows[2].flipY = true;
                 _arrows[3].flipY = true;
-                // On top of the lifted building (it draws at 1000): the back two would otherwise hide behind it.
+                // Just behind the lifted building (it draws at 1000) but in front of everything else on the map, so the arrows
+                // never cover the building being moved (the back two partly hide behind it, like the reference).
                 foreach (var arrow in _arrows)
                 {
                     arrow.sortingLayerName = SortingLayers.Objects;
-                    arrow.sortingOrder = 1001;
+                    arrow.sortingOrder = 999;
                 }
             }
 

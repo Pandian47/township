@@ -45,7 +45,7 @@ namespace TownBuilder.EditorTools
             { "feed_mill", Vector2.zero },                 // v0.40.0 art (cottage mill): no chimney
             { "sugar_mill", new Vector2(0.637f, 0.965f) },
             { "creamery", new Vector2(0.655f, 0.97f) },
-            { "juice_press", new Vector2(0.81f, 0.965f) },
+            { "juice_press", new Vector2(0.545f, 0.975f) }, // v0.43.1 art: the tall pipe left of the apple sign
         };
 
         private static readonly string[] Folders =
@@ -144,7 +144,7 @@ namespace TownBuilder.EditorTools
                 W = 2, H = 2, HeightPx = 80, Unlock = 1, Cost = 150, Removable = true, BuildSeconds = 30, BuildXp = 5,
                 Wall = new Color32(250, 236, 200, 255), Roof = new Color32(214, 92, 70, 255) },
             new BuildingSeed { Id = "barn", Name = "Barn", Category = BuildingCategory.Community, Folder = "Production",
-                W = 2, H = 2, HeightPx = 110, Unlock = 1, Cost = 300, Removable = true, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
+                W = 2, H = 2, HeightPx = 110, Unlock = 1, Cost = 300, Removable = false, MaxCount = 1, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
                 Wall = new Color32(190, 72, 56, 255), Roof = new Color32(120, 84, 64, 255) },
             new BuildingSeed { Id = "bakery", Name = "Bakery", Category = BuildingCategory.Production, Folder = "Production",
                 W = 2, H = 2, HeightPx = 95, Unlock = 1, Cost = 450, Removable = true, BuildSeconds = 120, BuildXp = 10,
@@ -322,6 +322,8 @@ namespace TownBuilder.EditorTools
             PlaceholderArtGenerator.CreateChestIcon();
             PlaceholderArtGenerator.CreateTasksIcon();
             PlaceholderArtGenerator.CreateSeasonArt();
+            GrassFieldArt.Generate(); // v0.43.2: flowing grass (all seasons) and the ground details
+            ForestArt.Generate();     // v0.43.6: the forest on land not bought yet
             AppIconTools.EnsureAndApply();
             PlaceholderArtGenerator.EnsureFolder(PlaceholderArtGenerator.UiArtFolder + "/Build");
 
@@ -474,6 +476,9 @@ namespace TownBuilder.EditorTools
                 var townHall = definitions.First(d => d.Id == "town_hall");
                 var starters = new List<StarterBuilding> { new StarterBuilding { building = townHall, origin = new Vector2Int(18, 18) } };
                 starters.AddRange(StarterFieldOrigins.Select(o => new StarterBuilding { building = field, origin = o }));
+                var newBarn = definitions.First(d => d.Id == "barn");
+                ConfigureBarnDefinition(newBarn);
+                starters.Add(new StarterBuilding { building = newBarn, origin = BarnOrigin });
                 content.EditorConfigure(definitions, starters);
                 AssetDatabase.CreateAsset(content, contentPath);
                 return content;
@@ -510,8 +515,41 @@ namespace TownBuilder.EditorTools
                 content.EditorSetStarters(starters);
             }
 
+            // The Barn is a default building like the Town Hall: every town starts with one, it is not in the shop and cannot be removed.
+            ConfigureDefaultBarn(content, definitions.First(d => d.Id == "barn"));
+
             EditorUtility.SetDirty(content);
             return content;
+        }
+
+        /// <summary>Where the starting Barn stands: a free 2 x 2 spot at the west edge of the starting land, out of the way of the first buildings.</summary>
+        public static readonly Vector2Int BarnOrigin = new Vector2Int(12, 21);
+
+        /// <summary>
+        /// v0.42.0: the Barn is a default building (like the Town Hall): in every town from the start, one only, not sold in the shop,
+        /// not removable (it can still be moved), and tapping it opens the Barn window. Old content is upgraded here.
+        /// </summary>
+        private static void ConfigureDefaultBarn(GameContent content, BuildingDefinition barn)
+        {
+            ConfigureBarnDefinition(barn);
+
+            var current = content.StarterBuildings.Where(s => s.building == barn).ToList();
+            if (current.Count != 1 || current[0].origin != BarnOrigin)
+            {
+                var starters = content.StarterBuildings.Where(s => s.building != barn).ToList();
+                starters.Add(new StarterBuilding { building = barn, origin = BarnOrigin });
+                content.EditorSetStarters(starters);
+            }
+        }
+
+        private static void ConfigureBarnDefinition(BuildingDefinition barn)
+        {
+            if (!barn.Removable && barn.MaxCount == 1 && !barn.ShowInShop && barn.OpensBarn) return;
+            barn.EditorConfigure(barn.Id, barn.DisplayName, barn.Category, barn.Sprite,
+                new Vector2Int(barn.FootprintSize.X, barn.FootprintSize.Y), barn.UnlockLevel, barn.CoinCost, false, 1);
+            barn.EditorConfigureLandmark(true, false);
+            barn.EditorSetOpensBarn(true);
+            EditorUtility.SetDirty(barn);
         }
 
         private struct ProductSeed
@@ -743,7 +781,7 @@ namespace TownBuilder.EditorTools
             ("deliver_orders", "Trusted Trader", AchievementKind.DeliverOrders, new[] { 10, 60, 250 }),
             ("load_crates", "Freight Master", AchievementKind.LoadCrates, new[] { 10, 50, 200 }),
             ("own_buildings", "Town Planner", AchievementKind.OwnBuildings, new[] { 5, 12, 25 }),
-            ("buy_land", "Land Owner", AchievementKind.BuyLand, new[] { 2, 8, 20 }),
+            ("buy_land", "Land Owner", AchievementKind.BuyLand, new[] { 8, 32, 80 }), // v0.43.4: plots are a quarter of the old size
             ("reach_level", "Rising Star", AchievementKind.ReachLevel, new[] { 5, 10, 15 }),
         };
 
@@ -867,6 +905,14 @@ namespace TownBuilder.EditorTools
                     AssetDatabase.CreateAsset(def, path);
                 }
 
+                else if (s.Kind == AchievementKind.BuyLand && def.Tiers.Count > 0 && def.Tiers[0].goal == 2)
+                {
+                    // v0.43.4: the old 6 × 6 plot goals (2, 8, 20) → four times as many of the smaller plots.
+                    var tiers = s.Goals.Select((g, i) => new AchievementTier { goal = g, gems = i < def.Tiers.Count ? def.Tiers[i].gems : AchievementTierGems[Mathf.Min(i, AchievementTierGems.Length - 1)] }).ToList();
+                    def.EditorConfigure(def.Id, def.DisplayName, def.Kind, tiers);
+                    EditorUtility.SetDirty(def);
+                }
+
                 if (!list.Contains(def)) list.Add(def);
             }
 
@@ -874,11 +920,15 @@ namespace TownBuilder.EditorTools
             EditorUtility.SetDirty(content);
         }
 
-        /// <summary>Daily reward calendar (only if none is set). Example values; edit in GameContent → Daily reward.</summary>
+        /// <summary>
+        /// Daily reward calendar: five days, the last one the "main reward" (the window says so). Set up when none exists, and when it is still the old
+        /// seven-day example (v0.42.0 changed the window to five days); a calendar you edited to another length is left alone.
+        /// Example values; edit in GameContent → Daily reward.
+        /// </summary>
         private static void ConfigureDailyRewards()
         {
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
-            if (content.DailyRewards.Count > 0) return;
+            if (content.DailyRewards.Count != 0 && content.DailyRewards.Count != 7) return;
             MaterialDefinition M(string id) => content.TryGetItem(id, out var item) ? item as MaterialDefinition : null;
             content.EditorSetDailyRewards(new List<DailyRewardEntry>
             {
@@ -886,35 +936,32 @@ namespace TownBuilder.EditorTools
                 new DailyRewardEntry { coins = 80 },
                 new DailyRewardEntry { coins = 60, material = M("planks"), materialAmount = 1 },
                 new DailyRewardEntry { coins = 120 },
-                new DailyRewardEntry { material = M("nails"), materialAmount = 2 },
-                new DailyRewardEntry { coins = 200, material = M("bricks"), materialAmount = 1 },
-                new DailyRewardEntry { coins = 300, gems = 2 },
+                new DailyRewardEntry { coins = 250, gems = 2, material = M("bricks"), materialAmount = 1 }, // the main reward: the chest
             });
             EditorUtility.SetDirty(content);
         }
 
-        /// <summary>Land prices per ring (only if none are set yet). Example values; tune in GameContent → Land expansion.</summary>
+        /// <summary>v0.43.4: land plots are 3 × 3 cells (were 6 × 6); the start area (plots 4-7) covers the same cells as before (12-23).</summary>
+        public const int LandPlotSize = 3;
+
+        /// <summary>
+        /// Land plots and prices per ring. Set when none are set yet, and when the plots were still 6 × 6 (a plot is now a quarter of the
+        /// ground, so prices are about a quarter, and there are twice as many rings). Example values; tune in GameContent → Land expansion.
+        /// </summary>
         private static void ConfigureLand()
         {
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
-            if (content.LandTiers.Count > 0) return;
+            bool resized = content.LandPlotSize != LandPlotSize;
+            if (resized) content.EditorSetLandPlots(LandPlotSize, new Vector2Int(4, 4), new Vector2Int(7, 7));
+            if (content.LandTiers.Count > 0 && !resized) return;
             MaterialDefinition M(string id) => content.TryGetItem(id, out var item) ? item as MaterialDefinition : null;
+            MaterialCost Cost(string id, int amount) => new MaterialCost { material = M(id), amount = amount };
             content.EditorSetLandTiers(new List<LandTier>
             {
-                new LandTier
-                {
-                    unlockLevel = 3, coins = 400,
-                    materials = new List<MaterialCost> { new MaterialCost { material = M("planks"), amount = 2 }, new MaterialCost { material = M("nails"), amount = 1 } },
-                },
-                new LandTier
-                {
-                    unlockLevel = 9, coins = 1200,
-                    materials = new List<MaterialCost>
-                    {
-                        new MaterialCost { material = M("planks"), amount = 3 }, new MaterialCost { material = M("bricks"), amount = 2 },
-                        new MaterialCost { material = M("nails"), amount = 2 },
-                    },
-                },
+                new LandTier { unlockLevel = 3, coins = 100, materials = new List<MaterialCost> { Cost("planks", 1) } },               // ring 1
+                new LandTier { unlockLevel = 3, coins = 120, materials = new List<MaterialCost> { Cost("nails", 1) } },                // ring 2
+                new LandTier { unlockLevel = 9, coins = 300, materials = new List<MaterialCost> { Cost("planks", 1), Cost("bricks", 1) } }, // ring 3
+                new LandTier { unlockLevel = 9, coins = 320, materials = new List<MaterialCost> { Cost("bricks", 1), Cost("nails", 1) } },  // ring 4 and beyond
             });
             EditorUtility.SetDirty(content);
         }

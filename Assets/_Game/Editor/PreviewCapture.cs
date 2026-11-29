@@ -98,6 +98,14 @@ namespace TownBuilder.EditorTools
                 }
             }
 
+            // v0.43.2: ground details on the empty grass (none under the sample buildings).
+            var details = UnityEngine.Object.FindAnyObjectByType<GroundDetails>();
+            if (details != null)
+            {
+                details.Build();
+                details.Refresh(c => town.TryGetAt(c, out _));
+            }
+
             // Show a placement preview (bakery) on free grass.
             var bakery = content.Buildings.First(b => b.Id == "bakery");
             var previewOrigin = new GridCoord(10, 24);
@@ -119,7 +127,10 @@ namespace TownBuilder.EditorTools
                 var occupied = town.Buildings.SelectMany(b => Enumerable.Range(0, b.Size.X * b.Size.Y)
                     .Select(i => new GridCoord(b.Origin.X + i % b.Size.X, b.Origin.Y + i / b.Size.X)));
                 land.InitializeDefault(occupied);
-                UnityEngine.Object.FindAnyObjectByType<LandController>().PreviewPaint(land);
+                var landController = UnityEngine.Object.FindAnyObjectByType<LandController>();
+                landController.PreviewPaint(land);
+                UnityEngine.Object.FindAnyObjectByType<LockedForest>()?.Build(land, town, null);
+                landController.PreviewPlotGrid(hud == HudState.Placing);
             }
 
             var center = grid.FootprintCenterWorld(new GridCoord(17, 18), new GridCoord(3, 3));
@@ -133,6 +144,13 @@ namespace TownBuilder.EditorTools
                 var smoke = UnityEngine.Object.FindAnyObjectByType<ChimneySmoke>();
                 foreach (var v in UnityEngine.Object.FindObjectsByType<BuildingView>().Where(v => v.Definition != null && v.Definition.HasChimney))
                     for (int p = 0; p < 4; p++) smoke.Emit(v, 0.12f + p * 0.55f);
+            }
+
+            if (hud == HudState.Dog)
+            {
+                CaptureDogFrames(cam, outputPath);
+                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+                return outputPath;
             }
 
             if (hud == HudState.MillLife)
@@ -247,7 +265,11 @@ namespace TownBuilder.EditorTools
             }
 
             if (hud == HudState.Autumn || hud == HudState.Winter)
+            {
                 UnityEngine.Object.FindAnyObjectByType<SeasonController>()?.Apply(hud == HudState.Autumn ? Season.Autumn : Season.Winter, cam);
+                details?.Refresh(c => town.TryGetAt(c, out _)); // no flowers out of season
+                UnityEngine.Object.FindAnyObjectByType<LockedForest>()?.PreviewSeason(hud == HudState.Autumn ? Season.Autumn : Season.Winter);
+            }
             Render(cam, outputPath);
 
             // Discard the temporary objects: reopen the scene from disk.
@@ -255,7 +277,73 @@ namespace TownBuilder.EditorTools
             return outputPath;
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned }
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog }
+
+        /// <summary>
+        /// Command line (v0.43.0): the street dog's animation at 24 fps, close up, into &lt;-previewOut&gt;/Dog (frame_000.png ...),
+        /// plus Dog_Wide.png showing it next to the street and buildings. Stitch the frames with ffmpeg to check smoothness.
+        /// </summary>
+        public static void CaptureDogFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                Capture(Path.Combine(folder, "Dog"), HudState.Dog);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void CaptureDogFrames(Camera cam, string folder)
+        {
+            // v0.43.1: the dog runs along the street. Close: a fixed camera where it starts (paws against the cobbles: no sliding),
+            // 24 fps from standing up into the run. Wide: the whole trip, slowing down, sitting, turning and running back (every 3rd frame).
+            var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+            if (canvas != null) canvas.gameObject.SetActive(false);
+            var dog = UnityEngine.Object.FindAnyObjectByType<StreetDog>();
+            if (dog == null) throw new InvalidOperationException("No dog in the Town scene: import the character sheets and rebuild the scenes.");
+            if (!dog.Build()) throw new InvalidOperationException("The dog found no street (or the animation has no measured stride).");
+            Directory.CreateDirectory(folder);
+            const float dt = 1f / 24f;
+            Debug.Log($"[Preview] Dog: run speed {dog.RunSpeed:0.###} u/s, stride {dog.StridePerFrame:0.####} u/frame, street {Vector3.Distance(dog.StreetStart, dog.StreetEnd):0.##} u");
+
+            // Wide shot of where it stands, then the close run start.
+            var home = dog.transform.position;
+            cam.transform.position = new Vector3(home.x, home.y + 0.9f, -10f);
+            cam.orthographicSize = 2.2f;
+            Render(cam, Path.Combine(folder, "..", "Dog_Wide.png"));
+
+            var close = Path.Combine(folder, "Close");
+            Directory.CreateDirectory(close);
+            cam.orthographicSize = 0.55f;
+            int frame = 0;
+            while (dog.Runner.State == TownBuilder.Domain.RunnerState.Sitting) dog.Step(dt); // skip the sit
+            for (int k = 0; k < 60; k++)
+            {
+                cam.transform.position = new Vector3(home.x - 0.55f, home.y - 0.1f, -10f);
+                Render(cam, Path.Combine(close, $"frame_{frame++:000}.png"), 960, 540);
+                dog.Step(dt);
+            }
+
+            var wide = Path.Combine(folder, "Trip");
+            Directory.CreateDirectory(wide);
+            var a = dog.StreetStart; var b = dog.StreetEnd;
+            var mid = (a + b) * 0.5f;
+            cam.transform.position = new Vector3(mid.x, mid.y + 0.3f, -10f);
+            cam.orthographicSize = Mathf.Abs(b.x - a.x) * 0.5f / cam.aspect * 1.15f + 0.4f;
+            frame = 0;
+            int turns = dog.Runner.Turns;
+            for (int k = 0; k < 24 * 40 && dog.Runner.Turns < turns + 2; k++)
+            {
+                if (k % 3 == 0) Render(cam, Path.Combine(wide, $"frame_{frame++:000}.png"), 960, 540);
+                dog.Step(dt);
+            }
+        }
 
         /// <summary>
         /// Command line (v0.37.0): animation frames of the Feed Mill, idle then working, into &lt;-previewOut&gt;/MillLife
@@ -362,6 +450,7 @@ namespace TownBuilder.EditorTools
                 Capture(Path.Combine(folder, "Preview_Town_Placing.png"), HudState.Placing);
                 Capture(Path.Combine(folder, "Preview_Town_Field.png"), HudState.Field);
                 Capture(Path.Combine(folder, "Preview_Town_Barn.png"), HudState.Barn);
+                Capture(Path.Combine(folder, "Preview_Town_BarnSell.png"), HudState.BarnSell);
                 Capture(Path.Combine(folder, "Preview_Town_Factory.png"), HudState.Factory);
                 Capture(Path.Combine(folder, "Preview_Town_Orders.png"), HudState.Orders);
                 Capture(Path.Combine(folder, "Preview_Town_Construction.png"), HudState.Construction);
@@ -510,27 +599,9 @@ namespace TownBuilder.EditorTools
             if (state == HudState.Daily)
             {
                 // Day 3 waiting: days 1-2 claimed.
-                var root = Find(canvas, "DailyRewardDialog").transform.Find("Root").gameObject;
-                root.SetActive(true);
-                var backs = root.transform.Find("Window/Days").GetComponentsInChildren<UnityEngine.UI.Image>(true).Where(img => img.name.StartsWith("Day")).ToArray();
-                var coin = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath);
-                var gem = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.GemIconPath);
-                for (int i = 0; i < backs.Length && i < content.DailyRewards.Count; i++)
-                {
-                    var e = content.DailyRewards[i];
-                    var card = backs[i].transform;
-                    backs[i].color = i < 2 ? new Color(0.78f, 0.93f, 0.76f) : i == 2 ? new Color(1f, 0.86f, 0.45f) : Color.white;
-                    card.Find("Day/Text").GetComponent<TMPro.TMP_Text>().text = i < 2 ? $"Day {i + 1} (done)" : $"Day {i + 1}";
-                    var icon = card.Find("Icon").GetComponent<UnityEngine.UI.Image>();
-                    icon.sprite = e.material != null && e.materialAmount > 0 ? e.material.Icon : e.gems > 0 ? gem : coin;
-                    var lines = new System.Collections.Generic.List<string>();
-                    if (e.coins > 0) lines.Add($"{e.coins:N0} coins");
-                    if (e.gems > 0) lines.Add($"{e.gems} gems");
-                    if (e.material != null && e.materialAmount > 0) lines.Add($"{e.materialAmount} {e.material.DisplayName}");
-                    card.Find("Amount/Text").GetComponent<TMPro.TMP_Text>().text = string.Join(System.Environment.NewLine, lines);
-                }
-
-                root.transform.Find("Window/ClaimButton/Label").GetComponent<TMPro.TMP_Text>().text = "Claim day 3";
+                var dialog = Find(canvas, "DailyRewardDialog").GetComponent<DailyRewardDialog>();
+                dialog.transform.Find("Root").gameObject.SetActive(true);
+                dialog.Render(content.DailyRewards, 2, true);
             }
 
             if (state == HudState.Land)
@@ -659,24 +730,23 @@ namespace TownBuilder.EditorTools
                 inner.Find("Actions/GemsButton/Label").GetComponent<TMPro.TMP_Text>().text = "Finish now" + System.Environment.NewLine + "2 gems";
             }
 
-            if (state == HudState.Barn)
+            if (state == HudState.Barn || state == HudState.BarnSell)
             {
-                barn.TryAdd("planks", 3);
-                barn.TryAdd("bricks", 2);
-                barn.TryAdd("nails", 4);
-                var barnRoot = Find(canvas, "BarnPanel").transform.Find("Root").gameObject;
-                barnRoot.SetActive(true);
-                barnRoot.transform.Find("Window/Title/Text").GetComponent<TMPro.TMP_Text>().text = $"Barn   {barn.Total}/{barn.Capacity}";
-                barnRoot.transform.Find("Window/Empty").gameObject.SetActive(false);
-                barnRoot.transform.Find("Window/ExpandButton/Label").GetComponent<TMPro.TMP_Text>().text = "Expand +25\n200 coins";
-                var template = barnRoot.GetComponentsInChildren<BarnItemView>(true).First();
-                foreach (var pair in barn.Items)
+                // A well-stocked barn (more than fits on the screen, so the scrolling grid shows), with the Barn panel wired to it.
+                var big = new Inventory(900);
+                int amount = 130;
+                foreach (var item in content.Crops.Cast<ItemDefinition>().Concat(content.Products).Concat(content.Materials).Where(i => i != null && i.CanBeSold).Take(30))
                 {
-                    content.TryGetItem(pair.Key, out var item);
-                    var view = UnityEngine.Object.Instantiate(template, template.transform.parent);
-                    view.gameObject.SetActive(true);
-                    view.Show(pair.Key, item, pair.Value, null, null);
+                    big.TryAdd(item.Id, amount);
+                    amount = Math.Max(3, amount * 3 / 4);
                 }
+
+                var storage = new StorageService(new Town(new GridRect(0, 0, 36, 36)), big, wallet, new StorageUpgrades(Math.Max(0, content.StorageExpansionMaxLevel - 1), content.StorageExpansionCapacity,
+                    content.StorageExpansionBaseCost, content.StorageExpansionMaxLevel), content, id => true);
+                var barnPanel = Find(canvas, "BarnPanel").GetComponent<BarnPanel>();
+                barnPanel.Initialize(storage, content);
+                barnPanel.Open();
+                if (state == HudState.BarnSell) barnPanel.OpenDetail(big.Items.OrderByDescending(p => p.Value).First().Key);
             }
 
             if (state == HudState.Field)
@@ -810,9 +880,8 @@ namespace TownBuilder.EditorTools
             canvas.sortingOrder = 100;
         }
 
-        private static void Render(Camera cam, string outputPath)
+        private static void Render(Camera cam, string outputPath, int width = 1920, int height = 1080)
         {
-            const int width = 1920, height = 1080;
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             var previous = RenderTexture.active;
             cam.targetTexture = rt;

@@ -50,7 +50,6 @@ namespace TownBuilder
 
         [Header("Bottom navigation")]
         [SerializeField] private GameObject bottomNavigation;
-        [SerializeField] private Button barnButton;
         [SerializeField] private Button buildButton;
         [Tooltip("The round menu button opens Settings (sound, credits, privacy, main menu).")]
         [SerializeField] private Button menuButton;
@@ -126,8 +125,14 @@ namespace TownBuilder
             progression.LeveledUp += levelUpDialog.Enqueue;
 
             barnPanel.Initialize(storage, content);
-            barnButton.onClick.AddListener(OpenBarn);
             barnPillButton.onClick.AddListener(OpenBarn);
+            // Tapping the Barn building opens the same window; closing it lets go of the building.
+            barnPanel.Closed += () =>
+            {
+                if (!_barnFromSelection) return;
+                _barnFromSelection = false;
+                _placement.Cancel();
+            };
 
             // Ads off (AdsConfig > Ads Enabled, or no ad SDK on this platform) = NoAdService: the button is hidden.
             bool adsOn = content.AdsConfig != null && !(ads is NoAdService);
@@ -328,6 +333,8 @@ namespace TownBuilder
             ordersPanel.Open();
         }
 
+        private bool _barnFromSelection;
+
         private void OpenBarn()
         {
             if (_placement.CurrentMode == PlacementSystem.Mode.PlacingNew || _placement.CurrentMode == PlacementSystem.Mode.Moving) return;
@@ -405,13 +412,26 @@ namespace TownBuilder
             if (depotSelected) truckPanel.Show();
             else if (truckPanel != null && truckPanel.IsOpen) truckPanel.Hide();
 
+            // The Barn building: a tap opens its items window (there is no Barn button any more).
+            bool barnSelected = selected && !building && definition != null && definition.OpensBarn;
+            if (barnSelected && !barnPanel.IsOpen)
+            {
+                _barnFromSelection = true;
+                barnPanel.Open();
+            }
+            else if (!barnSelected && _barnFromSelection)
+            {
+                _barnFromSelection = false;
+                barnPanel.Close();
+            }
+
             bool fieldSelected = selected && !building && definition != null && (definition.IsFarmPlot || definition.IsFruitTree);
             if (fieldSelected && fieldPanel.PlotId != _placement.TargetInstanceId) fieldPanel.ShowFor(_placement.TargetInstanceId);
             else if (!fieldSelected && fieldPanel.PlotId != null) fieldPanel.Hide();
 
             // v0.42.0: a tap opens what the building does (its window) and nothing else; Move / Rotate / Remove are edit
             // mode (long press). Buildings without a window (Town Hall, decorations...) keep the bar on tap.
-            bool hasWindow = building || factorySelected || stationSelected || homeSelected || depotSelected || fieldSelected;
+            bool hasWindow = building || factorySelected || stationSelected || homeSelected || depotSelected || fieldSelected || barnSelected;
             selectionBar.SetActive(selected && !hasWindow);
         }
 

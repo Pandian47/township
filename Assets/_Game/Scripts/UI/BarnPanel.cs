@@ -7,25 +7,47 @@ using TMPro;
 namespace TownBuilder
 {
     /// <summary>
-    /// Barn screen: every stored item with its amount and sell buttons, current usage, and the paid expansion.
-    /// Item cards are cloned from a hidden template and rebuilt whenever the inventory changes while open.
+    /// Barn window (v0.42.0): a scrolling grid of every stored item (picture + amount, the most plentiful first), the capacity in the
+    /// bottom bar with the Upgrade button, and a small sell card that opens when an item is tapped (Sell 1 / Sell all).
+    /// Item cells are cloned from a hidden template and rebuilt whenever the inventory changes while open.
     /// </summary>
     public sealed class BarnPanel : MonoBehaviour
     {
         [SerializeField] private GameObject panelRoot;
-        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text capacityText;
+        [SerializeField] private TMP_Text upgradeNote;
+        [SerializeField] private ScrollRect scroll;
         [SerializeField] private Transform itemsParent;
         [SerializeField] private BarnItemView itemTemplate;
         [SerializeField] private TMP_Text emptyText;
         [SerializeField] private Button expandButton;
-        [SerializeField] private TMP_Text expandLabel;
         [SerializeField] private Button closeButton;
+
+        [Header("Sell card")]
+        [SerializeField] private GameObject detailRoot;
+        [SerializeField] private Button detailBackdrop;
+        [SerializeField] private Button detailClose;
+        [SerializeField] private Image detailIcon;
+        [SerializeField] private TMP_Text detailName;
+        [SerializeField] private TMP_Text detailInfo;
+        [SerializeField] private Button detailSellOne;
+        [SerializeField] private Button detailSellAll;
+        [SerializeField] private TMP_Text detailSellAllLabel;
 
         private readonly List<BarnItemView> _items = new List<BarnItemView>();
         private StorageService _storage;
         private GameContent _content;
+        private string _detailItemId;
 
         public bool IsOpen => panelRoot.activeSelf;
+
+        /// <summary>The window was closed (X button, back button, or code).</summary>
+        public event System.Action Closed;
+
+        /// <summary>The item whose sell card is open (null = none).</summary>
+        public string DetailItemId => _detailItemId;
+
+        public bool IsDetailOpen => _detailItemId != null;
 
         public void Initialize(StorageService storage, GameContent content)
         {
@@ -34,7 +56,12 @@ namespace TownBuilder
             itemTemplate.gameObject.SetActive(false);
             expandButton.onClick.AddListener(() => _storage.TryExpand());
             closeButton.onClick.AddListener(Close);
+            detailBackdrop.onClick.AddListener(CloseDetail);
+            detailClose.onClick.AddListener(CloseDetail);
+            detailSellOne.onClick.AddListener(() => { if (_detailItemId != null) _storage.Sell(_detailItemId, 1); });
+            detailSellAll.onClick.AddListener(() => { if (_detailItemId != null) _storage.SellAll(_detailItemId); });
             _storage.Inventory.Changed += OnInventoryChanged;
+            detailRoot.SetActive(false);
             Close();
         }
 
@@ -46,10 +73,44 @@ namespace TownBuilder
         public void Open()
         {
             panelRoot.SetActive(true);
+            _detailItemId = null;
+            detailRoot.SetActive(false);
+            Rebuild();
+            if (scroll != null) scroll.verticalNormalizedPosition = 1f;
+        }
+
+        public void Close()
+        {
+            bool wasOpen = panelRoot.activeSelf;
+            _detailItemId = null;
+            detailRoot.SetActive(false);
+            panelRoot.SetActive(false);
+            if (wasOpen) Closed?.Invoke();
+        }
+
+        /// <summary>Opens the sell card of an item the barn holds.</summary>
+        public void OpenDetail(string itemId)
+        {
+            if (_storage.Inventory.Count(itemId) <= 0) return;
+            _detailItemId = itemId;
+            detailRoot.SetActive(true);
             Rebuild();
         }
 
-        public void Close() => panelRoot.SetActive(false);
+        public void CloseDetail()
+        {
+            _detailItemId = null;
+            detailRoot.SetActive(false);
+        }
+
+        // Tests.
+        public IReadOnlyList<BarnItemView> VisibleItems => _items.Where(i => i.gameObject.activeSelf).ToList();
+        public string CapacityLabel => capacityText.text;
+        public bool UpgradeInteractable => expandButton.interactable;
+        public void ClickUpgrade() => expandButton.onClick.Invoke();
+        public void ClickSellOne() => detailSellOne.onClick.Invoke();
+        public void ClickSellAll() => detailSellAll.onClick.Invoke();
+        public string DetailText => detailRoot.activeSelf ? detailName.text + " | " + detailInfo.text : "";
 
         private void OnInventoryChanged()
         {
@@ -59,11 +120,12 @@ namespace TownBuilder
         private void Rebuild()
         {
             var inventory = _storage.Inventory;
-            titleText.text = $"Barn   {inventory.Total}/{inventory.Capacity}";
+            capacityText.text = $"Capacity: {inventory.Total}/<color=#7AC52A>{inventory.Capacity}</color>";
 
             var entries = inventory.Items
                 .Where(p => p.Value > 0)
-                .OrderBy(p => _content.ItemName(p.Key))
+                .OrderByDescending(p => p.Value)
+                .ThenBy(p => _content.ItemName(p.Key))
                 .ToList();
 
             while (_items.Count < entries.Count)
@@ -80,7 +142,7 @@ namespace TownBuilder
 
                 var (itemId, amount) = (entries[i].Key, entries[i].Value);
                 _content.TryGetItem(itemId, out var item);
-                _items[i].Show(itemId, item, amount, id => _storage.Sell(id, 1), id => _storage.SellAll(id));
+                _items[i].Show(itemId, item, amount, OpenDetail);
             }
 
             emptyText.gameObject.SetActive(entries.Count == 0);
@@ -88,14 +150,39 @@ namespace TownBuilder
             var upgrades = _storage.Upgrades;
             if (upgrades.IsMaxed)
             {
-                expandLabel.text = "Fully expanded";
+                upgradeNote.text = "Fully upgraded";
                 expandButton.interactable = false;
             }
             else
             {
-                expandLabel.text = $"Expand +{upgrades.CapacityPerLevel}\n{upgrades.NextCost:N0} coins";
+                upgradeNote.text = $"Upgrade: +{upgrades.CapacityPerLevel} space for {upgrades.NextCost:N0} coins";
                 expandButton.interactable = _storage.CanAffordExpansion;
             }
+
+            RefreshDetail();
+        }
+
+        private void RefreshDetail()
+        {
+            if (_detailItemId == null) return;
+            int amount = _storage.Inventory.Count(_detailItemId);
+            if (amount <= 0)
+            {
+                CloseDetail(); // sold the last one
+                return;
+            }
+
+            _content.TryGetItem(_detailItemId, out var item);
+            detailIcon.sprite = item != null ? item.Icon : null;
+            detailIcon.enabled = detailIcon.sprite != null;
+            detailIcon.preserveAspect = true;
+            detailName.text = item != null ? item.DisplayName : _detailItemId;
+
+            bool sellable = item != null && item.CanBeSold;
+            detailInfo.text = sellable ? $"x{amount}  ·  {item.SellPrice} coins each" : $"x{amount}  ·  can't be sold";
+            detailSellOne.interactable = sellable;
+            detailSellAll.interactable = sellable;
+            detailSellAllLabel.text = sellable ? $"Sell all\n+{(long)item.SellPrice * amount:N0}" : "Sell all";
         }
     }
 }

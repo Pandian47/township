@@ -65,10 +65,10 @@ namespace TownBuilder.Tests
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
-            GameRoot.Current.Context.Content.TryGetBuilding("barn", out var barn);
-            scene.Placement.BeginPlacement(barn);
+            GameRoot.Current.Context.Content.TryGetBuilding("bakery", out var bakery);
+            scene.Placement.BeginPlacement(bakery);
             scene.Placement.Confirm();
-            string id = scene.Town.Buildings.First(b => b.DefinitionId == "barn").InstanceId;
+            string id = scene.Town.Buildings.First(b => b.DefinitionId == "bakery").InstanceId;
 
             long gems = scene.Wallet.Gems;
             int cost = scene.Construction.GemCostToFinish(id);

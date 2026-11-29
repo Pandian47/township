@@ -132,7 +132,7 @@ Validation always goes through `Town.CanPlace(origin, size, ignoreId)`, which re
 * **Items and barn:** every storable thing derives from `ItemDefinition` (id, name, icon, sell price); `CropDefinition`
   now, products next. `GameContent.TryGetItem` finds any item. `StorageService` owns the barn: capacity = base +
   storage buildings + paid expansions (`StorageUpgrades`, saved as `player.storageLevel`). Selling goes through
-  `Market.TrySell`, which updates inventory and wallet together. `BarnPanel` is the screen.
+  `Market.TrySell`, which updates inventory and wallet together. `BarnPanel` is the screen. v0.42.0: the Barn is a default building (`BuildingDefinition`: not removable, `MaxCount` 1, not in the shop, `OpensBarn`); it is a starter building, and `TownSaveMapper.EnsureFixedBuildings` adds one to older saves that have none. The Barn window (v0.42.0) is a scrolling grid of item pictures with their amounts (most plentiful first) inside a picture frame with a capacity bar and an Upgrade button; tapping an item opens a small sell card (Sell 1 / Sell all). Pictures: `Art/UI/Barn/PH_UI_Barn*.png`, imported from `Sources/modal/barn` (`modal-barn` frame with a see-through hole, `modal-upgrade`, `modal-close`; the importer cuts the last two out with `FloodKey`, because they came on a white background). Tapping it opens `BarnPanel` (`TownHudController.Refresh`; closing the window lets go of the building). The Barn pill in the top bar opens the same window; there is no Barn button in the bottom bar.
 * **Saving:** `SaveData.cropPlots` (plot id, crop id, planted-at) and `SaveData.inventory`. Grow duration comes from the
   current CropDefinition at load time, so rebalancing also applies to crops already planted.
 
@@ -262,7 +262,11 @@ Saved in `SaveData.land.ownedPlots` ("x_y"); empty = initialise (start area + pl
 calendar slot (streak continues when the last claim was yesterday, otherwise restarts), `LocalDay(utcMs, offsetMs)`.
 `DailyRewardService` (Scripts/Daily) works out today from `IClock` + the device's time-zone offset, pays the
 `GameContent.dailyRewards` entry (materials into the barn, coins instead when it's full) and raises `Claimed`.
-`DailyRewardDialog` shows 7 cards, opens on load when a reward is waiting and re-checks every 30 s for a new day.
+`DailyRewardDialog` (v0.42.0, "Daily bonus!" window) draws one chevron card per calendar day over the scene picture: a green tick for claimed days,
+a TODAY ribbon + reward + Claim button on today's card, a Locked plate on days to come, a chest on the last day (the main reward). `Render(entries,
+today, canClaim)` is public so previews and tests can show any state. The pictures are `Art/UI/Daily/PH_UI_Reward*.png`, imported from
+`Sources/daily-rewards` (`reward-bg` = window frame with a see-through hole, `reward-banner` = the scene behind it, `reward-plain` = card,
+`reward-today`, `reward-tick`, `reward-locked`, `reward-close`, `reward-box` = chest). It opens on load when a reward is waiting and re-checks every 30 s for a new day.
 Saved in `SaveData.daily` (`lastClaimDay`, `streak`).
 
 ## 6g6c. Achievements (Milestone 7 step 2)
@@ -535,6 +539,62 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 `ConstructionSites.GemCostToFinish`, `FarmingController.GemCostToFinish/FinishWithGems` (crops and fruit) and
 `ProductionController.GemCostToFinish/FinishWithGems` (the active job; later jobs move up). `FieldPanel` and
 `FactoryPanel` show the blue gems button next to the ad button.
+
+## 6g6s. Sprite sheet character animation (v0.43.0)
+
+* `Domain/Animation/FrameSequence`: clips played in order, the last one looping; the frame is a pure function of
+  elapsed time × fps (no drift, no skipped frames). EditMode tests: `FrameSequenceTests`.
+* `CharacterAnimation` (ScriptableObject): frames + named clips, made by `Editor/CharacterSheetImporter`
+  (frame detection in `Editor/SpriteSheetSlicer`, tests `SpriteSheetSlicerTests`, `DogAnimationAssetTests`).
+* `SpriteSheetAnimator` (on a SpriteRenderer): plays a clip order; Inspector settings: frames per second (24),
+  playback speed, scale, flip, start delay, replay-after (testing). Only swaps the sprite when the frame changes.
+* `GridSpot`: keeps an object at a grid cell + offset (in cells). Cosmetic, occupies nothing.
+* v0.43.1, the dog runs along the street: `Domain/Animation/StreetRunner` (tests `StreetRunnerTests`) is the state machine
+  sit → stand up → start (speeding up) → run → slow down near the end → stop on the run frame closest to standing
+  (`CharacterAnimation.StopFrame`) → sit down (stand-up frames backwards) → turn round → sit → back. While running, every
+  run frame moves exactly one **stride** (`CharacterAnimation.RunStridePixels`, measured by the importer from how far the
+  paws slide per frame, ~9.5 atlas px), and the run's frame rate is speed ÷ stride, so paws never slide, also while slowing.
+  Delta-time based, cut into ≤ 20 ms steps (same result at any frame rate). Running frames are lowered where a paw is down
+  (smoothed, so no hopping): no floating.
+* `World/StreetDog` (on the Town's `World/Characters/Dog`, built by `SceneBuilder.BuildStreetDog`) finds the street on the
+  road tilemap (the row or column through `DogCell` (19,16), up to `DogRunCells` 8 each way), moves the dog along it on the
+  near edge, mirrors it to face its way (the run art faces left), and shows the runner's frame through `SpriteSheetAnimator`
+  (`DrivenExternally`). Inspector: Run Speed (0 = matched to the legs: stride × fps × playback speed ≈ 0.66 u/s), Sit Seconds,
+  Slow Down To; frame rate, playback speed and scale stay on the animator. Objects layer, pivot sort: depth follows the feet.
+* Preview: `PreviewCapture.CaptureDogFromCommandLine -previewOut Logs` → `Logs/Dog/Close` (24 fps run start), `Logs/Dog/Trip` (whole trip) + `Logs/Dog_Wide.png`.
+
+## 6g6t. Flowing grass and ground details (v0.43.2)
+
+* Grass used to squeeze a whole grass picture into every 128 × 64 tile, which looked like fine noise repeated per cell.
+  Now `Editor/GrassFieldArt` draws (in code, original art) one seamless grass texture spread over a **4 × 4 block of cells**:
+  calm base green, soft low-contrast leafy tufts, gentle light/shade. `Grid/PatternTile` (a `TileBase`) shows each cell its
+  piece (x mod 4, y mod 4), so the grass continues across cells with no edges. One per season (`PH_Tile_GrassField[_Season]`);
+  the starter map, `SeasonController` and the landscape painter all use them (falling back to the old tile if missing).
+* `World/GroundDetails` scatters pebbles, mossy rocks, flower clumps and dirt patches (one atlas, `PH_GroundDetails.png`) in a
+  fixed pattern; each shows only on plain empty grass (not on roads, water, rails, fields, painted styles or under buildings)
+  and in the right season (flowers spring/summer, no dirt under snow). Ground sorting layer, order 1. Chances per kind,
+  seed and jitter are Inspector settings. Tests: `GrassFieldTests`, `GroundDetailsFlowTests`.
+* Redraw after changing the drawing code: **TownBuilder > Art > Redraw Grass And Ground Details**, then rebuild the scenes.
+
+## 6g6u. Smaller land plots and edit-mode plot outlines (v0.43.4)
+
+* Plots are 3 × 3 cells (`GameContent.landPlotSize`, start plots 4–7). `ProjectSetup.ConfigureLand` moves 6 × 6 content to it and
+  re-prices the rings; the Land Owner goal tiers are scaled ×4.
+* Saves: `LandSaveData.plotSize` (save schema **v2**; the v1 → v2 step marks old saves as 6). `TownSaveMapper.LoadLand` converts
+  land saved with another plot size with `LandPlots.PlotsInside` (same ground, nothing gained or lost when the sizes divide).
+* `LandController` draws dashed plot outlines on `PlotGridTilemap` (GroundOverlay, over the locked shading) while
+  `PlacementSystem` is placing or moving (edit mode), only round land not bought yet (a border shows when either side is locked; redrawn when land is bought). Pictures: `GrassFieldArt` → `PH_PlotEdges.png` (16 edge combinations; each
+  border is drawn once, by the cell on its low side). Tests: `LandPlotSizeTests`, `PlotGridFlowTests`.
+
+## 6g6v. Forest on land not bought yet (v0.43.6)
+
+* `World/LockedForest` plants one thing per grass cell of the map (round trees, pines, bushes, stumps, rocks, the odd pond; 12 %
+  left open, 30 % get extra undergrowth) in a fixed pattern, and shows it only on locked land, never on a for-sale sign's cell.
+  Buying land (`LandPlots.Changed`) clears it; seasons (`SeasonController.Changed`) swap the pictures. Not on roads, water, rails,
+  fields, the lake shore or under landmarks. Objects layer, pivot at the foot (ponds: Ground layer, flat). Cosmetic, not saved.
+* Art: `Editor/ForestArt` → `PH_Forest.png` (9 kinds × 4 seasons, tight meshes). Redraw: TownBuilder > Art > Redraw Forest.
+* The locked-land overlay is now a light plain tint (no hatching). Tests: `ForestArtTests`, `LockedForestFlowTests`.
+* Device check: about a thousand sprites on a new map (one atlas, so they batch); watch the frame rate on low-end phones.
 
 ## 6h0. Game font
 

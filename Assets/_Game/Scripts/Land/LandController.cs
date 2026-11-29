@@ -20,6 +20,10 @@ namespace TownBuilder
         [SerializeField] private TileBase lockedTile;
         [SerializeField] private Sprite saleSign;
         [SerializeField] private Transform signsRoot;
+        [Tooltip("Dashed plot outlines, shown while a building is being placed or moved (edit mode).")]
+        [SerializeField] private Tilemap plotGridTilemap;
+        [Tooltip("16 cell pictures of dashed edges, index = edges drawn: 1 = -X, 2 = -Y, 4 = +X, 8 = +Y.")]
+        [SerializeField] private Sprite[] plotEdgeSprites = new Sprite[16];
 
         private readonly List<GameObject> _signs = new List<GameObject>();
         private LandPlots _land;
@@ -27,6 +31,7 @@ namespace TownBuilder
         private Wallet _wallet;
         private PlayerProgress _progress;
         private GameContent _content;
+        private Tile[] _edgeTiles;
 
         public event Action<string> Notification;
         public event Action Modified;
@@ -46,8 +51,15 @@ namespace TownBuilder
             _progress = progress;
             _content = content;
             _land.Changed += Repaint;
-            if (placement != null) placement.GroundTapped += OnGroundTapped;
+            if (placement != null)
+            {
+                placement.GroundTapped += OnGroundTapped;
+                placement.StateChanged += UpdatePlotGrid;
+            }
+
             Repaint();
+            PaintPlotGrid();
+            UpdatePlotGrid();
         }
 
         private void OnDestroy() => Unsubscribe();
@@ -55,7 +67,11 @@ namespace TownBuilder
         private void Unsubscribe()
         {
             if (_land != null) _land.Changed -= Repaint;
-            if (placement != null) placement.GroundTapped -= OnGroundTapped;
+            if (placement != null)
+            {
+                placement.GroundTapped -= OnGroundTapped;
+                placement.StateChanged -= UpdatePlotGrid;
+            }
         }
 
         // ------------------------------------------------------------------ Queries
@@ -146,7 +162,11 @@ namespace TownBuilder
             foreach (var s in _signs)
                 if (s != null) DestroySafe(s);
             _signs.Clear();
-            if (saleSign == null || grid == null) return;
+            if (saleSign == null || grid == null)
+            {
+                PaintPlotGrid();
+                return;
+            }
 
             foreach (var plot in _land.PlotsForSale())
             {
@@ -163,9 +183,86 @@ namespace TownBuilder
                 sr.spriteSortPoint = SpriteSortPoint.Pivot;
                 _signs.Add(go);
             }
+
+            PaintPlotGrid(); // only land not bought yet is outlined
         }
 
         public int SignCount => _signs.Count;
+
+        // ------------------------------------------------------------------ Plot outlines (edit mode)
+
+        /// <summary>Whether the outline tilemap has a picture on <paramref name="cell"/> (tests).</summary>
+        public bool PlotGridHasTile(GridCoord cell) => plotGridTilemap != null && plotGridTilemap.HasTile(new Vector3Int(cell.X, cell.Y, 0));
+
+        /// <summary>True while the dashed plot outlines show (a building is being placed or moved).</summary>
+        public bool PlotGridVisible => plotGridTilemap != null && plotGridTilemap.gameObject.activeSelf;
+
+        /// <summary>The edges a cell draws: its low sides on plot boundaries, plus the far sides at the map edge (each line once).</summary>
+        public static int EdgeMask(GridCoord cell, GridRect bounds, int plotSize)
+        {
+            int mask = 0;
+            if ((cell.X - bounds.MinX) % plotSize == 0) mask |= 1;
+            if ((cell.Y - bounds.MinY) % plotSize == 0) mask |= 2;
+            if (cell.X == bounds.MaxX - 1) mask |= 4;
+            if (cell.Y == bounds.MaxY - 1) mask |= 8;
+            return mask;
+        }
+
+        /// <summary>
+        /// The edges a cell draws when only land not bought yet is outlined (v0.43.5): a border shows when the cell on either
+        /// side of it is locked, so owned land has no lines and the edge between owned and locked land still shows.
+        /// </summary>
+        public static int EdgeMask(GridCoord cell, GridRect bounds, int plotSize, Func<GridCoord, bool> isLocked)
+        {
+            int mask = EdgeMask(cell, bounds, plotSize);
+            if (mask == 0 || isLocked == null) return mask;
+            bool Locked(GridCoord c) => bounds.Contains(c) && isLocked(c);
+            bool here = Locked(cell);
+            if ((mask & 1) != 0 && !here && !Locked(new GridCoord(cell.X - 1, cell.Y))) mask &= ~1;
+            if ((mask & 2) != 0 && !here && !Locked(new GridCoord(cell.X, cell.Y - 1))) mask &= ~2;
+            if ((mask & 4) != 0 && !here) mask &= ~4; // map edge: nothing beyond it
+            if ((mask & 8) != 0 && !here) mask &= ~8;
+            return mask;
+        }
+
+        private void PaintPlotGrid()
+        {
+            if (plotGridTilemap == null || _land == null || plotEdgeSprites == null || plotEdgeSprites.Length < 16) return;
+            if (_edgeTiles == null)
+            {
+                _edgeTiles = new Tile[16];
+                for (int m = 1; m < 16; m++)
+                {
+                    if (plotEdgeSprites[m] == null) continue;
+                    _edgeTiles[m] = ScriptableObject.CreateInstance<Tile>();
+                    _edgeTiles[m].sprite = plotEdgeSprites[m];
+                    _edgeTiles[m].colliderType = Tile.ColliderType.None;
+                }
+            }
+
+            plotGridTilemap.ClearAllTiles();
+            var b = _land.Bounds;
+            for (int x = b.MinX; x < b.MaxX; x++)
+            for (int y = b.MinY; y < b.MaxY; y++)
+            {
+                int m = EdgeMask(new GridCoord(x, y), b, _land.PlotSize, c => !_land.IsCellUnlocked(c));
+                if (m != 0 && _edgeTiles[m] != null) plotGridTilemap.SetTile(new Vector3Int(x, y, 0), _edgeTiles[m]);
+            }
+        }
+
+        private void UpdatePlotGrid()
+        {
+            if (plotGridTilemap == null) return;
+            bool editing = placement != null && (placement.CurrentMode == PlacementSystem.Mode.PlacingNew || placement.CurrentMode == PlacementSystem.Mode.Moving);
+            if (plotGridTilemap.gameObject.activeSelf != editing) plotGridTilemap.gameObject.SetActive(editing);
+        }
+
+        /// <summary>Editor previews: shows or hides the plot outlines.</summary>
+        public void PreviewPlotGrid(bool show)
+        {
+            PaintPlotGrid();
+            if (plotGridTilemap != null) plotGridTilemap.gameObject.SetActive(show);
+        }
 
         /// <summary>Editor previews: draws the overlay and signs for <paramref name="land"/> without any gameplay hooks.</summary>
         public void PreviewPaint(LandPlots land)

@@ -114,10 +114,10 @@ namespace TownBuilder
 
         [Header("Land expansion")]
         [Tooltip("Plot edge length in cells.")]
-        [SerializeField, Min(1)] private int landPlotSize = 6;
+        [SerializeField, Min(1)] private int landPlotSize = 3;
         [Tooltip("Plots a new town owns (inclusive, plot coordinates).")]
-        [SerializeField] private Vector2Int landStartMin = new Vector2Int(2, 2);
-        [SerializeField] private Vector2Int landStartMax = new Vector2Int(3, 3);
+        [SerializeField] private Vector2Int landStartMin = new Vector2Int(4, 4);
+        [SerializeField] private Vector2Int landStartMax = new Vector2Int(7, 7);
         [Tooltip("Price per ring around the start area: element 0 = ring 1 (touching it). Outer rings use the last entry.")]
         [SerializeField] private List<LandTier> landTiers = new List<LandTier>();
 
@@ -186,6 +186,13 @@ namespace TownBuilder
         }
 
         public void EditorSetLandTiers(List<LandTier> tiers) => landTiers = tiers;
+
+        public void EditorSetLandPlots(int plotSize, Vector2Int startMin, Vector2Int startMax)
+        {
+            landPlotSize = plotSize;
+            landStartMin = startMin;
+            landStartMax = startMax;
+        }
 
         public string TrainStationId => trainStationId;
         public int TrainCrates => trainCrates;

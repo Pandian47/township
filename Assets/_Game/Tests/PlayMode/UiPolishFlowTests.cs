@@ -33,7 +33,7 @@ namespace TownBuilder.Tests
         public IEnumerator OpeningAPanel_FadesAndPopsIn()
         {
             yield return LoadTown();
-            GameObject.Find("BarnButton").GetComponent<Button>().onClick.Invoke();
+            GameObject.Find("BarnPill").GetComponent<Button>().onClick.Invoke();
             var root = GameObject.Find("BarnPanel").transform.Find("Root");
             Assert.IsTrue(root.gameObject.activeSelf);
             var transition = root.GetComponent<PanelTransition>();

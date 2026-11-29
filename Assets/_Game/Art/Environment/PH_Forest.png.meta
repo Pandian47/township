@@ -1,0 +1,1081 @@
+fileFormatVersion: 2
+guid: 8f9a034905071964fb73b6bd56c84671
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8016244769449944388
+    second: PH_Forest_0
+  - first:
+      213: -6450707016415042603
+    second: PH_Forest_1
+  - first:
+      213: 6201779641061931781
+    second: PH_Forest_2
+  - first:
+      213: 767149582868957971
+    second: PH_Forest_3
+  - first:
+      213: 5979631299576706010
+    second: PH_Forest_4
+  - first:
+      213: 3162373982587760506
+    second: PH_Forest_5
+  - first:
+      213: 6838971061522942084
+    second: PH_Forest_6
+  - first:
+      213: 1968452623188462767
+    second: PH_Forest_7
+  - first:
+      213: 6373664407070373841
+    second: PH_Forest_8
+  - first:
+      213: -3504815870871210783
+    second: PH_Forest_9
+  - first:
+      213: -3246225950673602829
+    second: PH_Forest_10
+  - first:
+      213: -1892621560019661748
+    second: PH_Forest_11
+  - first:
+      213: 2859895944411249598
+    second: PH_Forest_12
+  - first:
+      213: 5661629091568865630
+    second: PH_Forest_13
+  - first:
+      213: 1166740496450984262
+    second: PH_Forest_14
+  - first:
+      213: 4988157388114626744
+    second: PH_Forest_15
+  - first:
+      213: 2172816390374893338
+    second: PH_Forest_16
+  - first:
+      213: 717637166642236043
+    second: PH_Forest_17
+  - first:
+      213: 4125138183262360357
+    second: PH_Forest_18
+  - first:
+      213: -483599323793251943
+    second: PH_Forest_19
+  - first:
+      213: 8295757089582209037
+    second: PH_Forest_20
+  - first:
+      213: -2017101632782562026
+    second: PH_Forest_21
+  - first:
+      213: 4845296851319164385
+    second: PH_Forest_22
+  - first:
+      213: 85662240833995578
+    second: PH_Forest_23
+  - first:
+      213: -905124722815324485
+    second: PH_Forest_24
+  - first:
+      213: 9208050105510083440
+    second: PH_Forest_25
+  - first:
+      213: -5609540895496130544
+    second: PH_Forest_26
+  - first:
+      213: -4599232748009966391
+    second: PH_Forest_27
+  - first:
+      213: 5100984191456970516
+    second: PH_Forest_28
+  - first:
+      213: 2296489099494084940
+    second: PH_Forest_29
+  - first:
+      213: -3977223324344033372
+    second: PH_Forest_30
+  - first:
+      213: 4013195541640467714
+    second: PH_Forest_31
+  - first:
+      213: 3795807130847033029
+    second: PH_Forest_32
+  - first:
+      213: 2423926256675933199
+    second: PH_Forest_33
+  - first:
+      213: -1707409257347057649
+    second: PH_Forest_34
+  - first:
+      213: -2694493077554555790
+    second: PH_Forest_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: tree_round_a_Spring
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac6679dffc09b2842a5aac3b3a560aeb
+      internalID: -110021460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_b_Spring
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 033c71f08ee0d8f408a30989c8e5343a
+      internalID: 1557296212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_a_Spring
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3dde733ea9702f489108a529e87b523
+      internalID: 658274003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_b_Spring
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f617a04bd802d9e49b360c3796a633a0
+      internalID: 1303196490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_a_Spring
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afaaa70df74fe6540bece3ce155b48d8
+      internalID: -613762220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_b_Spring
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71b07299db1e33e499c2f888f8ab5243
+      internalID: -461178668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_Spring
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46d00fc09de5cae4b9311c4bff351301
+      internalID: -1646244043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock_Spring
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ef27ad4a497e314b84bdfc6fa09fe74
+      internalID: -1877516614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pond_Spring
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 4
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff5e6d4d8dd6e504f92c36a15e35a320
+      internalID: -1088436459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_a_Summer
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf975ac19dd39141bc379777d8c11e9
+      internalID: 1267220845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_b_Summer
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f36654907f0dc9840af518c9c9bdfb4f
+      internalID: -186674088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_a_Summer
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 029b8776de6e9f243a7959cc33dc1390
+      internalID: -1005624207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_b_Summer
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 024a5cab65970824590ed7592ee77640
+      internalID: 934477709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_a_Summer
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79170ca50a9194146979e80e1f69778a
+      internalID: -1182523852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_b_Summer
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e86b99404e2479143bab2e7ff6b3fbc2
+      internalID: 1488337578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_Summer
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fa75e612acc08f48b792b54e398a7e5
+      internalID: 451318411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock_Summer
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee35ad9980eb7b443bfaa25f74dc7608
+      internalID: -415427466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pond_Summer
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 172
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd7613c17a30d744b8d143050559c46b
+      internalID: -637648775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_a_Autumn
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2515951251cf9d4fb63b7655b80232f
+      internalID: -686555360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_b_Autumn
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec9ef405b280be14489ad90745a6b9f1
+      internalID: 2074025037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_a_Autumn
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9984a2cd1de14394c9965229a85cd212
+      internalID: 748280754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_b_Autumn
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39dadd505ec33a544ae8c836bd249eb5
+      internalID: -886613203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_a_Autumn
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f89781ad55521f44b895fc765084794
+      internalID: -365395121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_b_Autumn
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2adf4b27f72fc674eb7ff6e38eb81094
+      internalID: 57996763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_Autumn
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31f9493516bf3be4eaae5fd0c024490e
+      internalID: -1333187076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock_Autumn
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21dad6c6214c947448194b9f6dfe3771
+      internalID: -858077254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pond_Autumn
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 340
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21d4e6478d7252f4bba162dd086d94f2
+      internalID: -552282243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_a_Winter
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 843ab813834eed949a4464088d1b9271
+      internalID: 1205132029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tree_round_b_Winter
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ad5707c8151eea4b8b2a726adf54d9d
+      internalID: 755936224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_a_Winter
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f358e7c2012d504582156074319185e
+      internalID: -570454143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pine_b_Winter
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a46dd55bb17150b47aa7282081ba07d8
+      internalID: 55786146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_a_Winter
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44e8bf80d1889c648892af48a9bad8d2
+      internalID: -1414393949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bush_b_Winter
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c06c58937fe7df40844b8cef715d532
+      internalID: -1936740547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_Winter
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 259d5de2181d158458224d9733814c57
+      internalID: -906164335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock_Winter
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17f95a7306c148d4f93fca769f840b5f
+      internalID: -1596282217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pond_Winter
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 508
+        width: 144
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5de1e2c6f16c044f837584f72fbbe02
+      internalID: 1544635451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b1813810e31577b46887fa18a3cfdda2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bush_a_Autumn: -365395121
+      bush_a_Spring: -613762220
+      bush_a_Summer: -1182523852
+      bush_a_Winter: -1414393949
+      bush_b_Autumn: 57996763
+      bush_b_Spring: -461178668
+      bush_b_Summer: 1488337578
+      bush_b_Winter: -1936740547
+      pine_a_Autumn: 748280754
+      pine_a_Spring: 658274003
+      pine_a_Summer: -1005624207
+      pine_a_Winter: -570454143
+      pine_b_Autumn: -886613203
+      pine_b_Spring: 1303196490
+      pine_b_Summer: 934477709
+      pine_b_Winter: 55786146
+      pond_Autumn: -552282243
+      pond_Spring: -1088436459
+      pond_Summer: -637648775
+      pond_Winter: 1544635451
+      rock_Autumn: -858077254
+      rock_Spring: -1877516614
+      rock_Summer: -415427466
+      rock_Winter: -1596282217
+      stump_Autumn: -1333187076
+      stump_Spring: -1646244043
+      stump_Summer: 451318411
+      stump_Winter: -906164335
+      tree_round_a_Autumn: -686555360
+      tree_round_a_Spring: -110021460
+      tree_round_a_Summer: 1267220845
+      tree_round_a_Winter: 1205132029
+      tree_round_b_Autumn: 2074025037
+      tree_round_b_Spring: 1557296212
+      tree_round_b_Summer: -186674088
+      tree_round_b_Winter: 755936224
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

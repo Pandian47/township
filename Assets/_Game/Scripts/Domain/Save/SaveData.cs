@@ -98,6 +98,8 @@ namespace TownBuilder.Domain
     {
         /// <summary>Owned plot ids ("x_y"). Empty = not initialised yet (start area + plots under buildings).</summary>
         public List<string> ownedPlots = new List<string>();
+        /// <summary>Plot edge in cells when saved (v2). Land is converted when the game's plot size differs (6 before v0.43.4).</summary>
+        public int plotSize;
     }
 
     [Serializable]

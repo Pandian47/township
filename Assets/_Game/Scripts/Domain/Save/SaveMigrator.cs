@@ -17,11 +17,14 @@ namespace TownBuilder.Domain
     /// </summary>
     public static class SaveMigrator
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
-        // Key = version the step upgrades FROM. Example for a future v2:
-        // { 1, data => { /* fill new fields from old ones */ } },
-        private static readonly Dictionary<int, Action<SaveData>> Steps = new Dictionary<int, Action<SaveData>>();
+        // Key = version the step upgrades FROM.
+        private static readonly Dictionary<int, Action<SaveData>> Steps = new Dictionary<int, Action<SaveData>>
+        {
+            // v1 → v2 (v0.43.4): land plots were 6 × 6 cells. Remember that, so the game converts owned land to its plot size.
+            { 1, data => { if (data.land != null && data.land.plotSize <= 0) data.land.plotSize = 6; } },
+        };
 
         public static MigrationStatus Migrate(SaveData data, List<string> warnings = null)
         {

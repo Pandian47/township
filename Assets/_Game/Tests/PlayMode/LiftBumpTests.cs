@@ -87,6 +87,13 @@ namespace TownBuilder.Tests
             var arrowNames = new[] { "ArrowFrontLeft", "ArrowFrontRight", "ArrowBackLeft", "ArrowBackRight" };
             var arrows = arrowNames.Select(n => GameObject.Find(n)).ToArray();
             Assert.IsTrue(arrows.All(a => a != null && a.GetComponent<SpriteRenderer>().enabled), "an arrow outside each of the 4 edges");
+            var buildingRenderer = view.GetComponentInChildren<SpriteRenderer>();
+            foreach (var a in arrows)
+            {
+                var r = a.GetComponent<SpriteRenderer>();
+                Assert.AreEqual(buildingRenderer.sortingLayerID, r.sortingLayerID, "same sorting layer as the building");
+                Assert.Less(r.sortingOrder, buildingRenderer.sortingOrder, a.name + " draws behind the lifted building, never over it");
+            }
             var groundY = arrows.Select(a => a.transform.position.y).ToArray();
             yield return Record(view, 0.6f, lift);
             for (int i = 0; i < arrows.Length; i++)

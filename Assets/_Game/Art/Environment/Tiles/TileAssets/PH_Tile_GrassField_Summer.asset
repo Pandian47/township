@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 559c14f9d96002d488f1301057cd6842, type: 3}
+  m_Name: PH_Tile_GrassField_Summer
+  m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.PatternTile
+  size: 4
+  sprites:
+  - {fileID: 1852929356, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 1860829672, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -1667090539, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 1076454527, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 443952830, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 1945137680, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 770013746, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -2020054897, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -2066865481, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -220168370, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -2007022105, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -1080732990, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -298594235, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: 1168409189, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -618734714, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}
+  - {fileID: -193006017, guid: fc2a20931a25e1a47a539952952dddb9, type: 3}

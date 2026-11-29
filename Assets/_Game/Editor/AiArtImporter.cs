@@ -77,6 +77,13 @@ namespace TownBuilder.EditorTools
 
             /// <summary>Skip the magenta-fringe cleanup (for art that is itself pink, like the pink ribbon).</summary>
             public bool NoFringeFix;
+            /// <summary>
+            /// The picture sits on a plain (white) background that is NOT transparent: only the background connected to the picture's edge is
+            /// removed, so white parts inside the art (the letters of a button) stay.
+            /// </summary>
+            public bool FloodKey;
+            /// <summary>Mirror the picture left to right before processing (art drawn facing the other way).</summary>
+            public bool MirrorX;
             /// <summary>Set by processing: sprite pivot (bottom corner of the footprint for buildings).</summary>
             public Vector2 Pivot = new Vector2(0.5f, 0f);
 
@@ -112,9 +119,13 @@ namespace TownBuilder.EditorTools
             // run out of its tunnel on both sides), so it is measured at 430 px wide to get the rock itself onto the footprint.
             new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3 },
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
-            new Spec("train_engine", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
-            // The same locomotive facing down-right, for the way back (optional; without it the up-left locomotive trails behind its wagons).
-            new Spec("train_engine_back", Art + "/Vehicles/PH_Vehicle_train_engine_back.png", Kind.Flat, 192, 1, 2),
+            // v0.43.1 pictures, named by the side of the engine they show:
+            // * going away (up-left, towards the mountain), seen from behind: train_engine_back.png → the engine sprite;
+            // * coming back (down-right, its front towards the camera): train_engine_front.png → the way-back sprite. It is drawn
+            //   heading down-left (across the rails), so it is mirrored left to right, which lines it up with the railway.
+            // (The older train_engine.png is no longer used.)
+            new Spec("train_engine_back", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
+            new Spec("train_engine_front", Art + "/Vehicles/PH_Vehicle_train_engine_back.png", Kind.Flat, 192, 1, 2) { MirrorX = true },
             // v0.42.0: the train's wagons, one picture per state, all on the same canvas (see TrainMover).
             new Spec("train_wagon_empty", Art + "/Vehicles/PH_Vehicle_wagon_empty.png", Kind.Layer, 213),
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
@@ -235,6 +246,8 @@ namespace TownBuilder.EditorTools
             new Spec("corner_leaves", Art + "/UI/Build/UI_CornerLeaves.png", Kind.Ui, 256),
             new Spec("ribbon_blue", Art + "/UI/Build/UI_Ribbon_Blue.png", Kind.Ui, 400),
             new Spec("ribbon_yellow", Art + "/UI/Build/UI_Ribbon_Yellow.png", Kind.Ui, 400),
+            // v0.43.3: the Build button in the bottom bar (a cream tile with a hard hat; already on a transparent background).
+            new Spec("build", Art + "/UI/Hud/UI_BuildButton.png", Kind.Ui, 256),
             new Spec("ribbon_orange", Art + "/UI/Build/UI_Ribbon_Orange.png", Kind.Ui, 400),
             new Spec("ribbon_green", Art + "/UI/Build/UI_Ribbon_Green.png", Kind.Ui, 400),
             new Spec("ribbon_pink", Art + "/UI/Build/UI_Ribbon_Pink.png", Kind.Ui, 400) { NoFringeFix = true },
@@ -248,6 +261,20 @@ namespace TownBuilder.EditorTools
             // v0.41.0 production window baskets (optional; setup draws simple ones).
             new Spec("production_basket", Art + "/UI/Production/PH_UI_Basket.png", Kind.Ui, 180),
             new Spec("production_basket_locked", Art + "/UI/Production/PH_UI_BasketLocked.png", Kind.Ui, 180),
+            // v0.42.0 daily reward window (sources in Sources/daily-rewards). The window has a see-through hole; the scene picture goes behind it.
+            new Spec("reward-bg", Art + "/UI/Daily/PH_UI_RewardWindow.png", Kind.Ui, 1400),
+            new Spec("reward-banner", Art + "/UI/Daily/PH_UI_RewardScene.png", Kind.Ui, 1600),
+            new Spec("reward-plain", Art + "/UI/Daily/PH_UI_RewardCard.png", Kind.Ui, 420),
+            new Spec("reward-today", Art + "/UI/Daily/PH_UI_RewardToday.png", Kind.Ui, 520),
+            new Spec("reward-tick", Art + "/UI/Daily/PH_UI_RewardTick.png", Kind.Ui, 260),
+            new Spec("reward-locked", Art + "/UI/Daily/PH_UI_RewardLocked.png", Kind.Ui, 360),
+            new Spec("reward-close", Art + "/UI/Daily/PH_UI_RewardClose.png", Kind.Ui, 256),
+            new Spec("reward-box", Art + "/UI/Daily/PH_UI_RewardChest.png", Kind.Ui, 400),
+            new Spec("reward-claim", Art + "/UI/Daily/PH_UI_RewardClaim.png", Kind.Ui, 420),
+            // v0.42.0 Barn window (sources in Sources/modal/barn): the frame has a see-through hole for the items and a slot for the capacity.
+            new Spec("modal-barn", Art + "/UI/Barn/PH_UI_BarnWindow.png", Kind.Ui, 1500),
+            new Spec("modal-upgrade", Art + "/UI/Barn/PH_UI_BarnUpgrade.png", Kind.Ui, 440) { FloodKey = true },
+            new Spec("modal-close", Art + "/UI/Barn/PH_UI_BarnClose.png", Kind.Ui, 128) { FloodKey = true },
         };
 
         // Crop plants sit inside the field's soil: narrower than the field and lifted by the field's border height.
@@ -269,7 +296,7 @@ namespace TownBuilder.EditorTools
 
         /// <summary>
         /// Makes <c>PH_Vehicle_train_engine_back.png</c> (the locomotive facing down-right, for the way back) from the up-left one, so the
-        /// locomotive leads in both directions until there is a drawn picture (<c>train_engine_back.png</c> through the importer replaces it).
+        /// locomotive leads in both directions until there is a drawn picture (<c>train_engine_front.png</c> through the importer replaces it).
         /// The picture shows the side of the locomotive that faces the camera, so it is mirrored along the track: flipped left to right and
         /// sheared along the slope of its wheel line so it still sits on the same rails.
         /// The pivot (the footprint's lower corner) stays where it is, so the picture sits on the same cells. The roof and the front face
@@ -283,7 +310,7 @@ namespace TownBuilder.EditorTools
                 const string frontPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine.png";
                 const string backPath = "Assets/_Game/Art/Vehicles/PH_Vehicle_train_engine_back.png";
                 var importer = (TextureImporter)AssetImporter.GetAtPath(frontPath);
-                if (importer == null) throw new InvalidOperationException("No locomotive picture yet: import train_engine.png first.");
+                if (importer == null) throw new InvalidOperationException("No locomotive picture yet: import train_engine_back.png (the engine going away) first.");
                 var src = Load(Path.Combine(Directory.GetCurrentDirectory(), frontPath));
                 float px = importer.spritePivot.x * src.W, py = importer.spritePivot.y * src.H;
 
@@ -379,6 +406,7 @@ namespace TownBuilder.EditorTools
                 }
 
                 var image = Load(source);
+                if (spec.MirrorX) image = MirrorLeftRight(image);
                 var output = Process(image, spec);
                 if (spec.NudgeCells != Vector2.zero)
                 {
@@ -475,7 +503,7 @@ namespace TownBuilder.EditorTools
             if (spec.Kind == Kind.Tile) return MakeIsoTile(src, spec.Width, spec.TileZoom);
             if (spec.Kind == Kind.IsoRail) return MakeRailTile(KeyBackground(src), spec.Width);
 
-            var keyed = KeyBackground(src, !spec.NoFringeFix);
+            var keyed = spec.FloodKey ? KeyBackgroundFromEdge(src) : KeyBackground(src, !spec.NoFringeFix);
             if (spec.Kind == Kind.Layer)
             {
                 int outW = spec.Width, outH = Mathf.RoundToInt(src.H * (outW / (float)src.W));
@@ -554,6 +582,10 @@ namespace TownBuilder.EditorTools
             var border = new List<Color>();
             for (int x = 0; x < src.W; x += 4) { border.Add(src[x, 0]); border.Add(src[x, src.H - 1]); }
             for (int y = 0; y < src.H; y += 4) { border.Add(src[0, y]); border.Add(src[src.W - 1, y]); }
+
+            // A picture saved with a see-through background (alpha) needs no keying: its own alpha is the cut-out.
+            if (border.OrderBy(c => c.a).ElementAt(border.Count / 2).a < 0.1f) return src;
+
             float Median(Func<Color, float> f) => border.Select(f).OrderBy(v => v).ElementAt(border.Count / 2);
             var bg = new Color(Median(c => c.r), Median(c => c.g), Median(c => c.b), 1f);
 
@@ -563,6 +595,7 @@ namespace TownBuilder.EditorTools
                 var c = src.P[i];
                 float d = Mathf.Max(Mathf.Abs(c.r - bg.r), Mathf.Abs(c.g - bg.g), Mathf.Abs(c.b - bg.b));
                 float a = Mathf.Clamp01((d - KeyInner) / (KeyOuter - KeyInner));
+                a *= c.a; // a picture that already has see-through parts (the daily reward window's hole) keeps them
                 if (a <= 0.02f) { dst.P[i] = new Color(0f, 0f, 0f, 0f); continue; }
 
                 if (a < 1f)
@@ -602,6 +635,69 @@ namespace TownBuilder.EditorTools
             }
 
             return dst;
+        }
+
+        /// <summary>
+        /// Removes the plain background that touches the picture's edge (4-connected flood fill from the border over pixels close to the
+        /// background colour), with a soft one-or-two pixel edge. Colour pixels and white pixels enclosed by the art are kept.
+        /// </summary>
+        private static Img KeyBackgroundFromEdge(Img src)
+        {
+            var bg = new Color(1f, 1f, 1f, 1f);
+            var dst = new Img(src.W, src.H);
+            for (int i = 0; i < src.P.Length; i++) dst.P[i] = new Color(src.P[i].r, src.P[i].g, src.P[i].b, 1f);
+
+            float Dist(Color c) => Mathf.Max(Mathf.Abs(c.r - bg.r), Mathf.Abs(c.g - bg.g), Mathf.Abs(c.b - bg.b));
+            var outside = new bool[dst.P.Length];
+            var stack = new Stack<int>();
+            void Seed(int x, int y)
+            {
+                int i = y * dst.W + x;
+                if (outside[i] || Dist(dst.P[i]) > KeyInner) return;
+                outside[i] = true;
+                stack.Push(i);
+            }
+
+            for (int x = 0; x < dst.W; x++) { Seed(x, 0); Seed(x, dst.H - 1); }
+            for (int y = 0; y < dst.H; y++) { Seed(0, y); Seed(dst.W - 1, y); }
+            while (stack.Count > 0)
+            {
+                int p = stack.Pop();
+                int x = p % dst.W, y = p / dst.W;
+                if (x > 0) Seed(x - 1, y);
+                if (x < dst.W - 1) Seed(x + 1, y);
+                if (y > 0) Seed(x, y - 1);
+                if (y < dst.H - 1) Seed(x, y + 1);
+            }
+
+            var result = new Img(dst.W, dst.H);
+            for (int y = 0; y < dst.H; y++)
+            for (int x = 0; x < dst.W; x++)
+            {
+                int i = y * dst.W + x;
+                if (outside[i]) continue; // stays clear
+                var c = dst.P[i];
+                bool nearOutside = false;
+                for (int oy = -2; oy <= 2 && !nearOutside; oy++)
+                for (int ox = -2; ox <= 2 && !nearOutside; ox++)
+                {
+                    int nx = x + ox, ny = y + oy;
+                    nearOutside = nx >= 0 && ny >= 0 && nx < dst.W && ny < dst.H && outside[ny * dst.W + nx];
+                }
+
+                float a = nearOutside ? Mathf.Clamp01((Dist(c) - KeyInner) / (KeyOuter - KeyInner)) : 1f;
+                if (a <= 0.02f) continue;
+                if (a < 1f)
+                {
+                    c.r = Mathf.Clamp01((c.r - (1f - a) * bg.r) / a);
+                    c.g = Mathf.Clamp01((c.g - (1f - a) * bg.g) / a);
+                    c.b = Mathf.Clamp01((c.b - (1f - a) * bg.b) / a);
+                }
+
+                result.P[i] = new Color(c.r, c.g, c.b, a);
+            }
+
+            return result;
         }
 
         /// <summary>Clears every opaque region except the biggest one (4-connected, alpha &gt;= 0.5 seeds).</summary>
@@ -1078,6 +1174,15 @@ namespace TownBuilder.EditorTools
             }
 
             return null;
+        }
+
+        private static Img MirrorLeftRight(Img src)
+        {
+            var dst = new Img(src.W, src.H);
+            for (int y = 0; y < src.H; y++)
+            for (int x = 0; x < src.W; x++)
+                dst[src.W - 1 - x, y] = src[x, y];
+            return dst;
         }
 
         private static Img Load(string path)

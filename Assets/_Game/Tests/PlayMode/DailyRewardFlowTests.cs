@@ -42,7 +42,7 @@ namespace TownBuilder.Tests
             var daily = scene.Daily;
             var content = GameRoot.Current.Context.Content;
             var dialog = Object.FindAnyObjectByType<DailyRewardDialog>();
-            Assert.AreEqual(7, content.DailyRewards.Count, "a 7-day calendar is set up");
+            Assert.AreEqual(5, content.DailyRewards.Count, "a 5-day calendar is set up (the window says: play 5 days in a row)");
             Assert.IsTrue(dialog.IsOpen, "the calendar opens by itself when a reward is waiting");
             Assert.IsTrue(daily.CanClaim);
             Assert.AreEqual(0, daily.TodayIndex);
@@ -56,6 +56,55 @@ namespace TownBuilder.Tests
             _clock.Advance(DayMs);
             Assert.IsTrue(daily.CanClaim, "next day");
             Assert.AreEqual(1, daily.TodayIndex, "day 2 follows");
+        }
+
+        [UnityTest]
+        public IEnumerator Window_ShowsTodayClaimedAndLockedDays_AndTheChestOnTheLastDay()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var dialog = Object.FindAnyObjectByType<DailyRewardDialog>();
+            var content = GameRoot.Current.Context.Content;
+            int last = content.DailyRewards.Count - 1;
+            Assert.AreEqual(5, dialog.CardCount, "the window draws five day cards");
+
+            // Day 1 is waiting: its card has the TODAY ribbon and a Claim button, the other days are locked.
+            Assert.IsTrue(dialog.ShowsTodayRibbon(0));
+            Assert.IsTrue(dialog.ShowsClaim(0));
+            Assert.IsFalse(dialog.IsDone(0));
+            for (int i = 1; i <= last; i++)
+            {
+                Assert.IsTrue(dialog.IsLocked(i), $"day {i + 1} is locked");
+                Assert.IsFalse(dialog.ShowsClaim(i));
+                Assert.IsFalse(dialog.ShowsTodayRibbon(i));
+            }
+
+            Assert.AreNotEqual(dialog.IconOf(0), dialog.IconOf(last), "the last day (the main reward) shows the chest");
+
+            // Pressing Claim on the card pays the reward and turns the card into a tick.
+            long coins = scene.Wallet.Coins;
+            dialog.ClickClaim(0);
+            Assert.AreEqual(coins + content.DailyRewards[0].coins, scene.Wallet.Coins);
+            Assert.IsTrue(dialog.IsDone(0), "claimed: a tick");
+            Assert.IsFalse(dialog.ShowsClaim(0));
+            Assert.IsFalse(dialog.ShowsTodayRibbon(0));
+            Assert.IsTrue(dialog.IsLocked(1), "tomorrow stays locked until tomorrow");
+
+            // Next day: day 1 stays ticked, day 2 is today.
+            _clock.Advance(DayMs);
+            dialog.Open();
+            Assert.IsTrue(dialog.IsDone(0));
+            Assert.IsTrue(dialog.ShowsClaim(1));
+            Assert.IsTrue(dialog.ShowsTodayRibbon(1));
+            Assert.IsTrue(dialog.IsLocked(2));
+        }
+
+        [Test]
+        public void Describe_IsShort_CoinsFirstThenTheRest()
+        {
+            Assert.AreEqual("50 coins", DailyRewardDialog.Describe(new DailyRewardEntry { coins = 50 }));
+            Assert.AreEqual("2 gems", DailyRewardDialog.Describe(new DailyRewardEntry { gems = 2 }));
+            Assert.AreEqual("300 coins\n1 gem",DailyRewardDialog.Describe(new DailyRewardEntry { coins = 300, gems = 1 }));
         }
 
         [UnityTest]

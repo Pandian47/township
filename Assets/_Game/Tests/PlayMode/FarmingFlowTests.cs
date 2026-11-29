@@ -43,7 +43,9 @@ namespace TownBuilder.Tests
 
             int fields = scene.Town.Buildings.Count(b => b.DefinitionId == "field");
             Assert.GreaterOrEqual(fields, 1, "New towns should start with fields");
-            Assert.AreEqual(content.BaseStorageCapacity, scene.Inventory.Capacity);
+            Assert.IsTrue(content.TryGetBuilding("barn", out var barn));
+            Assert.AreEqual(1, scene.Town.CountOf("barn"), "every town starts with its Barn");
+            Assert.AreEqual(content.BaseStorageCapacity + barn.StorageCapacityBonus, scene.Inventory.Capacity, "the Barn capacity counts from the start");
         }
 
         [UnityTest]
@@ -105,19 +107,24 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator BuildingABarn_IncreasesCapacity()
+        public IEnumerator Barn_IsADefaultBuilding_NotSold_NotRemovable_ButMovable()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             GameRoot.Current.Context.Content.TryGetBuilding("barn", out var barn);
-            int before = scene.Inventory.Capacity;
+            Assert.IsFalse(barn.ShowInShop, "no Barn card in the Town shop");
+            Assert.IsFalse(barn.Removable);
+            Assert.IsTrue(barn.Movable, "like the Town Hall it can still be moved");
+            Assert.IsTrue(barn.OpensBarn);
+            Assert.AreEqual(1, barn.MaxCount);
 
-            Assert.IsTrue(scene.Placement.BeginPlacement(barn));
-            Assert.IsTrue(scene.Placement.Confirm());
-            string barnId = scene.Town.Buildings.First(b => b.DefinitionId == "barn").InstanceId;
-            Assert.AreEqual(before, scene.Inventory.Capacity, "no bonus while under construction");
-            Assert.IsTrue(scene.Construction.FinishNow(barnId));
-            Assert.AreEqual(before + barn.StorageCapacityBonus, scene.Inventory.Capacity);
+            scene.Wallet.AddCoins(5000);
+            Assert.IsFalse(scene.Placement.BeginPlacement(barn), "a second Barn can not be built");
+            string barnId = scene.Town.Buildings.Single(b => b.DefinitionId == "barn").InstanceId;
+            Assert.IsTrue(scene.Construction.IsBuilt(barnId), "it is built from the start");
+            scene.Placement.SelectBuilding(barnId);
+            Assert.IsFalse(scene.Placement.RemoveSelected(), "the Barn can not be removed");
+            Assert.AreEqual(1, scene.Town.CountOf("barn"));
         }
 
         [UnityTest]
@@ -168,22 +175,59 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator BarnButton_OpensBarnScreen_WithItems()
+        public IEnumerator TappingTheBarn_OpensBarnScreen_WithItems_AndClosingLetsGo()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             scene.Inventory.TryAdd("corn", 5);
+            Assert.IsNull(GameObject.Find("BarnButton"), "there is no Barn button in the bottom bar any more");
 
-            var barnButton = GameObject.Find("BarnButton").GetComponent<UnityEngine.UI.Button>();
-            barnButton.onClick.Invoke();
             var panel = Object.FindAnyObjectByType<BarnPanel>();
-            Assert.IsTrue(panel.IsOpen);
+            Assert.IsFalse(panel.IsOpen);
+            string barnId = scene.Town.Buildings.Single(b => b.DefinitionId == "barn").InstanceId;
+            scene.Placement.SelectBuilding(barnId); // what a tap on the building does
+            yield return null;
+            Assert.IsTrue(panel.IsOpen, "tapping the Barn building opens the Barn window");
 
-            var item = panel.GetComponentsInChildren<BarnItemView>(includeInactive: false).FirstOrDefault();
-            Assert.NotNull(item, "Barn should show a card for corn");
-            var texts = string.Join(" | ", item.GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text));
-            StringAssert.Contains("Corn", texts);
-            StringAssert.Contains("x5", texts);
+            var item = panel.VisibleItems.FirstOrDefault(v => v.ItemId == "corn");
+            Assert.NotNull(item, "the Barn shows a picture and an amount for corn");
+            Assert.AreEqual("5", item.AmountLabel);
+            Assert.IsNotNull(item.Icon, "with the item picture");
+            StringAssert.Contains(scene.Inventory.Total.ToString(), panel.CapacityLabel);
+            StringAssert.Contains(scene.Inventory.Capacity.ToString(), panel.CapacityLabel);
+
+            // Tapping an item opens its sell card: name, amount, price and Sell 1 / Sell all.
+            Assert.IsFalse(panel.IsDetailOpen);
+            item.Tap();
+            Assert.IsTrue(panel.IsDetailOpen);
+            StringAssert.Contains("Corn", panel.DetailText);
+            StringAssert.Contains("x5", panel.DetailText);
+            long coins = scene.Wallet.Coins;
+            panel.ClickSellOne();
+            Assert.AreEqual(4, scene.Inventory.Count("corn"));
+            StringAssert.Contains("x4", panel.DetailText, "the card follows the stock");
+            Assert.Greater(scene.Wallet.Coins, coins);
+            panel.ClickSellAll();
+            Assert.AreEqual(0, scene.Inventory.Count("corn"));
+            Assert.IsFalse(panel.IsDetailOpen, "the card closes when the last one is sold");
+            Assert.IsNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "corn"), "and the item leaves the grid");
+            scene.Inventory.TryAdd("corn", 5);
+            panel.VisibleItems.First(v => v.ItemId == "corn").Tap();
+            Assert.IsTrue(panel.IsDetailOpen);
+            panel.CloseDetail();
+            Assert.IsTrue(panel.IsOpen, "closing the card leaves the window open");
+
+            // Closing the window puts the building down again.
+            panel.Close();
+            yield return null;
+            Assert.AreEqual(PlacementSystem.Mode.Idle, scene.Placement.CurrentMode);
+
+            // The Barn pill in the top bar opens the same window without selecting anything.
+            GameObject.Find("BarnPill").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(panel.IsOpen);
+            Assert.AreEqual(PlacementSystem.Mode.Idle, scene.Placement.CurrentMode);
+            panel.Close();
         }
 
         // ------------------------------------------------------------------ helpers

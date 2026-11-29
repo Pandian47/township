@@ -89,6 +89,23 @@ If new art moves the chimney: select the building asset in `Assets/_Game/Data/Bu
 2. Create a Tile asset: drag the sprite into a **Tile Palette** (Window → 2D → Tile Palette) or use **Create → 2D → Tiles → Tile**.
 3. Paint on `GroundTilemap` (buildable), `RoadTilemap` and `WaterTilemap` (blocked), or `FarmTilemap` (future farming).
 
+## 4b. Animated characters from a sprite sheet (v0.43.0)
+
+Sheets whose frames have **different sizes** (packed, no grid), e.g. `Sources/character/sptite-sheet/dog1.png`.
+Never grid-slice them; use the importer instead:
+
+1. In Unity choose **TownBuilder > Art > Import Character Sprite Sheets...** and pick the `Sources` folder.
+   (Command line: `-executeMethod TownBuilder.EditorTools.CharacterSheetImporter.ImportFromCommandLine -artSource "<Sources>"`.)
+2. It finds every frame (connected shapes; touching drawings are split, loose bits joined), lines each frame up with
+   the previous one, puts the feet on one ground line, closes the run loop, and writes
+   `Art/Characters/Dog/dog_sheet.png` (every frame the same cell size and pivot = the ground under the dog) plus
+   `dog_animation.asset` (clips `sit` 0-19, `stand_up` 20-23, `run_start` 24-37, `run` 38-60 looping).
+3. Size: `PixelsPerUnit` (384) and `Downscale` (4) in `CharacterSheetImporter.Dog`; frame ranges are in the same spec.
+4. Rebuild the scenes (**TownBuilder > Setup > Rebuild Scenes**) so the Town gets the dog.
+
+A new character = a new `SheetSpec` in `CharacterSheetImporter.All` (clip ranges found by looking at the sheet:
+the importer log prints the frame count and how well the loop's last frame flows into its first).
+
 ## 5. Validation checklist (per asset)
 
 - [ ] Transparent background, no stray pixels outside the silhouette

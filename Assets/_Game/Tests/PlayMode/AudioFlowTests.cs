@@ -71,7 +71,7 @@ namespace TownBuilder.Tests
             var audio = GameRoot.Current.Context.Audio;
             int before = audio.PlayCount;
 
-            GameObject.Find("BarnButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            GameObject.Find("BarnPill").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Assert.AreEqual(SoundId.UiTap, audio.LastSound);
             Assert.Greater(audio.PlayCount, before);
         }

@@ -17,7 +17,7 @@ Nothing is hard-coded in C#. The numbers below are **examples to start balancing
 |---|---|---|---|---|---|
 | town_hall | Town Hall | 3×3 | 1 | 0 | No |
 | cottage | Cottage | 2×2 | 1 | 150 | Yes |
-| barn | Barn | 2×2 | 1 | 300 | Yes |
+| barn | Barn | 2×2 | 1 | default building (v0.42.0): every town starts with one, not sold | No |
 | bakery | Bakery | 2×2 | 1 | 450 | Yes |
 | silo | Silo | 1×1 | 3 | 250 | Yes |
 | feed_mill | Feed Mill | 2×2 | 4 | 600 | Yes |
@@ -48,7 +48,7 @@ Finish early: a rewarded ad, or 1 gem per started minute left.
 
 | field | Field | 1×1 | 1 | 20 | Yes (max 12, crop lost) |
 
-Storage: base barn capacity 50 (`GameContent.baseStorageCapacity`). Barn +50, Silo +30 (`storageCapacityBonus`).
+Storage: base barn capacity 50 (`GameContent.baseStorageCapacity`). Barn +50, Silo +30 (`storageCapacityBonus`). Since v0.42.0 the Barn is a default building (like the Town Hall, never sold or removed, one only), so a new town starts at 100.
 Paid expansion: +25 per level, level N costs N × 200 coins, up to 10 levels (`storageExpansion*` in GameContent).
 
 Sell prices (`ItemDefinition.sellPrice`): Wheat 2 coins, Corn 4, Soybean 6, Bread 12, Corn Bread 22, Chicken Feed 16, Cow Feed 34, Egg 26, Milk 52, Sugarcane 8, Sugar 40, Cookies 62, Butter 72, Cheese 140, Cake 205.
@@ -286,21 +286,27 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 
 ## Land expansion (Milestone 5 step 4, `GameContent` → Land expansion)
 
-* The 36×36 map is split into **6×6-cell plots** (6×6 plots). A new town owns the **2×2 plots in the middle** (cells 12–23).
-* A plot can be bought when it shares an edge with land you own. Price by ring (distance from the start area):
+* The 36×36 map is split into **3×3-cell plots** (12×12 plots; v0.43.4, were 6×6 cells). A new town owns the
+  **4×4 plots in the middle** (cells 12–23, the same ground as before).
+* A plot can be bought when it shares an edge with land you own. Price by ring (distance from the start area). A plot is a
+  quarter of the old size, so prices are about a quarter and there are twice as many rings:
 
-| Ring | Plots | Unlock level | Price |
-|---|---|---|---|
-| 1 (touching the start area) | 12 | 3 | 400 coins + 2 Planks + 1 Nails |
-| 2 (map edge) | 20 | 9 | 1,200 coins + 3 Planks + 2 Bricks + 2 Nails |
+| Ring | Unlock level | Price |
+|---|---|---|
+| 1 (touching the start area) | 3 | 100 coins + 1 Planks |
+| 2 | 3 | 120 coins + 1 Nails |
+| 3 | 9 | 300 coins + 1 Planks + 1 Bricks |
+| 4 (and beyond, to the map edge) | 9 | 320 coins + 1 Bricks + 1 Nails |
 
+* While a building is placed or moved (edit mode) dashed lines outline the plots not bought yet (v0.43.5: owned land has no lines).
+* Saves made with 6×6 plots (save v1) are converted when loaded: every old plot becomes the four new plots on the same ground.
 * Buildings can only be placed or moved onto owned land. Saves from before land existed keep the start area plus every
   plot that has a building on it.
 * Guide task "Buy a plot of land" (level 3): 50 coins, 6 XP, 1 Planks.
 
 ## Daily reward (Milestone 7 step 1, `GameContent` → Daily reward)
 
-One claim per day (phone's local calendar day). Claiming on consecutive days walks through the calendar; after day 7
+One claim per day (phone's local calendar day). Claiming on consecutive days walks through the calendar; after day 5
 it starts again at day 1; **missing a day restarts at day 1**. The calendar opens by itself when a reward is waiting.
 
 | Day | Reward |
@@ -309,11 +315,10 @@ it starts again at day 1; **missing a day restarts at day 1**. The calendar open
 | 2 | 80 coins |
 | 3 | 60 coins + 1 Planks |
 | 4 | 120 coins |
-| 5 | 2 Nails |
-| 6 | 200 coins + 1 Bricks |
-| 7 | 300 coins + 2 gems |
+| 5 (main reward, a chest) | 250 coins + 2 gems + 1 Bricks |
 
-* A full week pays **810 coins, 2 gems and 4 materials** (about 115 coins a day, small next to orders and the train).
+* v0.42.0: five days, as the new "Daily bonus!" window says ("Play 5 days in a row to get the main reward"). A full cycle pays **560 coins, 2 gems and
+  2 materials** (about 112 coins a day, small next to orders and the train).
 * If the barn is full, a material is paid as coins instead (2× its sell price).
 
 ## Achievements (Milestone 7 step 2, `Data/Achievements`, Goals button)
@@ -327,7 +332,7 @@ Long-term goals in 3 tiers. Each tier pays gems when claimed: **2 / 4 / 8 gems**
 | Trusted Trader | orders delivered | 10 / 60 / 250 |
 | Freight Master | train crates loaded | 10 / 50 / 200 |
 | Town Planner | town buildings owned (not fields, decorations or the Town Hall/station) | 5 / 12 / 25 |
-| Land Owner | plots of land bought | 2 / 8 / 20 |
+| Land Owner | plots of land bought | 8 / 32 / 80 (v0.43.4: 4× for the smaller plots) |
 | Rising Star | level reached | 5 / 10 / 15 |
 
 * Counters are per kind, so a new achievement of an existing kind sees the progress already made.
@@ -372,7 +377,7 @@ unlocked **repeatable** task fills the slot. A one-off "Build X" task is skipped
 | guide_build_bakery | Build a Bakery | 1 | 40 coins, 5 XP |
 | guide_bake_bread | Make 2 Bread | 1 | 30 coins, 4 XP |
 | guide_deliver_orders | Deliver 2 orders | 1 | 40 coins, 5 XP |
-| guide_build_barn | Build a Barn | 1 | 40 coins, 5 XP |
+| guide_build_barn | Build a Barn | 1 | 40 coins, 5 XP (skipped now: every town already owns a Barn) |
 | guide_harvest_corn | Harvest 6 Corn | 2 | 30 coins, 4 XP |
 | guide_build_silo | Build a Silo | 3 | 40 coins, 5 XP |
 | guide_build_feed_mill / chicken_coop | Build it | 4 / 5 | 60 coins, 8 XP, 1 gem |

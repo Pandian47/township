@@ -5,41 +5,35 @@ using TMPro;
 
 namespace TownBuilder
 {
+    /// <summary>One stored item in the Barn window: its picture and how many there are. Tapping it opens the sell card.</summary>
     public sealed class BarnItemView : MonoBehaviour
     {
         [SerializeField] private Image icon;
-        [SerializeField] private TMP_Text nameText;
-        [SerializeField] private TMP_Text priceText;
-        [SerializeField] private Button sellOneButton;
-        [SerializeField] private Button sellAllButton;
-        [SerializeField] private TMP_Text sellAllLabel;
+        [SerializeField] private TMP_Text amountText;
+        [SerializeField] private Button button;
 
         private string _itemId;
-        private Action<string> _sellOne;
-        private Action<string> _sellAll;
+        private Action<string> _onTap;
 
-        private void Awake()
-        {
-            sellOneButton.onClick.AddListener(() => _sellOne?.Invoke(_itemId));
-            sellAllButton.onClick.AddListener(() => _sellAll?.Invoke(_itemId));
-        }
+        public string ItemId => _itemId;
+        public int Amount { get; private set; }
+        public string AmountLabel => amountText.text;
+        public Sprite Icon => icon.sprite;
 
-        public void Show(string itemId, ItemDefinition item, int amount, Action<string> sellOne, Action<string> sellAll)
+        private void Awake() => button.onClick.AddListener(() => _onTap?.Invoke(_itemId));
+
+        public void Show(string itemId, ItemDefinition item, int amount, Action<string> onTap)
         {
             _itemId = itemId;
-            _sellOne = sellOne;
-            _sellAll = sellAll;
-
+            _onTap = onTap;
+            Amount = amount;
             icon.sprite = item != null ? item.Icon : null;
             icon.enabled = icon.sprite != null;
             icon.preserveAspect = true;
-            nameText.text = item != null ? item.DisplayName : itemId;
-
-            bool sellable = item != null && item.CanBeSold;
-            priceText.text = sellable ? $"x{amount}  ·  {item.SellPrice} coins each" : $"x{amount}  ·  can't be sold";
-            sellOneButton.interactable = sellable;
-            sellAllButton.interactable = sellable;
-            sellAllLabel.text = sellable ? $"Sell all\n+{(long)item.SellPrice * amount:N0}" : "Sell all";
+            amountText.text = amount.ToString("N0");
         }
+
+        /// <summary>Tests: presses the item like a finger would.</summary>
+        public void Tap() => button.onClick.Invoke();
     }
 }

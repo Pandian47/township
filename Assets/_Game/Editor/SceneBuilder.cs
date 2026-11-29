@@ -278,10 +278,19 @@ namespace TownBuilder.EditorTools
             var buildingsRoot = Go("Buildings", world.transform);
             Go("Crops", world.transform);
             Go("Decorations", world.transform);
-            Go("Characters", world.transform);
+            var characters = Go("Characters", world.transform);
+            BuildStreetDog(characters.transform, isoGrid, road);
+            // v0.43.2: pebbles, rocks, flowers and dirt patches scattered on the grass (only where it is plain and empty).
+            Go("GroundDetails", world.transform).AddComponent<GroundDetails>().EditorConfigure(sceneController, ground, new[] { road, water, rail, farm },
+                GrassFieldArt.LoadDetails(GrassFieldArt.PebbleNames), GrassFieldArt.LoadDetails(GrassFieldArt.RockNames),
+                GrassFieldArt.LoadDetails(GrassFieldArt.FlowerNames), GrassFieldArt.LoadDetails(GrassFieldArt.DirtNames));
             var lockedLand = CreateTilemap("LockedLandTilemap", gridGo.transform, -1);
             lockedLand.GetComponent<TilemapRenderer>().sortingLayerName = SortingLayers.GroundOverlay;
             var landSigns = Go("LandSigns", world.transform);
+            // v0.43.4: dashed plot outlines (edit mode), over the locked-land shading.
+            var plotGrid = CreateTilemap("PlotGridTilemap", gridGo.transform, 1);
+            plotGrid.GetComponent<TilemapRenderer>().sortingLayerName = SortingLayers.GroundOverlay;
+            plotGrid.gameObject.SetActive(false);
             var highlightsGo = Go("FootprintHighlights", world.transform);
             var highlighter = highlightsGo.AddComponent<FootprintHighlighter>();
             Wire(highlighter, ("grid", isoGrid), ("cellSprite", art.CellHighlight));
@@ -349,7 +358,13 @@ namespace TownBuilder.EditorTools
             var land = Go("LandController", systems.transform).AddComponent<LandController>();
             Wire(land, ("grid", isoGrid), ("placement", placement), ("lockedTilemap", lockedLand), ("signsRoot", landSigns.transform),
                 ("lockedTile", AssetDatabase.LoadAssetAtPath<TileBase>(PlaceholderArtGenerator.TileAssetPath(PlaceholderArtGenerator.LockedTileName))),
-                ("saleSign", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.SaleSignPath)));
+                ("saleSign", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.SaleSignPath)), ("plotGridTilemap", plotGrid));
+            WireArray(land, "plotEdgeSprites", GrassFieldArt.LoadPlotEdges());
+            // v0.43.6: wild forest on land not bought yet (cleared plot by plot as land is bought).
+            var forestKinds = ((LockedForest.Kind[])System.Enum.GetValues(typeof(LockedForest.Kind)))
+                .Select(k => new LockedForest.KindSprites { kind = k, seasons = ForestArt.Load(ForestArt.Kinds[(int)k]) }).ToArray();
+            Go("LockedForest", world.transform).AddComponent<LockedForest>().EditorConfigure(sceneController, land, ground,
+                new[] { road, water, rail, farm }, forestKinds);
             Wire(train, ("buildings", buildingController),
                 ("lockIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath)));
             Wire(truck, ("buildings", buildingController),
@@ -504,6 +519,43 @@ namespace TownBuilder.EditorTools
                       $"water cells={waterCells.Count}, road cells={roadCells.Count}, ground has (0,0): {ground.HasTile(Vector3Int.zero)}");
         }
 
+        // v0.43.0: the animated dog. v0.43.1: it runs along the starter street (road row y = 16) in front of the Town Hall, up to
+        // DogRunCells each way from DogCell, sitting down and turning round at each end. Change these, or the Dog object's StreetDog
+        // and SpriteSheetAnimator in the Inspector, to move or tune it.
+        public static readonly Vector2Int DogCell = new Vector2Int(19, 16);
+        public const float DogSideOffsetCells = -0.42f;
+        public const int DogRunCells = 8;
+        public const float DogFramesPerSecond = 24f;
+        public const float DogPlaybackSpeed = 1f;
+        public const float DogScale = 1f;
+        public const float DogRunSpeed = 0f; // 0 = matched to the legs (measured stride × frame rate)
+        public const float DogSitSeconds = 2.5f;
+
+        private static void BuildStreetDog(Transform parent, IsoGrid grid, Tilemap road)
+        {
+            var animation = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.Dog.AnimationPath);
+            if (animation == null || animation.Frames.Count == 0)
+            {
+                Debug.LogWarning($"[SceneBuilder] No dog animation at {CharacterSheetImporter.Dog.AnimationPath}: run TownBuilder > Art > Import Character Sprite Sheets first. The town is built without the dog.");
+                return;
+            }
+
+            var go = Go("Dog", parent);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sortingLayerName = SortingLayers.Objects; // depth-sorted with buildings and townsfolk by its feet (the pivot)
+            sr.spriteSortPoint = SpriteSortPoint.Pivot;
+            sr.sprite = animation.Frames[0];
+            var animator = go.AddComponent<SpriteSheetAnimator>();
+            animator.Configure(animation, CharacterSheetImporter.DogSequence, DogFramesPerSecond, DogPlaybackSpeed, DogScale, mirror: false);
+            var dog = go.AddComponent<StreetDog>();
+            dog.Configure(grid, road, DogCell, DogSideOffsetCells, DogRunCells, DogRunSpeed, DogSitSeconds);
+            // Where it starts (sitting on its home cell), so the scene shows it there before Play.
+            Vector2 p = (Vector2)grid.CellCenterWorld(new TownBuilder.Domain.GridCoord(DogCell.x, DogCell.y)) + grid.AxisY * DogSideOffsetCells;
+            go.transform.position = new Vector3(p.x, p.y, 0f);
+        }
+
+        public const string BuildButtonArtPath = "Assets/_Game/Art/UI/Hud/UI_BuildButton.png";
+
         private static Tilemap CreateTilemap(string name, Transform parent, int order)
         {
             var go = Go(name, parent);
@@ -569,8 +621,27 @@ namespace TownBuilder.EditorTools
             AddImage(goalsBadge, Red, raycast: false);
             var goalsBadgeText = Label(goalsBadge, "Text", "1", 30, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
             var ordersButton = MakeButton(nav, "OrdersButton", "Orders", new Vector2(220, 120), new Color(0.55f, 0.35f, 0.7f));
-            var barnButton = MakeButton(nav, "BarnButton", "Barn", new Vector2(200, 120), new Color(0.62f, 0.38f, 0.25f));
-            var buildButton = MakeButton(nav, "BuildButton", "Build", new Vector2(260, 120), Green, 48);
+            // v0.43.3: the Build button is a picture (cream tile with a hard hat, Sources/build.png through the art importer), no text.
+            // Without the picture it stays the green "Build" button.
+            var buildSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BuildButtonArtPath);
+            Button buildButton;
+            if (buildSprite != null)
+            {
+                var buildRect = MakeRect("BuildButton", nav, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 140));
+                Prefer(buildRect, 150, 140);
+                var buildImage = buildRect.gameObject.AddComponent<Image>();
+                buildImage.sprite = buildSprite;
+                buildImage.preserveAspect = true;
+                buildButton = buildRect.gameObject.AddComponent<Button>();
+                buildButton.targetGraphic = buildImage;
+                var buildColors = buildButton.colors;
+                buildColors.pressedColor = new Color(0.88f, 0.88f, 0.88f, 1f);
+                buildButton.colors = buildColors;
+            }
+            else
+            {
+                buildButton = MakeButton(nav, "BuildButton", "Build", new Vector2(260, 120), Green, 48);
+            }
 
             // --- Placement bar
             var placementBar = MakeRect("PlacementActionBar", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(1400, 160));
@@ -660,7 +731,6 @@ namespace TownBuilder.EditorTools
                 ("ordersPanel", ordersPanel),
                 ("ordersButton", ordersButton),
                 ("levelUpDialog", levelUp),
-                ("barnButton", barnButton),
                 ("barnPillButton", barnPillButton),
                 ("toast", toast),
                 ("topBar", topBar),
@@ -949,57 +1019,114 @@ namespace TownBuilder.EditorTools
             return panel;
         }
 
+        // Daily bonus window (v0.42.0). The positions below are in pixels of the supplied window picture (Sources/daily-rewards/reward-bg.png);
+        // the imported (trimmed) window starts at (DailyOriginX, DailyOriginY) in that picture and is drawn DailyScale times as big.
+        private const float DailyOriginX = 192f, DailyOriginY = 32f, DailyWidth = 1310f, DailyHeight = 837f, DailyScale = 1.07f;
+        private const string DailyArt = "Assets/_Game/Art/UI/Daily/";
+
         private static DailyRewardDialog BuildDailyRewardDialog(Transform canvas)
         {
+            Sprite Load(string file)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(DailyArt + file);
+                if (sprite == null) throw new System.InvalidOperationException($"Missing {DailyArt}{file}: import Sources/daily-rewards through TownBuilder > Art > Import AI Art Folder first.");
+                return sprite;
+            }
+
+            var windowSprite = Load("PH_UI_RewardWindow.png");
+            var sceneSprite = Load("PH_UI_RewardScene.png");
+            var cardSprite = Load("PH_UI_RewardCard.png");
+            var todaySprite = Load("PH_UI_RewardToday.png");
+            var tickSprite = Load("PH_UI_RewardTick.png");
+            var lockedSprite = Load("PH_UI_RewardLocked.png");
+            var closeSprite = Load("PH_UI_RewardClose.png");
+            var chestSprite = Load("PH_UI_RewardChest.png");
+            var claimSprite = Load("PH_UI_RewardClaim.png");
+
+            float S(float v) => v * DailyScale;
+            var topLeft = new Vector2(0f, 1f);
+            RectTransform At(Transform parent, string name, float x, float y, float w, float h) =>
+                MakeRect(name, parent, topLeft, topLeft, topLeft, new Vector2(S(x), -S(y)), new Vector2(S(w), S(h)));
+            Image Picture(RectTransform rt, Sprite sprite)
+            {
+                var img = rt.gameObject.AddComponent<Image>();
+                img.sprite = sprite;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                return img;
+            }
+
             var container = Stretch("DailyRewardDialog", canvas);
             var root = Stretch("Root", container);
             AddImage(root, Dim, rounded: false);
-            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560, 720));
-            AddImage(window, new Color(1f, 0.95f, 0.75f));
+            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(S(DailyWidth), S(DailyHeight)));
 
-            Label(MakeRect("Title", window, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(-60, 90)),
-                "Text", "Daily reward", 70, TextAnchor.MiddleCenter, new Color(0.85f, 0.45f, 0.1f), FontStyle.Bold);
-            Label(MakeRect("Subtitle", window, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -114), new Vector2(-60, 50)),
-                "Text", "Come back every day for a bigger reward. Missing a day starts over at day 1.", 32, TextAnchor.MiddleCenter, Ink);
+            // The scene picture goes first: the window picture has a see-through hole (x 233..1462, y 212..829) that shows it, and its
+            // frame hides the picture's edges, so the picture is a little bigger than the hole.
+            const float holeX = 233f, holeY = 212f, holeW = 1230f, holeH = 618f, overlap = 6f;
+            float sceneW = holeW + 2f * overlap, sceneH = sceneW * sceneSprite.rect.height / sceneSprite.rect.width;
+            Picture(At(window, "Scene", holeX - overlap - DailyOriginX, holeY + holeH * 0.5f - sceneH * 0.5f - DailyOriginY, sceneW, sceneH), sceneSprite);
+            Picture(Stretch("Frame", window), windowSprite);
 
-            var row = MakeRect("Days", window, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -180), new Vector2(1460, 300));
-            HRow(row, 14, TextAnchor.MiddleCenter);
-            var backs = new Image[7];
-            var days = new TMP_Text[7];
-            var icons = new Image[7];
-            var amounts = new TMP_Text[7];
-            for (int i = 0; i < 7; i++)
+            var backs = new Image[5];
+            var days = new TMP_Text[5];
+            var icons = new Image[5];
+            var amounts = new TMP_Text[5];
+            var ticks = new GameObject[5];
+            var ribbons = new GameObject[5];
+            var plates = new GameObject[5];
+            var claims = new Button[5];
+            var brown = new Color(0.52f, 0.36f, 0.22f);
+            for (int i = 0; i < 5; i++)
             {
-                var card = MakeRect($"Day{i + 1}", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(196, 300));
-                Prefer(card, 196, 300);
-                backs[i] = AddImage(card, Color.white, raycast: false);
-                days[i] = Label(MakeRect("Day", card, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(-10, 44)),
-                    "Text", $"Day {i + 1}", 28, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-                var iconRect = MakeRect("Icon", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(110, 110));
-                icons[i] = iconRect.gameObject.AddComponent<Image>();
-                icons[i].preserveAspect = true;
-                icons[i].raycastTarget = false;
-                amounts[i] = Label(MakeRect("Amount", card, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(-10, 110)),
-                    "Text", "", 25, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+                const float cardW = 265f, cardH = 258f;
+                var card = At(window, $"Day{i + 1}", 250f + 235f * i - DailyOriginX, 563f - DailyOriginY, cardW, cardH);
+                backs[i] = Picture(card, cardSprite);
+                days[i] = Label(At(card, "Day", 36f, 12f, 200f, 44f), "Text", $"Day {i + 1}", 32, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+                icons[i] = Picture(At(card, "Icon", 95f, 50f, 80f, 80f), null);
+                amounts[i] = Label(At(card, "Amount", 36f, 128f, 200f, 60f), "Text", "", 24, TextAnchor.UpperCenter, brown, FontStyle.Bold);
+                ticks[i] = Picture(At(card, "Tick", 80f, 80f, 112f, 90f), tickSprite).gameObject;
+                plates[i] = Picture(At(card, "Locked", 36f, 196f, 200f, 71f), lockedSprite).gameObject;
+                ribbons[i] = Picture(At(card, "TodayRibbon", 17f, -36f, 230f, 72f), todaySprite).gameObject;
+                // The Claim button is the picture itself ("CLAIM" is drawn into it); it hangs a little below the card like the reference.
+                var claimRect = At(card, "ClaimButton", 46f, 190f, 180f, 83f);
+                var claimImage = claimRect.gameObject.AddComponent<Image>();
+                claimImage.sprite = claimSprite;
+                claimImage.preserveAspect = true;
+                var claim = claimRect.gameObject.AddComponent<Button>();
+                claim.targetGraphic = claimImage;
+                claims[i] = claim;
             }
 
-            var claim = MakeButton(window, "ClaimButton", "Claim", new Vector2(460, 120), Green, out var claimLabel, 44);
-            var claimRect = (RectTransform)claim.transform;
-            claimRect.anchorMin = claimRect.anchorMax = claimRect.pivot = new Vector2(0.5f, 0f);
-            claimRect.anchoredPosition = new Vector2(0, 50);
-            var close = MakeButton(window, "CloseButton", "X", new Vector2(90, 90), Red, 44);
+            // The close button covers the one drawn into the window picture (centre (1409, 118), 68 px across).
+            var close = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            close.layer = LayerMask.NameToLayer("UI");
             var closeRect = (RectTransform)close.transform;
-            closeRect.anchorMin = closeRect.anchorMax = closeRect.pivot = new Vector2(1f, 1f);
-            closeRect.anchoredPosition = new Vector2(-20, -20);
+            closeRect.SetParent(window, false);
+            closeRect.anchorMin = closeRect.anchorMax = topLeft;
+            closeRect.pivot = new Vector2(0.5f, 0.5f);
+            closeRect.sizeDelta = new Vector2(S(74f), S(74f));
+            closeRect.anchoredPosition = new Vector2(S(1409f - DailyOriginX), -S(118f - DailyOriginY));
+            var closeImage = close.GetComponent<Image>();
+            closeImage.sprite = closeSprite;
+            closeImage.preserveAspect = true;
+            var closeButton = close.GetComponent<Button>();
+            closeButton.targetGraphic = closeImage;
 
             var dialog = container.gameObject.AddComponent<DailyRewardDialog>();
-            Wire(dialog, ("dialogRoot", root.gameObject), ("claimButton", claim), ("claimLabel", claimLabel), ("closeButton", close),
+            Wire(dialog, ("dialogRoot", root.gameObject), ("closeButton", closeButton),
                 ("coinSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
-                ("gemSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.GemIconPath)));
+                ("gemSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.GemIconPath)),
+                ("chestSprite", chestSprite));
             WireArray(dialog, "cardBackgrounds", backs);
             WireArray(dialog, "dayTexts", days);
             WireArray(dialog, "icons", icons);
             WireArray(dialog, "amountTexts", amounts);
+            WireArray(dialog, "ticks", ticks);
+            WireArray(dialog, "todayRibbons", ribbons);
+            WireArray(dialog, "lockedPlates", plates);
+            WireArray(dialog, "claimButtons", claims);
             root.gameObject.SetActive(false);
             return dialog;
         }
@@ -1030,69 +1157,155 @@ namespace TownBuilder.EditorTools
             return dialog;
         }
 
+        // Barn window (v0.42.0). Positions are in pixels of the imported window picture (1500 x 1078): the items show through its
+        // see-through hole, the capacity sits in its bottom slot, the Upgrade button overlaps the slot's right end.
+        private const float BarnScale = 0.88f;
+        private const string BarnArt = "Assets/_Game/Art/UI/Barn/";
+
         private static BarnPanel BuildBarnPanel(Transform canvas)
         {
+            Sprite Load(string file)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BarnArt + file);
+                if (sprite == null) throw new System.InvalidOperationException($"Missing {BarnArt}{file}: import Sources/modal/barn through TownBuilder > Art > Import AI Art Folder first.");
+                return sprite;
+            }
+
+            var windowSprite = Load("PH_UI_BarnWindow.png");
+            var upgradeSprite = Load("PH_UI_BarnUpgrade.png");
+            var closeSprite = Load("PH_UI_BarnClose.png");
+
+            float S(float v) => v * BarnScale;
+            var topLeft = new Vector2(0f, 1f);
+            RectTransform At(Transform parent, string name, float x, float y, float w, float h) =>
+                MakeRect(name, parent, topLeft, topLeft, topLeft, new Vector2(S(x), -S(y)), new Vector2(S(w), S(h)));
+            var brown = new Color(0.50f, 0.25f, 0.12f);
+
             var container = Stretch("BarnPanel", canvas);
             var root = Stretch("Root", container);
             AddImage(root, Dim, rounded: false);
+            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(S(1500f), S(1078f)));
 
-            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1640, 820));
-            AddImage(window, PanelColor);
+            // The cream panel the items sit on (the frame's hole is see-through).
+            AddImage(At(window, "Backing", 30f, 256f, 1440f, 640f), new Color(1f, 0.97f, 0.88f), raycast: false);
 
-            var titleRect = MakeRect("Title", window, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(-80, 80));
-            var title = Label(titleRect, "Text", "Barn", 54, TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
-
-            var close = MakeButton(window, "CloseButton", "X", new Vector2(90, 90), Red, 44);
-            var closeRect = (RectTransform)close.transform;
-            closeRect.anchorMin = closeRect.anchorMax = closeRect.pivot = new Vector2(1f, 1f);
-            closeRect.anchoredPosition = new Vector2(-20, -16);
-
-            // Items grid
-            var items = MakeRect("Items", window, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            items.offsetMin = new Vector2(30, 170);
-            items.offsetMax = new Vector2(-30, -120);
-            var grid = items.gameObject.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(360, 250);
-            grid.spacing = new Vector2(20, 20);
+            // Items: a scrolling grid under the frame (the frame hides what scrolls past the hole's edges).
+            var items = At(window, "Items", 34f, 260f, 1432f, 632f);
+            var itemsHit = items.gameObject.AddComponent<Image>();
+            itemsHit.color = new Color(0f, 0f, 0f, 0f);
+            items.gameObject.AddComponent<RectMask2D>();
+            var content = MakeRect("Content", items, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            var grid = content.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(S(1432f / 6f), S(214f));
+            grid.spacing = new Vector2(0f, S(6f));
+            grid.padding = new RectOffset(0, 0, Mathf.RoundToInt(S(18f)), Mathf.RoundToInt(S(18f)));
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             grid.childAlignment = TextAnchor.UpperLeft;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 6;
+            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = items.gameObject.AddComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = items;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
 
-            var template = MakeRect("ItemTemplate", items, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 250));
-            AddImage(template, Color.white);
-            var iconRect = MakeRect("Icon", template, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12, -10), new Vector2(110, 100));
+            // Item cell template: the picture with its amount under it.
+            var template = MakeRect("ItemTemplate", content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(S(1432f / 6f), S(214f)));
+            var templateImage = template.gameObject.AddComponent<Image>();
+            templateImage.color = new Color(0f, 0f, 0f, 0f);
+            var cellButton = template.gameObject.AddComponent<Button>();
+            cellButton.targetGraphic = templateImage;
+            cellButton.transition = Selectable.Transition.None;
+            var iconRect = MakeRect("Icon", template, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -S(8f)), new Vector2(S(140f), S(140f)));
             var icon = iconRect.gameObject.AddComponent<Image>();
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            var nameRect = MakeRect("Name", template, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(124, -14), new Vector2(-134, 50));
-            var nameText = Label(nameRect, "Text", "Item x0", 32, TextAnchor.MiddleLeft, Ink, FontStyle.Bold);
-            var priceRect = MakeRect("Price", template, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(124, -62), new Vector2(-134, 62));
-            var priceText = Label(priceRect, "Text", "0 coins each", 24, TextAnchor.MiddleLeft, Ink);
-
-            var buttons = MakeRect("Buttons", template, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(-24, 110));
-            HRow(buttons, 12, TextAnchor.MiddleCenter);
-            var sellOne = MakeButton(buttons, "SellOneButton", "Sell 1", new Vector2(140, 100), Blue, 30);
-            var sellAll = MakeButton(buttons, "SellAllButton", "Sell all", new Vector2(180, 100), Green, out var sellAllLabel, 28);
-
+            var amountRect = MakeRect("Amount", template, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, S(2f)), new Vector2(0, S(64f)));
+            var amountText = Label(amountRect, "Text", "0", 46, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            amountText.raycastTarget = false;
             var itemView = template.gameObject.AddComponent<BarnItemView>();
-            Wire(itemView, ("icon", icon), ("nameText", nameText), ("priceText", priceText), ("sellOneButton", sellOne),
-                ("sellAllButton", sellAll), ("sellAllLabel", sellAllLabel));
+            Wire(itemView, ("icon", icon), ("amountText", amountText), ("button", cellButton));
             template.gameObject.SetActive(false);
 
-            var emptyRect = MakeRect("Empty", window, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1200, 120));
-            var empty = Label(emptyRect, "Text", "Your barn is empty.\nHarvest crops to fill it.", 40, TextAnchor.MiddleCenter, new Color(0.4f, 0.4f, 0.4f));
+            var emptyRect = At(window, "Empty", 134f, 480f, 1232f, 200f);
+            var empty = Label(emptyRect, "Text", "Your barn is empty.\nHarvest crops to fill it.", 44, TextAnchor.MiddleCenter, new Color(0.55f, 0.42f, 0.3f), FontStyle.Bold);
 
-            // Footer: expansion
-            var expand = MakeButton(window, "ExpandButton", "Expand", new Vector2(420, 120), new Color(0.62f, 0.38f, 0.25f), out var expandLabel, 34);
-            var expandRect = (RectTransform)expand.transform;
-            expandRect.anchorMin = expandRect.anchorMax = expandRect.pivot = new Vector2(1f, 0f);
-            expandRect.anchoredPosition = new Vector2(-30, 26);
-            var hintRect = MakeRect("Hint", window, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(30, 26), new Vector2(-520, 120));
-            Label(hintRect, "Text", "Sell crops for coins. Build a Barn (+50) or Silo (+30), or expand here for more space.",
-                30, TextAnchor.MiddleLeft, new Color(0.35f, 0.35f, 0.35f));
+            // The frame on top.
+            var frame = Stretch("Frame", window);
+            var frameImage = frame.gameObject.AddComponent<Image>();
+            frameImage.sprite = windowSprite;
+            frameImage.preserveAspect = true;
+            frameImage.raycastTarget = false;
+
+            Label(At(window, "Title", 300f, 62f, 900f, 120f), "Text", "Barn", 84, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+
+            // Capacity (left of the Upgrade button, in the bottom slot) and the cost note under it.
+            var capacity = Label(At(window, "Capacity", 280f, 936f, 600f, 52f), "Text", "Capacity: 0/0", 44, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            capacity.richText = true;
+            capacity.textWrappingMode = TextWrappingModes.NoWrap;
+            var note = Label(At(window, "UpgradeNote", 280f, 984f, 600f, 34f), "Text", "", 26, TextAnchor.MiddleCenter, new Color(0.6f, 0.4f, 0.25f), FontStyle.Bold);
+
+            var upgradeRect = At(window, "ExpandButton", 889f, 918f, 340f, 112f);
+            var upgradeImage = upgradeRect.gameObject.AddComponent<Image>();
+            upgradeImage.sprite = upgradeSprite;
+            upgradeImage.preserveAspect = true;
+            var upgrade = upgradeRect.gameObject.AddComponent<Button>();
+            upgrade.targetGraphic = upgradeImage;
+            var upgradeColors = upgrade.colors;
+            upgradeColors.disabledColor = new Color(0.62f, 0.62f, 0.62f, 1f);
+            upgrade.colors = upgradeColors;
+
+            var closeRect = At(window, "CloseButton", 1376f, 28f, 100f, 100f);
+            var closeImage = closeRect.gameObject.AddComponent<Image>();
+            closeImage.sprite = closeSprite;
+            closeImage.preserveAspect = true;
+            var close = closeRect.gameObject.AddComponent<Button>();
+            close.targetGraphic = closeImage;
+
+            // The sell card: opens over the window when an item is tapped.
+            var detail = Stretch("Detail", root); // over the whole screen, so its dimming has no square corners
+            var backdropImage = detail.gameObject.AddComponent<Image>();
+            backdropImage.color = new Color(0f, 0f, 0f, 0.40f);
+            var backdrop = detail.gameObject.AddComponent<Button>();
+            backdrop.targetGraphic = backdropImage;
+            backdrop.transition = Selectable.Transition.None;
+            var card = MakeRect("Card", detail, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, S(20f)), new Vector2(S(640f), S(560f)));
+            AddImage(card, new Color(1f, 0.95f, 0.8f));
+            var cardBlock = card.gameObject.AddComponent<Button>(); // absorbs taps on the card so they do not close it
+            cardBlock.targetGraphic = card.GetComponent<Image>();
+            cardBlock.transition = Selectable.Transition.None;
+            var detailIconRect = MakeRect("Icon", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -S(28f)), new Vector2(S(190f), S(190f)));
+            var detailIcon = detailIconRect.gameObject.AddComponent<Image>();
+            detailIcon.preserveAspect = true;
+            detailIcon.raycastTarget = false;
+            var detailName = Label(MakeRect("Name", card, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -S(228f)), new Vector2(-S(40f), S(70f))),
+                "Text", "Item", 54, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            var detailInfo = Label(MakeRect("Info", card, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -S(296f)), new Vector2(-S(40f), S(56f))),
+                "Text", "x0", 34, TextAnchor.MiddleCenter, new Color(0.45f, 0.32f, 0.2f), FontStyle.Bold);
+            var sellRow = MakeRect("Buttons", card, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, S(28f)), new Vector2(-S(40f), S(130f)));
+            HRow(sellRow, 16, TextAnchor.MiddleCenter);
+            var sellOne = MakeButton(sellRow, "SellOneButton", "Sell 1", new Vector2(S(250f), S(120f)), Blue, 38);
+            var sellAll = MakeButton(sellRow, "SellAllButton", "Sell all", new Vector2(S(290f), S(120f)), Green, out var sellAllLabel, 34);
+            var detailCloseRect = MakeRect("CloseButton", card, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-S(12f), -S(12f)), new Vector2(S(80f), S(80f)));
+            var detailCloseImage = detailCloseRect.gameObject.AddComponent<Image>();
+            detailCloseImage.sprite = closeSprite;
+            detailCloseImage.preserveAspect = true;
+            var detailClose = detailCloseRect.gameObject.AddComponent<Button>();
+            detailClose.targetGraphic = detailCloseImage;
 
             var panel = container.gameObject.AddComponent<BarnPanel>();
-            Wire(panel, ("panelRoot", root.gameObject), ("titleText", title), ("itemsParent", items), ("itemTemplate", itemView),
-                ("emptyText", empty), ("expandButton", expand), ("expandLabel", expandLabel), ("closeButton", close));
+            Wire(panel, ("panelRoot", root.gameObject), ("capacityText", capacity), ("upgradeNote", note), ("scroll", scroll),
+                ("itemsParent", content), ("itemTemplate", itemView), ("emptyText", empty), ("expandButton", upgrade), ("closeButton", close),
+                ("detailRoot", detail.gameObject), ("detailBackdrop", backdrop), ("detailClose", detailClose), ("detailIcon", detailIcon),
+                ("detailName", detailName), ("detailInfo", detailInfo), ("detailSellOne", sellOne), ("detailSellAll", sellAll),
+                ("detailSellAllLabel", sellAllLabel));
+            detail.gameObject.SetActive(false);
             root.gameObject.SetActive(false);
             return panel;
         }

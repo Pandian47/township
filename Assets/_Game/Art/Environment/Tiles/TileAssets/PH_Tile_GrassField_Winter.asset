@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 559c14f9d96002d488f1301057cd6842, type: 3}
+  m_Name: PH_Tile_GrassField_Winter
+  m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.PatternTile
+  size: 4
+  sprites:
+  - {fileID: -422723842, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 920308932, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -624652591, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 33421748, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 1760311291, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 862378993, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 2104192277, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 334957219, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -956841059, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -1334214028, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -493619259, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -357289115, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 826499153, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: 181766336, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -495359559, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}
+  - {fileID: -2110790132, guid: 8a9764dab9ba25743bb9d6f4378d7eff, type: 3}

@@ -156,6 +156,36 @@ namespace TownBuilder.Domain
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Save conversion (v0.43.4, plots went from 6 to 3 cells): the plots of this size that lie wholly inside land owned
+        /// as plots of <paramref name="oldSize"/>. When the old size is a multiple of the new one, nothing is gained or lost.
+        /// </summary>
+        public List<PlotCoord> PlotsInside(IEnumerable<PlotCoord> oldOwned, int oldSize)
+        {
+            oldSize = Math.Max(1, oldSize);
+            var cells = new HashSet<GridCoord>();
+            foreach (var o in oldOwned)
+                for (int dx = 0; dx < oldSize; dx++)
+                for (int dy = 0; dy < oldSize; dy++)
+                    cells.Add(new GridCoord(Bounds.MinX + o.X * oldSize + dx, Bounds.MinY + o.Y * oldSize + dy));
+
+            var result = new List<PlotCoord>();
+            for (int y = 0; y < Rows; y++)
+            for (int x = 0; x < Columns; x++)
+            {
+                var p = new PlotCoord(x, y);
+                var origin = PlotOrigin(p);
+                var size = PlotCells(p);
+                bool all = size.X > 0 && size.Y > 0;
+                for (int dx = 0; dx < size.X && all; dx++)
+                for (int dy = 0; dy < size.Y && all; dy++)
+                    all = cells.Contains(new GridCoord(origin.X + dx, origin.Y + dy));
+                if (all) result.Add(p);
+            }
+
+            return result;
+        }
+
         private static int FloorDiv(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
     }
 }

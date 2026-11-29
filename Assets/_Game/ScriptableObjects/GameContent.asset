@@ -98,6 +98,8 @@ MonoBehaviour:
     origin: {x: 10, y: 18}
   - building: {fileID: 11400000, guid: 4320e060de920324c9d88dd8c23db95a, type: 2}
     origin: {x: 8, y: 10}
+  - building: {fileID: 11400000, guid: 1acd822bbedee1a48b720f7812e85e04, type: 2}
+    origin: {x: 12, y: 21}
   baseStorageCapacity: 50
   storageExpansionCapacity: 25
   storageExpansionBaseCost: 200
@@ -203,37 +205,37 @@ MonoBehaviour:
     gems: 0
     material: {fileID: 0}
     materialAmount: 0
-  - coins: 0
-    gems: 0
-    material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
-    materialAmount: 2
-  - coins: 200
-    gems: 0
+  - coins: 250
+    gems: 2
     material: {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
     materialAmount: 1
-  - coins: 300
-    gems: 2
-    material: {fileID: 0}
-    materialAmount: 0
-  landPlotSize: 6
-  landStartMin: {x: 2, y: 2}
-  landStartMax: {x: 3, y: 3}
+  landPlotSize: 3
+  landStartMin: {x: 4, y: 4}
+  landStartMax: {x: 7, y: 7}
   landTiers:
   - unlockLevel: 3
-    coins: 400
+    coins: 100
     materials:
     - material: {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
-      amount: 2
+      amount: 1
+  - unlockLevel: 3
+    coins: 120
+    materials:
     - material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
       amount: 1
   - unlockLevel: 9
-    coins: 1200
+    coins: 300
     materials:
     - material: {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
-      amount: 3
+      amount: 1
     - material: {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
-      amount: 2
+      amount: 1
+  - unlockLevel: 9
+    coins: 320
+    materials:
+    - material: {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
+      amount: 1
     - material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
-      amount: 2
+      amount: 1
   soundLibrary: {fileID: 11400000, guid: 204402b4592b2d64d93691af848458eb, type: 2}
   adsConfig: {fileID: 11400000, guid: 1e5cb2d5aaa6061439417a7434340494, type: 2}

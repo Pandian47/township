@@ -16,9 +16,9 @@ MonoBehaviour:
   displayName: Land Owner
   kind: 5
   tiers:
-  - goal: 2
-    gems: 2
   - goal: 8
+    gems: 2
+  - goal: 32
     gems: 4
-  - goal: 20
+  - goal: 80
     gems: 8
