@@ -189,7 +189,7 @@ namespace TownBuilder
 
             foreach (var i in _items)
             {
-                bool show = !_land.IsCellUnlocked(i.Cell) && !_signCells.Contains(i.Cell);
+                bool show = !_land.IsCellUnlocked(i.Cell) && !_land.IsCellClearing(i.Cell) && !_signCells.Contains(i.Cell);
                 if (show && _byKind != null && _byKind.TryGetValue(i.Kind, out var set) && set.Length > 0)
                 {
                     var sprite = set[Mathf.Clamp((int)_season, 0, set.Length - 1)] ?? set[0];

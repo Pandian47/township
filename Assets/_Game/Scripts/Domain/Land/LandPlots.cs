@@ -42,6 +42,7 @@ namespace TownBuilder.Domain
     public sealed class LandPlots
     {
         private readonly HashSet<PlotCoord> _owned = new HashSet<PlotCoord>();
+        private readonly Dictionary<PlotCoord, LandClearing> _clearing = new Dictionary<PlotCoord, LandClearing>();
 
         /// <param name="bounds">Cell bounds of the map.</param>
         /// <param name="plotSize">Plot edge length in cells.</param>
@@ -58,6 +59,8 @@ namespace TownBuilder.Domain
         }
 
         public event Action<PlotCoord> PlotBought;
+        /// <summary>A plot finished clearing and is now owned (raised once per plot).</summary>
+        public event Action<LandClearing> ClearingFinished;
         /// <summary>Ownership changed (bought, restored).</summary>
         public event Action Changed;
 
@@ -68,6 +71,21 @@ namespace TownBuilder.Domain
         public PlotCoord StartMin { get; }
         public PlotCoord StartMax { get; }
         public IReadOnlyCollection<PlotCoord> Owned => _owned;
+        /// <summary>Plots bought and being cleared (v0.43.8), each with its own frozen timer.</summary>
+        public IReadOnlyCollection<LandClearing> Clearings => _clearing.Values;
+
+        public bool IsClearing(PlotCoord p) => _clearing.ContainsKey(p);
+
+        public bool IsCellClearing(GridCoord cell) => _clearing.ContainsKey(PlotOf(cell));
+
+        public bool TryGetClearing(PlotCoord p, out LandClearing clearing) => _clearing.TryGetValue(p, out clearing);
+
+        public PlotState StateOf(PlotCoord p, long nowUnixMs)
+        {
+            if (_owned.Contains(p)) return PlotState.Unlocked;
+            if (_clearing.TryGetValue(p, out var c)) return c.IsDue(nowUnixMs) ? PlotState.ClearingCompleted : PlotState.ClearingInProgress;
+            return IsForSale(p) ? PlotState.AvailableForPurchase : PlotState.Locked;
+        }
 
         public bool IsValid(PlotCoord p) => p.X >= 0 && p.Y >= 0 && p.X < Columns && p.Y < Rows;
 
@@ -96,13 +114,15 @@ namespace TownBuilder.Domain
             return Math.Max(dx, dy);
         }
 
-        /// <summary>Not owned yet and next to (sharing an edge with) an owned plot.</summary>
+        /// <summary>Not bought yet and next to (sharing an edge with) land owned or being cleared.</summary>
         public bool IsForSale(PlotCoord p)
         {
-            if (!IsValid(p) || IsOwned(p)) return false;
-            return IsOwned(new PlotCoord(p.X - 1, p.Y)) || IsOwned(new PlotCoord(p.X + 1, p.Y)) ||
-                   IsOwned(new PlotCoord(p.X, p.Y - 1)) || IsOwned(new PlotCoord(p.X, p.Y + 1));
+            if (!IsValid(p) || IsOwned(p) || IsClearing(p)) return false;
+            return Claimed(new PlotCoord(p.X - 1, p.Y)) || Claimed(new PlotCoord(p.X + 1, p.Y)) ||
+                   Claimed(new PlotCoord(p.X, p.Y - 1)) || Claimed(new PlotCoord(p.X, p.Y + 1));
         }
+
+        private bool Claimed(PlotCoord p) => _owned.Contains(p) || _clearing.ContainsKey(p);
 
         public IEnumerable<PlotCoord> PlotsForSale()
         {
@@ -112,6 +132,56 @@ namespace TownBuilder.Domain
                 var p = new PlotCoord(x, y);
                 if (IsForSale(p)) yield return p;
             }
+        }
+
+        /// <summary>
+        /// Buys a plot that must be cleared first (v0.43.8): it is claimed now (the price is paid once, by the caller), and owned
+        /// when its timer runs out (<see cref="CompleteDue"/>). Nothing can be built on it until then.
+        /// </summary>
+        public bool BuyWithClearing(PlotCoord p, LandClearing clearing)
+        {
+            if (clearing == null || !clearing.Plot.Equals(p) || !IsForSale(p)) return false;
+            _clearing[p] = clearing;
+            PlotBought?.Invoke(p);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Hands over every plot whose clearing time is up. Safe to call any number of times (each plot completes once).</summary>
+        public List<LandClearing> CompleteDue(long nowUnixMs)
+        {
+            var done = new List<LandClearing>();
+            foreach (var c in _clearing.Values)
+                if (c.IsDue(nowUnixMs)) done.Add(c);
+            foreach (var c in done) Finish(c);
+            if (done.Count > 0) Changed?.Invoke();
+            return done;
+        }
+
+        /// <summary>Finishes one clearing now (gems paid by the caller). False if the plot is not being cleared.</summary>
+        public bool FinishNow(PlotCoord p)
+        {
+            if (!_clearing.TryGetValue(p, out var c)) return false;
+            Finish(c);
+            Changed?.Invoke();
+            return true;
+        }
+
+        private void Finish(LandClearing c)
+        {
+            _clearing.Remove(c.Plot);
+            _owned.Add(c.Plot);
+            ClearingFinished?.Invoke(c);
+        }
+
+        /// <summary>Restores the plots being cleared (load). Plots already owned or off the map are skipped.</summary>
+        public void RestoreClearings(IEnumerable<LandClearing> clearings)
+        {
+            _clearing.Clear();
+            if (clearings != null)
+                foreach (var c in clearings)
+                    if (c != null && IsValid(c.Plot) && !_owned.Contains(c.Plot)) _clearing[c.Plot] = c;
+            Changed?.Invoke();
         }
 
         /// <summary>Marks a plot as owned. Costs are checked and paid by the caller.</summary>

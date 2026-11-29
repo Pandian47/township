@@ -69,15 +69,20 @@ namespace TownBuilder.Tests
             Assert.IsTrue(controller.TryBuy(plot));
             Assert.AreEqual(coins - tier.coins, scene.Wallet.Coins);
             foreach (var m in tier.materials) Assert.AreEqual(0, scene.Inventory.Count(m.material.Id), $"{m.material.Id} spent");
-            Assert.IsTrue(land.IsOwned(plot));
-            Assert.AreEqual(PlacementResult.Valid, scene.Town.CanPlace(cell, cottage.FootprintSize), "can build on the new land");
+            // v0.43.8: bought land is cleared first: not usable yet, a timer frozen at purchase.
+            Assert.IsFalse(land.IsOwned(plot));
+            Assert.IsTrue(land.TryGetClearing(plot, out var clearing));
+            Assert.AreEqual(PlotState.ClearingInProgress, land.StateOf(plot, controller.NowUnixMs));
+            Assert.Greater(clearing.DurationMs, 0);
+            Assert.AreEqual(PlacementResult.LockedLand, scene.Town.CanPlace(cell, cottage.FootprintSize), "nothing on land being cleared");
+            Assert.IsFalse(controller.TryBuy(plot), "can't buy it twice");
             Assert.AreEqual(land.PlotsForSale().Count(), controller.SignCount, "signs updated");
             Assert.IsTrue(scene.Tasks.Board.Completed.Contains("guide_buy_land") ||
                           scene.Tasks.Board.Slots.Any(t => t != null && t.Spec.Id == "guide_buy_land" && t.IsComplete) ||
                           scene.Tasks.Board.Slots.All(t => t == null || t.Spec.Id != "guide_buy_land"),
                 "buy-land task counted when it was on the board");
 
-            // Restart: still owned.
+            // Restart: still being cleared, same frozen timer.
             scene.SaveNow();
             Object.DestroyImmediate(GameRoot.Current.gameObject);
             yield return null;
@@ -87,8 +92,19 @@ namespace TownBuilder.Tests
             Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
             yield return LoadTown();
             scene = Object.FindAnyObjectByType<TownSceneController>();
+            controller = scene.LandController;
+            Assert.IsTrue(scene.Land.TryGetClearing(plot, out var restored), "clearing survives a restart");
+            Assert.AreEqual(clearing.StartUnixMs, restored.StartUnixMs);
+            Assert.AreEqual(clearing.DurationMs, restored.DurationMs);
+
+            // Finish with gems: owned, XP once, buildable.
+            long xp = scene.Progress.Xp;
+            scene.Wallet.AddGems(controller.GemCostToFinish(plot));
+            Assert.IsTrue(controller.FinishWithGems(plot));
             Assert.IsTrue(scene.Land.IsOwned(plot));
-            Assert.AreEqual(PlacementResult.Valid, scene.Town.CanPlace(cell, cottage.FootprintSize));
+            Assert.Greater(scene.Progress.Xp, xp - 1, "XP for clearing (or a level-up)");
+            Assert.IsFalse(controller.FinishWithGems(plot), "only once");
+            Assert.AreEqual(PlacementResult.Valid, scene.Town.CanPlace(cell, cottage.FootprintSize), "can build on the cleared land");
         }
 
         [UnityTest]

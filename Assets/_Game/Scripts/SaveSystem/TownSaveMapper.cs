@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TownBuilder.Domain;
@@ -195,6 +196,7 @@ namespace TownBuilder
             if (save.land.ownedPlots.Count == 0)
             {
                 land.InitializeDefault(occupied);
+                RestoreClearings(save, land);
                 return;
             }
 
@@ -205,6 +207,26 @@ namespace TownBuilder
             if (save.land.plotSize > 0 && save.land.plotSize != land.PlotSize) owned = land.PlotsInside(owned, save.land.plotSize);
             foreach (var cell in occupied) owned.Add(land.PlotOf(cell));
             land.Restore(owned);
+            RestoreClearings(save, land);
+        }
+
+        /// <summary>Clearing timers (v0.43.8): restored with their frozen start and duration, so time passed offline counts.</summary>
+        private static void RestoreClearings(SaveData save, LandPlots land)
+        {
+            var list = new List<LandClearing>();
+            if (save.land.clearing != null)
+            {
+                // Saved with another plot size: the timers can't be mapped; those plots are simply handed over.
+                bool sameSize = save.land.plotSize <= 0 || save.land.plotSize == land.PlotSize;
+                foreach (var c in save.land.clearing)
+                {
+                    if (c == null || !PlotCoord.TryParse(c.plot, out var p)) continue;
+                    if (!Enum.TryParse<PlotDifficulty>(c.difficulty, out var difficulty)) difficulty = PlotDifficulty.Easy;
+                    list.Add(new LandClearing(p, difficulty, c.levelAtPurchase, sameSize ? c.durationMs : 0, c.startUnixMs));
+                }
+            }
+
+            land.RestoreClearings(list);
         }
 
         /// <summary>Restores achievement counters (unknown kinds dropped) and claimed tiers (unknown ids dropped).</summary>
@@ -281,6 +303,14 @@ namespace TownBuilder
             save.land.ownedPlots.Clear();
             foreach (var p in land.Owned) save.land.ownedPlots.Add(p.Id);
             save.land.plotSize = land.PlotSize;
+            save.land.clearing ??= new List<LandClearingSaveData>();
+            save.land.clearing.Clear();
+            foreach (var c in land.Clearings)
+                save.land.clearing.Add(new LandClearingSaveData
+                {
+                    plot = c.Plot.Id, difficulty = c.Difficulty.ToString(), levelAtPurchase = c.LevelAtPurchase,
+                    durationMs = c.DurationMs, startUnixMs = c.StartUnixMs,
+                });
         }
 
         public static void WriteOrders(SaveData save, OrderBoard board)

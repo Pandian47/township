@@ -324,6 +324,7 @@ namespace TownBuilder.EditorTools
             PlaceholderArtGenerator.CreateSeasonArt();
             GrassFieldArt.Generate(); // v0.43.2: flowing grass (all seasons) and the ground details
             ForestArt.Generate();     // v0.43.6: the forest on land not bought yet
+            ClearingSiteArt.Generate(); // v0.43.8: the land-clearing site and its countdown bar
             AppIconTools.EnsureAndApply();
             PlaceholderArtGenerator.EnsureFolder(PlaceholderArtGenerator.UiArtFolder + "/Build");
 
@@ -966,10 +967,10 @@ namespace TownBuilder.EditorTools
             MaterialCost Cost(string id, int amount) => new MaterialCost { material = M(id), amount = amount };
             content.EditorSetLandTiers(new List<LandTier>
             {
-                new LandTier { unlockLevel = 3, coins = 100, materials = new List<MaterialCost> { Cost("planks", 1) } },               // ring 1
-                new LandTier { unlockLevel = 3, coins = 120, materials = new List<MaterialCost> { Cost("nails", 1) } },                // ring 2
-                new LandTier { unlockLevel = 9, coins = 300, materials = new List<MaterialCost> { Cost("planks", 1), Cost("bricks", 1) } }, // ring 3
-                new LandTier { unlockLevel = 9, coins = 320, materials = new List<MaterialCost> { Cost("bricks", 1), Cost("nails", 1) } },  // ring 4 and beyond
+                new LandTier { unlockLevel = 3, coins = 100, clearXp = 5, materials = new List<MaterialCost> { Cost("planks", 1) } },               // ring 1
+                new LandTier { unlockLevel = 3, coins = 120, clearXp = 6, materials = new List<MaterialCost> { Cost("nails", 1) } },                // ring 2
+                new LandTier { unlockLevel = 9, coins = 300, clearXp = 10, materials = new List<MaterialCost> { Cost("planks", 1), Cost("bricks", 1) } }, // ring 3
+                new LandTier { unlockLevel = 9, coins = 320, clearXp = 12, materials = new List<MaterialCost> { Cost("bricks", 1), Cost("nails", 1) } },  // ring 4 and beyond
             });
             EditorUtility.SetDirty(content);
         }

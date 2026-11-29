@@ -100,6 +100,19 @@ namespace TownBuilder.Domain
         public List<string> ownedPlots = new List<string>();
         /// <summary>Plot edge in cells when saved (v2). Land is converted when the game's plot size differs (6 before v0.43.4).</summary>
         public int plotSize;
+        /// <summary>Plots bought and still being cleared (v0.43.8).</summary>
+        public List<LandClearingSaveData> clearing = new List<LandClearingSaveData>();
+    }
+
+    [Serializable]
+    public sealed class LandClearingSaveData
+    {
+        public string plot;
+        /// <summary>PlotDifficulty name.</summary>
+        public string difficulty;
+        public int levelAtPurchase;
+        public long durationMs;
+        public long startUnixMs;
     }
 
     [Serializable]

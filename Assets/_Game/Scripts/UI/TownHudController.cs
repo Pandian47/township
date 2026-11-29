@@ -298,6 +298,18 @@ namespace TownBuilder
             landPanel.Initialize(land);
             land.PlotTapped += landPanel.ShowFor;
             land.Notification += toast.Show;
+            land.ClearingTapped += OnClearingTapped;
+        }
+
+        /// <summary>v0.43.8: a plot being cleared was tapped: time left, and finish now with gems.</summary>
+        private void OnClearingTapped(LandClearing clearing)
+        {
+            if (_land == null || confirmDialog == null) return;
+            long left = clearing.RemainingMs(_land.NowUnixMs);
+            int gems = _land.Rules.GemCost(left);
+            if (gems <= 0) return;
+            confirmDialog.Show($"Workers are clearing this land.\n{ClearingRules.Format(left)} left.\nFinish now for {gems} gems?",
+                $"Finish  {gems} gems", () => _land.FinishWithGems(clearing.Plot));
         }
 
         private void OnDestroy()
@@ -306,6 +318,7 @@ namespace TownBuilder
             {
                 _land.PlotTapped -= landPanel.ShowFor;
                 _land.Notification -= toast.Show;
+                _land.ClearingTapped -= OnClearingTapped;
             }
 
             if (_tasks != null) _tasks.Notification -= toast.Show;

@@ -18,5 +18,7 @@ namespace TownBuilder
         [Min(1)] public int unlockLevel = 1;
         [Min(0)] public int coins;
         public List<MaterialCost> materials = new List<MaterialCost>();
+        [Tooltip("XP when a plot of this ring has been cleared (v0.43.8).")]
+        [Min(0)] public int clearXp = 5;
     }
 }

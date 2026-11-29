@@ -218,11 +218,13 @@ MonoBehaviour:
     materials:
     - material: {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
       amount: 1
+    clearXp: 5
   - unlockLevel: 3
     coins: 120
     materials:
     - material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
       amount: 1
+    clearXp: 5
   - unlockLevel: 9
     coins: 300
     materials:
@@ -230,6 +232,7 @@ MonoBehaviour:
       amount: 1
     - material: {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
       amount: 1
+    clearXp: 5
   - unlockLevel: 9
     coins: 320
     materials:
@@ -237,5 +240,84 @@ MonoBehaviour:
       amount: 1
     - material: {fileID: 11400000, guid: c36eae76314fdb544b1bc36ca3afd419, type: 2}
       amount: 1
+    clearXp: 5
+  landClearing:
+    bands:
+    - minLevel: 1
+      maxLevel: 5
+      minMinutes: 5
+      maxMinutes: 20
+    - minLevel: 6
+      maxLevel: 10
+      minMinutes: 20
+      maxMinutes: 60
+    - minLevel: 11
+      maxLevel: 15
+      minMinutes: 60
+      maxMinutes: 120
+    - minLevel: 16
+      maxLevel: 20
+      minMinutes: 120
+      maxMinutes: 180
+    - minLevel: 21
+      maxLevel: 25
+      minMinutes: 180
+      maxMinutes: 240
+    - minLevel: 26
+      maxLevel: 30
+      minMinutes: 240
+      maxMinutes: 360
+    - minLevel: 31
+      maxLevel: 35
+      minMinutes: 360
+      maxMinutes: 480
+    - minLevel: 36
+      maxLevel: 40
+      minMinutes: 480
+      maxMinutes: 600
+    - minLevel: 41
+      maxLevel: 45
+      minMinutes: 600
+      maxMinutes: 840
+    - minLevel: 46
+      maxLevel: 50
+      minMinutes: 840
+      maxMinutes: 1080
+    - minLevel: 51
+      maxLevel: 55
+      minMinutes: 1080
+      maxMinutes: 1440
+    - minLevel: 56
+      maxLevel: 60
+      minMinutes: 1440
+      maxMinutes: 1800
+    - minLevel: 61
+      maxLevel: 70
+      minMinutes: 1800
+      maxMinutes: 2160
+    - minLevel: 71
+      maxLevel: 80
+      minMinutes: 2160
+      maxMinutes: 2880
+    - minLevel: 81
+      maxLevel: 90
+      minMinutes: 2880
+      maxMinutes: 4320
+    - minLevel: 91
+      maxLevel: 100
+      minMinutes: 4320
+      maxMinutes: 5760
+    - minLevel: 101
+      maxLevel: 120
+      minMinutes: 5760
+      maxMinutes: 7200
+    easy: 1
+    medium: 1.15
+    hard: 1.3
+    mediumFrom: 0.45
+    hardFrom: 0.8
+    roundMinutes: 5
+    maxHours: 120
+    gemsPerHour: 4
   soundLibrary: {fileID: 11400000, guid: 204402b4592b2d64d93691af848458eb, type: 2}
   adsConfig: {fileID: 11400000, guid: 1e5cb2d5aaa6061439417a7434340494, type: 2}

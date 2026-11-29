@@ -31,6 +31,9 @@ namespace TownBuilder
         private Wallet _wallet;
         private PlayerProgress _progress;
         private GameContent _content;
+        private IClock _clock;
+        private ClearingRules _rules;
+        private float _nextCheck;
         private Tile[] _edgeTiles;
 
         public event Action<string> Notification;
@@ -39,10 +42,16 @@ namespace TownBuilder
         public event Action<PlotCoord> PlotTapped;
         public event Action<PlotCoord> Bought;
         public event Action Failed;
+        /// <summary>A plot being cleared was tapped (v0.43.8): show its time left and the finish-now offer.</summary>
+        public event Action<LandClearing> ClearingTapped;
+        /// <summary>A plot finished clearing (its timer ran out, or finished with gems): the XP it gave.</summary>
+        public event Action<LandClearing, int> ClearingCompleted;
 
         public LandPlots Land => _land;
+        public ClearingRules Rules => _rules ??= (_content != null ? _content.LandClearing.ToRules() : ClearingRules.Default);
+        public long NowUnixMs => _clock != null ? _clock.UtcNowUnixMs : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-        public void Initialize(LandPlots land, Inventory inventory, Wallet wallet, PlayerProgress progress, GameContent content)
+        public void Initialize(LandPlots land, Inventory inventory, Wallet wallet, PlayerProgress progress, GameContent content, IClock clock = null)
         {
             Unsubscribe();
             _land = land;
@@ -50,6 +59,8 @@ namespace TownBuilder
             _wallet = wallet;
             _progress = progress;
             _content = content;
+            _clock = clock;
+            _rules = null;
             _land.Changed += Repaint;
             if (placement != null)
             {
@@ -60,6 +71,60 @@ namespace TownBuilder
             Repaint();
             PaintPlotGrid();
             UpdatePlotGrid();
+            CompleteDue(); // time that passed while the game was closed counts
+        }
+
+        private void Update()
+        {
+            if (_land == null || _land.Clearings.Count == 0 || Time.unscaledTime < _nextCheck) return;
+            _nextCheck = Time.unscaledTime + 0.5f;
+            CompleteDue();
+        }
+
+        // ------------------------------------------------------------------ Clearing (v0.43.8)
+
+        /// <summary>How long clearing this plot would take if bought now (frozen once bought).</summary>
+        public long ClearingDurationFor(PlotCoord plot) => Rules.DurationMs(_progress != null ? _progress.Level : 1, DifficultyOf(plot));
+
+        public PlotDifficulty DifficultyOf(PlotCoord plot) => Rules.DifficultyFor(plot, _land.Ring(plot));
+
+        public int GemCostToFinish(PlotCoord plot) =>
+            _land.TryGetClearing(plot, out var c) ? Rules.GemCost(c.RemainingMs(NowUnixMs)) : 0;
+
+        /// <summary>Hands over every plot whose time is up (XP once per plot) and saves.</summary>
+        public void CompleteDue()
+        {
+            if (_land == null) return;
+            var done = _land.CompleteDue(NowUnixMs);
+            foreach (var c in done) Reward(c);
+            if (done.Count > 0) Modified?.Invoke();
+        }
+
+        /// <summary>Finishes a clearing now for gems.</summary>
+        public bool FinishWithGems(PlotCoord plot)
+        {
+            if (!_land.TryGetClearing(plot, out var c)) return false;
+            int cost = Rules.GemCost(c.RemainingMs(NowUnixMs));
+            if (cost > 0 && !_wallet.TrySpendGems(cost))
+            {
+                Notification?.Invoke($"You need {cost} gems.");
+                Failed?.Invoke();
+                return false;
+            }
+
+            if (!_land.FinishNow(plot)) return false;
+            Reward(c);
+            Modified?.Invoke();
+            return true;
+        }
+
+        private void Reward(LandClearing c)
+        {
+            var tier = TierFor(c.Plot);
+            int xp = tier != null ? tier.clearXp : 0;
+            if (xp > 0) _progress?.AddXp(xp);
+            Notification?.Invoke(xp > 0 ? $"The land is cleared!   +{xp} XP" : "The land is cleared!");
+            ClearingCompleted?.Invoke(c, xp);
         }
 
         private void OnDestroy() => Unsubscribe();
@@ -121,8 +186,10 @@ namespace TownBuilder
             _wallet.TrySpendCoins(tier.coins);
             foreach (var m in tier.materials)
                 if (m.material != null) _inventory.TryRemove(m.material.Id, m.amount);
-            _land.Buy(plot);
-            Notification?.Invoke("New land! You can build there now.");
+            // v0.43.8: bought land is cleared first; the time is frozen now (levelling up later doesn't change it).
+            var clearing = new LandClearing(plot, DifficultyOf(plot), _progress != null ? _progress.Level : 1, ClearingDurationFor(plot), NowUnixMs);
+            _land.BuyWithClearing(plot, clearing);
+            Notification?.Invoke($"Clearing the land... ready in {ClearingRules.Format(clearing.DurationMs)}");
             Bought?.Invoke(plot);
             Modified?.Invoke();
             return true;
@@ -134,6 +201,12 @@ namespace TownBuilder
         {
             if (_land == null || !_land.Bounds.Contains(cell) || _land.IsCellUnlocked(cell)) return;
             var plot = _land.PlotOf(cell);
+            if (_land.TryGetClearing(plot, out var clearing))
+            {
+                ClearingTapped?.Invoke(clearing);
+                return;
+            }
+
             if (!_land.IsForSale(plot))
             {
                 Notification?.Invoke("Buy the land next to it first.");

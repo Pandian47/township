@@ -128,6 +128,22 @@ namespace TownBuilder.EditorTools
                     .Select(i => new GridCoord(b.Origin.X + i % b.Size.X, b.Origin.Y + i / b.Size.X)));
                 land.InitializeDefault(occupied);
                 var landController = UnityEngine.Object.FindAnyObjectByType<LandController>();
+                if (hud == HudState.Clearing)
+                {
+                    // v0.43.8: two plots being cleared (one easy, one hard), part-way through.
+                    long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var rules = content.LandClearing.ToRules();
+                    var forSale = land.PlotsForSale().Take(2).ToList();
+                    for (int i = 0; i < forSale.Count; i++)
+                    {
+                        var difficulty = i == 0 ? PlotDifficulty.Easy : PlotDifficulty.Hard;
+                        long duration = rules.DurationMs(i == 0 ? 4 : 14, difficulty);
+                        land.BuyWithClearing(forSale[i], new LandClearing(forSale[i], difficulty, 4, duration, now - duration * (i == 0 ? 3 : 1) / 5));
+                    }
+
+                    _previewClearingNow = now;
+                }
+
                 landController.PreviewPaint(land);
                 UnityEngine.Object.FindAnyObjectByType<LockedForest>()?.Build(land, town, null);
                 landController.PreviewPlotGrid(hud == HudState.Placing);
@@ -144,6 +160,13 @@ namespace TownBuilder.EditorTools
                 var smoke = UnityEngine.Object.FindAnyObjectByType<ChimneySmoke>();
                 foreach (var v in UnityEngine.Object.FindObjectsByType<BuildingView>().Where(v => v.Definition != null && v.Definition.HasChimney))
                     for (int p = 0; p < 4; p++) smoke.Emit(v, 0.12f + p * 0.55f);
+            }
+
+            if (hud == HudState.Clearing)
+            {
+                CaptureClearing(cam, outputPath);
+                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+                return outputPath;
             }
 
             if (hud == HudState.Dog)
@@ -277,7 +300,54 @@ namespace TownBuilder.EditorTools
             return outputPath;
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog }
+        private static long _previewClearingNow;
+
+        /// <summary>Command line (v0.43.8): two land-clearing sites with their countdown bars (still + 2 s of frames) into &lt;-previewOut&gt;.</summary>
+        public static void CaptureClearingFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                Capture(Path.Combine(folder, "Clearing"), HudState.Clearing);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void CaptureClearing(Camera cam, string folder)
+        {
+            var landController = UnityEngine.Object.FindAnyObjectByType<LandController>();
+            var land = landController.Land;
+            var forest = UnityEngine.Object.FindAnyObjectByType<LockedForest>();
+            forest?.Refresh();
+            var sites = UnityEngine.Object.FindAnyObjectByType<LandClearingSites>();
+            var timers = UnityEngine.Object.FindAnyObjectByType<ClearingTimerLayer>();
+            var hudCanvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+            if (hudCanvas != null) AttachCanvas(hudCanvas, cam);
+            sites.PreviewShow(land, 0f);
+            var first = land.Clearings.First();
+            var centre = sites.PlotTop(first.Plot) - new Vector3(0f, 0.75f, 0f);
+            cam.transform.position = new Vector3(centre.x, centre.y + 0.3f, -10f);
+            cam.orthographicSize = 2.4f;
+            Directory.CreateDirectory(folder);
+            for (int k = 0; k < 48; k++)
+            {
+                sites.PreviewShow(land, k / 24f);
+                timers.Refresh(0f);
+                if (k % 2 == 0) Render(cam, Path.Combine(folder, $"frame_{k / 2:000}.png"), 960, 540);
+            }
+
+            sites.PreviewShow(land, 1f);
+            timers.Refresh(0f);
+            Render(cam, Path.Combine(folder, "..", "Clearing_Still.png"));
+        }
+
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog, Clearing }
 
         /// <summary>
         /// Command line (v0.43.0): the street dog's animation at 24 fps, close up, into &lt;-previewOut&gt;/Dog (frame_000.png ...),

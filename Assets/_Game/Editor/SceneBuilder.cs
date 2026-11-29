@@ -397,6 +397,22 @@ namespace TownBuilder.EditorTools
             var canvas = CreateCanvas(uiRoot.transform);
             CreateEventSystem(uiRoot.transform);
             var floatingText = BuildFloatingTextLayer(canvas, cam);
+            // v0.43.8: building sites on plots being cleared, and their countdown bars (behind the panels, like the floating labels).
+            var clearingSites = Go("LandClearingSites", world.transform).AddComponent<LandClearingSites>();
+            clearingSites.EditorConfigure(land, isoGrid, cam, sceneController, floatingText, new LandClearingSites.SiteSprites
+            {
+                truck = ClearingSiteArt.Load("truck"), crane = ClearingSiteArt.Load("crane"), log = ClearingSiteArt.Load("log"),
+                bulldozer = ClearingSiteArt.Load("bulldozer"), worker = ClearingSiteArt.Load("worker"),
+                workerJackhammer = ClearingSiteArt.Load("worker_jackhammer"), barrier = ClearingSiteArt.Load("barrier"),
+                glow = ClearingSiteArt.Load("glow"), sign = ClearingSiteArt.Load("sign"), logPile = ClearingSiteArt.Load("log_pile"),
+                dirt = ClearingSiteArt.Load("dirt"), puff = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.SmokePuffPath),
+                pine = ForestArt.Load("pine_a"), roundTree = ForestArt.Load("tree_round_a"), rock = ForestArt.Load("rock"),
+            });
+            var timerRect = Stretch("ClearingTimerLayer", canvas.transform);
+            timerRect.SetSiblingIndex(floatingText.transform.GetSiblingIndex() + 1);
+            timerRect.gameObject.AddComponent<ClearingTimerLayer>().EditorConfigure(land, clearingSites, cam,
+                ClearingSiteArt.Load("bar"), ClearingSiteArt.Load("clock"), UIFontAsset,
+                AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.UIFontOutlineMaterialPath));
             var hud = BuildTownHud(canvas);
             Wire(effects,
                 ("buildings", buildingController),

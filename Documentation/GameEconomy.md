@@ -299,6 +299,27 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 | 4 (and beyond, to the map edge) | 9 | 320 coins + 1 Bricks + 1 Nails |
 
 * While a building is placed or moved (edit mode) dashed lines outline the plots not bought yet (v0.43.5: owned land has no lines).
+* **Clearing (v0.43.8).** A bought plot is not usable at once: workers clear it first (a building site with a countdown bar).
+  The price is paid once, at purchase. Time = base time for the player's level × the plot's difficulty, rounded to the nearest
+  5 minutes, at most 120 h, frozen at purchase (levelling up later doesn't change it). Several plots can clear at once, each
+  with its own timer; the timers run on UTC, also while the game is closed. When done: the site goes, the plot is yours, and
+  you get the ring's clearing XP (5 / 6 / 10 / 12). Tap a site to finish it for gems (4 gems per hour left, at least 1).
+  Land next to a plot being cleared can already be bought. All numbers: `GameContent → Land clearing`.
+
+| Level | Base time | | Level | Base time |
+|---|---|---|---|---|
+| 1–5 | 5–20 min | | 46–50 | 14–18 h |
+| 6–10 | 20–60 min | | 51–55 | 18–24 h |
+| 11–15 | 1–2 h | | 56–60 | 24–30 h |
+| 16–20 | 2–3 h | | 61–70 | 30–36 h |
+| 21–25 | 3–4 h | | 71–80 | 36–48 h |
+| 26–30 | 4–6 h | | 81–90 | 48–72 h |
+| 31–35 | 6–8 h | | 91–100 | 72–96 h |
+| 36–40 | 8–10 h | | 101+ | 96–120 h |
+| 41–45 | 10–14 h | | | |
+
+  Difficulty: Easy ×1.0, Medium ×1.15, Hard ×1.3, the same for a plot every time (its own fixed roll plus 0.12 per ring
+  beyond the first; Medium from 0.45, Hard from 0.8). Harder sites show more rocks and trees.
 * Saves made with 6×6 plots (save v1) are converted when loaded: every old plot becomes the four new plots on the same ground.
 * Buildings can only be placed or moved onto owned land. Saves from before land existed keep the start area plus every
   plot that has a building on it.

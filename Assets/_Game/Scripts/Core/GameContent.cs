@@ -120,6 +120,8 @@ namespace TownBuilder
         [SerializeField] private Vector2Int landStartMax = new Vector2Int(7, 7);
         [Tooltip("Price per ring around the start area: element 0 = ring 1 (touching it). Outer rings use the last entry.")]
         [SerializeField] private List<LandTier> landTiers = new List<LandTier>();
+        [Tooltip("v0.43.8: how long bought land takes to clear (by level and plot difficulty) and the finish-now price.")]
+        [SerializeField] private LandClearingSettings landClearing = new LandClearingSettings();
 
         [Header("Audio")]
         [SerializeField] private SoundLibrary soundLibrary;
@@ -174,6 +176,7 @@ namespace TownBuilder
         public void EditorSetDailyRewards(List<DailyRewardEntry> list) => dailyRewards = list;
 
         public int LandPlotSize => landPlotSize;
+        public LandClearingSettings LandClearing => landClearing ??= new LandClearingSettings();
         public Vector2Int LandStartMin => landStartMin;
         public Vector2Int LandStartMax => landStartMax;
         public IReadOnlyList<LandTier> LandTiers => landTiers;

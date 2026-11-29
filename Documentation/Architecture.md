@@ -596,6 +596,26 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * The locked-land overlay is now a light plain tint (no hatching). Tests: `ForestArtTests`, `LockedForestFlowTests`.
 * Device check: about a thousand sprites on a new map (one atlas, so they batch); watch the frame rate on low-end phones.
 
+## 6g6w. Land clearing after purchase (v0.43.8)
+
+* Rules: `Domain/Land/LandClearing.cs` — `PlotState` (Locked, AvailableForPurchase, ClearingInProgress, ClearingCompleted,
+  Unlocked), `LandClearing` (plot, difficulty, level at purchase, duration, start; completion = start + duration),
+  `ClearingRules` (level bands, difficulty, rounding/cap, gem price, "1D 12H" format). `LandPlots.BuyWithClearing`,
+  `CompleteDue(now)` (idempotent, `ClearingFinished` once per plot), `FinishNow`, `RestoreClearings`. Cells of a plot being
+  cleared are not unlocked, so nothing can be built, farmed, paved or decorated there. Tests: `LandClearingTests`.
+* Settings: `GameContent.landClearing` (`Land/LandClearingSettings`); XP per ring in `LandTier.clearXp`.
+* Save: `LandSaveData.clearing` (plot, difficulty, level, duration, start). Remaining = max(0, end − UTC now): offline time counts.
+* `LandController`: buying starts the clearing (time frozen), checks twice a second and on load (`CompleteDue` → XP, toast,
+  `ClearingCompleted`, save), `FinishWithGems`; tapping a site raises `ClearingTapped` → the HUD's confirm dialog.
+* `World/LandClearingSites`: the building site per plot (truck + crane + log, bulldozer, workers incl. jackhammer, barriers with
+  blinking lamps, sign, log pile, dirt, last trees/rocks; more on harder plots), looping motion, paused off screen, dust puffs +
+  "Land cleared!" when done. Art: `Editor/ClearingSiteArt` → `PH_ClearingSite.png` (TownBuilder > Art > Redraw Clearing Site).
+* `UI/ClearingTimerLayer`: a pooled countdown bar per site (dark track, blue masked fill eased to the real progress, golden
+  clock, outlined white time), nudged apart when bars overlap. `LockedForest` hides on plots being cleared.
+* Preview: `PreviewCapture.CaptureClearingFromCommandLine -previewOut Logs` → `Logs/Clearing_Still.png` + `Logs/Clearing/`.
+  Tests: `LandClearingFlowTests` (two at once, level-up, finish with gems), `LandFlowTests` (buy, restart, finish).
+* Not done: server time (the game is offline-first, so the device clock is trusted, as for every other timer).
+
 ## 6h0. Game font
 
 UI text uses **Fredoka SemiBold** (`Fonts/Fredoka-SemiBold SDF.asset`, a dynamic TMP font asset made by

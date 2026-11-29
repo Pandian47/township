@@ -156,7 +156,7 @@ namespace TownBuilder
             placement.Initialize(_town, _wallet, _progress, _context.Content);
             if (landController != null)
             {
-                landController.Initialize(_land, _inventory, _wallet, _progress, content);
+                landController.Initialize(_land, _inventory, _wallet, _progress, content, _context.Clock);
                 landController.Modified += ScheduleSave;
             }
             placement.TownModified += ScheduleSave;
