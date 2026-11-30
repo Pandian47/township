@@ -221,6 +221,25 @@ namespace TownBuilder.Domain
             return true;
         }
 
+        /// <summary>
+        /// v0.45.2: hands over one plot whose clearing time is up, when the player taps it (<see cref="PlotState.ClearingCompleted"/>
+        /// waits for this). False while the timer still runs or if the plot is not being cleared.
+        /// </summary>
+        public bool Collect(PlotCoord p, long nowUnixMs)
+        {
+            if (!_clearing.TryGetValue(p, out var c) || !c.IsDue(nowUnixMs)) return false;
+            Finish(c);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Plots whose clearing time is up, waiting to be tapped (v0.45.2).</summary>
+        public IEnumerable<PlotCoord> ReadyToCollect(long nowUnixMs)
+        {
+            foreach (var c in _clearing.Values)
+                if (c.IsDue(nowUnixMs)) yield return c.Plot;
+        }
+
         private void Finish(LandClearing c)
         {
             _clearing.Remove(c.Plot);

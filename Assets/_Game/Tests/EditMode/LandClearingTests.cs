@@ -127,6 +127,22 @@ namespace TownBuilder.Tests
         }
 
         [Test]
+        public void Collect_OnlyWhenTheTimeIsUp_AndOnce()
+        {
+            var land = Land();
+            var plot = land.PlotsForSale().First();
+            land.BuyWithClearing(plot, new LandClearing(plot, PlotDifficulty.Easy, 1, 10 * Min, 0));
+            Assert.IsFalse(land.Collect(plot, 9 * Min), "still clearing");
+            Assert.IsEmpty(land.ReadyToCollect(9 * Min).ToList());
+            Assert.AreEqual(PlotState.ClearingCompleted, land.StateOf(plot, 10 * Min), "time up: waiting for a tap");
+            Assert.AreEqual(new[] { plot }, land.ReadyToCollect(10 * Min).ToList());
+            Assert.IsTrue(land.IsClearing(plot), "nothing is handed over by itself");
+            Assert.IsTrue(land.Collect(plot, 10 * Min));
+            Assert.IsTrue(land.IsOwned(plot));
+            Assert.IsFalse(land.Collect(plot, 11 * Min), "only once");
+        }
+
+        [Test]
         public void OfflineTime_Counts_AndFinishNowUnlocks()
         {
             var land = Land();

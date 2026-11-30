@@ -96,6 +96,27 @@ namespace TownBuilder.Tests
             scene.Wallet.TrySpendGems(gems);
             Assert.IsFalse(controller.FinishWithGems(plots[1]));
             Assert.IsTrue(land.IsClearing(plots[1]));
+
+            // v0.45.2: when the time is up the land is NOT handed over by itself: a "!" bubble waits for a tap.
+            long now = controller.NowUnixMs;
+            land.RestoreClearings(new[] { new LandClearing(plots[1], PlotDifficulty.Easy, 1, 1_000, now - 5_000) });
+            float wait = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < wait) yield return null; // the controller checks twice a second
+            Assert.IsTrue(land.IsClearing(plots[1]), "still waiting: not cleared automatically");
+            Assert.IsFalse(land.IsOwned(plots[1]));
+            Assert.IsTrue(controller.IsReadyToCollect(plots[1]));
+            Assert.IsTrue(sites.HasSite(plots[1]), "the site stays until tapped");
+            Assert.IsTrue(timers.ShowsReady(plots[1]), "the bar gives way to the ! bubble");
+
+            long xp = scene.Progress.Xp;
+            timers.TapBubble(plots[1]);
+            yield return null;
+            Assert.IsTrue(land.IsOwned(plots[1]), "tapping hands it over");
+            Assert.IsFalse(sites.HasSite(plots[1]));
+            Assert.Greater(sites.ActivePuffs, 0, "dust as it clears");
+            Assert.AreEqual(0, timers.Count);
+            Assert.GreaterOrEqual(scene.Progress.Xp, xp, "clearing XP");
+            Assert.IsFalse(controller.Collect(plots[1]), "only once");
         }
     }
 }

@@ -642,6 +642,24 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zg. Starter roads only on starter land (v0.45.3)
+
+* `SceneBuilder.IsStarterRoad(x, y, content)` keeps the starter streets only where `IsStarterLand` is true: the start plots
+  (`GameContent.LandStartMin/Max`) and the reserved railway-side plots. Plots for sale (the forest) get no road; the player lays
+  roads there with the Roads tool after buying them. The turn from the tunnel is now at column 11 (the tunnel mouth, railway
+  side). Saved road edits sit on top of the scene map, so old saves need no migration (a starter road on a plot bought
+  earlier disappears and can be redrawn). Tests: `StarterRoadTests`, `MountainSceneryTests`.
+
+## 6g6zf. Tap to finish cleared land (v0.45.2)
+
+* A plot whose clearing time runs out is no longer handed over by itself: it stays in `PlotState.ClearingCompleted` with its
+  site still working, and `ClearingTimerLayer` swaps the countdown for a bobbing white bubble with a yellow "!" (a button).
+  Tapping the bubble or the plot calls `LandController.Collect` → `LandPlots.Collect` (only when due, once): the plot is owned,
+  the site goes in a puff of dust, "Land cleared! +XP" floats up and the XP icons fly to the XP bar (`RewardFlyer`).
+  `LandController.CheckReady` (load and twice a second) raises `ClearingReady` once per plot. Finish-with-gems still hands
+  over at once. No save change: a ready plot is still a saved clearing. Preview: `Logs/Clearing_Ready.png`
+  (`CaptureClearingFromCommandLine`). Tests: `LandClearingTests.Collect_OnlyWhenTheTimeIsUp_AndOnce`, `LandClearingFlowTests`.
+
 ## 6g6ze. Loading screen (v0.45.0)
 
 * Owner picture `Sources/loading_screen.png` (1920 x 1080 farm scene with a blank wooden sign) is copied as drawn by

@@ -34,6 +34,7 @@ namespace TownBuilder
         private IClock _clock;
         private ClearingRules _rules;
         private float _nextCheck;
+        private readonly HashSet<PlotCoord> _announcedReady = new HashSet<PlotCoord>();
         private Tile[] _edgeTiles;
 
         public event Action<string> Notification;
@@ -44,8 +45,10 @@ namespace TownBuilder
         public event Action Failed;
         /// <summary>A plot being cleared was tapped (v0.43.8): show its time left and the finish-now offer.</summary>
         public event Action<LandClearing> ClearingTapped;
-        /// <summary>A plot finished clearing (its timer ran out, or finished with gems): the XP it gave.</summary>
+        /// <summary>A plot was handed over (tapped when ready, or finished with gems): the XP it gave.</summary>
         public event Action<LandClearing, int> ClearingCompleted;
+        /// <summary>v0.45.2: a plot's clearing time ran out; it now waits to be tapped.</summary>
+        public event Action<PlotCoord> ClearingReady;
 
         public LandPlots Land => _land;
         public GameContent Content => _content;
@@ -72,7 +75,8 @@ namespace TownBuilder
             Repaint();
             PaintPlotGrid();
             UpdatePlotGrid();
-            CompleteDue(); // time that passed while the game was closed counts
+            _announcedReady.Clear();
+            CheckReady(); // time that passed while the game was closed counts: those plots wait to be tapped
             AssignPrices();
         }
 
@@ -80,7 +84,7 @@ namespace TownBuilder
         {
             if (_land == null || _land.Clearings.Count == 0 || Time.unscaledTime < _nextCheck) return;
             _nextCheck = Time.unscaledTime + 0.5f;
-            CompleteDue();
+            CheckReady();
         }
 
         // ------------------------------------------------------------------ Clearing (v0.43.8)
@@ -93,7 +97,29 @@ namespace TownBuilder
         public int GemCostToFinish(PlotCoord plot) =>
             _land.TryGetClearing(plot, out var c) ? Rules.GemCost(c.RemainingMs(NowUnixMs)) : 0;
 
-        /// <summary>Hands over every plot whose time is up (XP once per plot) and saves.</summary>
+        /// <summary>v0.45.2: announces plots whose time just ran out (once each). They are handed over only when tapped.</summary>
+        public void CheckReady()
+        {
+            if (_land == null) return;
+            foreach (var plot in _land.ReadyToCollect(NowUnixMs))
+                if (_announcedReady.Add(plot)) ClearingReady?.Invoke(plot);
+        }
+
+        /// <summary>True when a plot's clearing time is up and it waits to be tapped.</summary>
+        public bool IsReadyToCollect(PlotCoord plot) => _land != null && _land.StateOf(plot, NowUnixMs) == PlotState.ClearingCompleted;
+
+        /// <summary>v0.45.2: the player tapped a ready plot: it is handed over (dust, XP) and saved. False if it is not ready.</summary>
+        public bool Collect(PlotCoord plot)
+        {
+            if (_land == null || !_land.TryGetClearing(plot, out var c) || !_land.Collect(plot, NowUnixMs)) return false;
+            _announcedReady.Remove(plot);
+            Reward(c);
+            AssignPrices();
+            Modified?.Invoke();
+            return true;
+        }
+
+        /// <summary>Hands over every plot whose time is up (XP once per plot) and saves. Tools and tests only: in play, ready plots wait to be tapped.</summary>
         public void CompleteDue()
         {
             if (_land == null) return;
@@ -297,6 +323,7 @@ namespace TownBuilder
             var plot = _land.PlotOf(cell);
             if (_land.TryGetClearing(plot, out var clearing))
             {
+                if (Collect(plot)) return; // v0.45.2: time is up: tapping hands it over
                 ClearingTapped?.Invoke(clearing);
                 return;
             }

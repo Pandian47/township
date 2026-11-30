@@ -12,6 +12,8 @@ namespace TownBuilder
     /// "32M 15S", "59S"). Each plot has its own bar and its own timer; bars that would overlap on screen are nudged apart.
     /// Lives on a full-screen RectTransform at the back of the HUD canvas, like the floating labels. The text changes only
     /// when the shown value changes; the fill eases smoothly.
+    /// v0.45.2: when the time is up the bar gives way to a bobbing white bubble with a "!" that waits for a tap; tapping it (or
+    /// the plot) hands the land over.
     /// </summary>
     public sealed class ClearingTimerLayer : MonoBehaviour
     {
@@ -24,6 +26,7 @@ namespace TownBuilder
         [SerializeField] private Material fontMaterial;
         [SerializeField] private Vector2 barSize = new Vector2(250f, 54f);
         [SerializeField] private float clockSize = 78f;
+        [SerializeField] private Vector2 bubbleSize = new Vector2(92f, 100f);
 
         private sealed class Timer
         {
@@ -31,6 +34,9 @@ namespace TownBuilder
             public RectTransform Root;
             public RectTransform FillMask;
             public TMP_Text Text;
+            public GameObject Bar;
+            public RectTransform Bubble;
+            public bool Ready;
             public string Shown;
             public float Fill = -1f;
         }
@@ -48,6 +54,17 @@ namespace TownBuilder
 
         /// <summary>The fill shown for a plot, 0..1 (tests), or -1.</summary>
         public float FillFor(PlotCoord plot) => _timers.TryGetValue(plot, out var t) ? t.Fill : -1f;
+
+        /// <summary>True when a plot shows the "!" bubble (time up, waiting for a tap) (tests).</summary>
+        public bool ShowsReady(PlotCoord plot) => _timers.TryGetValue(plot, out var t) && t.Ready && t.Bubble.gameObject.activeSelf;
+
+        /// <summary>Taps a plot's bubble (tests).</summary>
+        public void TapBubble(PlotCoord plot)
+        {
+            if (_timers.TryGetValue(plot, out var t)) t.Bubble.GetComponent<Button>().onClick.Invoke();
+        }
+
+        private float _clock;
 
         private void LateUpdate() => Refresh(Time.unscaledDeltaTime);
 
@@ -78,6 +95,7 @@ namespace TownBuilder
             if (cam == null) return;
             var uiCamera = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
             long now = landController.NowUnixMs;
+            _clock += dt;
             _order.Clear();
             foreach (var c in land.Clearings)
             {
@@ -86,6 +104,25 @@ namespace TownBuilder
                 Vector2 screen = cam.WorldToScreenPoint(world);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, screen, uiCamera, out var local);
                 t.Root.anchoredPosition = local;
+
+                bool ready = c.IsDue(now);
+                if (ready != t.Ready)
+                {
+                    t.Ready = ready;
+                    t.Bar.SetActive(!ready);
+                    t.Bubble.gameObject.SetActive(ready);
+                }
+
+                if (ready)
+                {
+                    // Bobs up and down and breathes a little, so it catches the eye.
+                    float phase = _clock * 3.2f + c.Plot.X * 0.7f + c.Plot.Y * 1.3f;
+                    t.Bubble.anchoredPosition = new Vector2(0f, 26f + Mathf.Sin(phase) * 9f);
+                    float pulse = 1f + Mathf.Sin(phase * 2f) * 0.035f;
+                    t.Bubble.localScale = new Vector3(pulse, pulse, 1f);
+                    _order.Add(t);
+                    continue;
+                }
 
                 string text = ClearingRules.Format(c.RemainingMs(now));
                 if (t.Shown != text)
@@ -125,6 +162,9 @@ namespace TownBuilder
             t.Plot = plot;
             t.Shown = null;
             t.Fill = -1f;
+            t.Ready = false;
+            t.Bar.SetActive(true);
+            t.Bubble.gameObject.SetActive(false);
             t.Root.gameObject.SetActive(true);
             t.Root.name = $"ClearingTimer_{plot.Id}";
             return t;
@@ -135,13 +175,17 @@ namespace TownBuilder
             var root = new GameObject("ClearingTimer", typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(transform, false);
             root.sizeDelta = barSize;
+            var barGo = new GameObject("Bar", typeof(RectTransform));
+            var barRoot = (RectTransform)barGo.transform;
+            barRoot.SetParent(root, false);
+            Stretch(barRoot);
 
             // Track (dark, see-through), fill (blue, revealed left to right by a mask so the round ends stay round).
-            var track = Img("Track", root, barSprite, new Color(0.08f, 0.12f, 0.2f, 0.72f));
+            var track = Img("Track", barRoot, barSprite, new Color(0.08f, 0.12f, 0.2f, 0.72f));
             Stretch(track.rectTransform);
             var maskGo = new GameObject("FillMask", typeof(RectTransform), typeof(RectMask2D));
             var mask = maskGo.GetComponent<RectTransform>();
-            mask.SetParent(root, false);
+            mask.SetParent(barRoot, false);
             mask.anchorMin = mask.anchorMax = mask.pivot = new Vector2(0f, 0.5f);
             mask.anchoredPosition = Vector2.zero;
             mask.sizeDelta = new Vector2(0f, barSize.y);
@@ -157,7 +201,7 @@ namespace TownBuilder
             sr.offsetMax = new Vector2(-10f, 0f);
 
             // Clock on the left, overlapping the bar.
-            var clock = Img("Clock", root, clockSprite, Color.white);
+            var clock = Img("Clock", barRoot, clockSprite, Color.white);
             clock.preserveAspect = true;
             var cr = clock.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(0f, 0.5f);
@@ -167,7 +211,7 @@ namespace TownBuilder
             // Time: white, bold, dark outline.
             var textGo = new GameObject("Time", typeof(RectTransform));
             var tr = textGo.GetComponent<RectTransform>();
-            tr.SetParent(root, false);
+            tr.SetParent(barRoot, false);
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
             tr.offsetMin = new Vector2(clockSize * 0.5f + 4f, 0f);
@@ -182,7 +226,66 @@ namespace TownBuilder
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.NoWrap;
 
-            return new Timer { Root = root, FillMask = mask, Text = text };
+            var bubble = CreateBubble(root);
+            bubble.GetComponent<Button>().onClick.AddListener(() =>
+            {
+                foreach (var pair in _timers)
+                    if (pair.Value.Bubble == bubble) { landController.Collect(pair.Key); break; }
+            });
+            return new Timer { Root = root, FillMask = mask, Text = text, Bar = barGo, Bubble = bubble };
+        }
+
+        /// <summary>The "ready" bubble: a dark rim, a white body with a small tail pointing down at the site, and a bold yellow "!".</summary>
+        private RectTransform CreateBubble(RectTransform root)
+        {
+            var go = new GameObject("ReadyBubble", typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(root, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = bubbleSize;
+
+            var tailRim = Img("TailRim", rt, null, new Color(0.36f, 0.24f, 0.14f));
+            var tr = tailRim.rectTransform;
+            tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0f);
+            tr.sizeDelta = new Vector2(30f, 30f);
+            tr.anchoredPosition = new Vector2(0f, 2f);
+            tr.localRotation = Quaternion.Euler(0f, 0f, 45f);
+
+            var rim = Img("Rim", rt, barSprite, new Color(0.36f, 0.24f, 0.14f));
+            Stretch(rim.rectTransform);
+            rim.raycastTarget = true;
+            var body = Img("Body", rt, barSprite, new Color(1f, 0.99f, 0.95f));
+            Stretch(body.rectTransform);
+            body.rectTransform.offsetMin = new Vector2(6f, 6f);
+            body.rectTransform.offsetMax = new Vector2(-6f, -6f);
+            var tail = Img("Tail", rt, null, new Color(1f, 0.99f, 0.95f));
+            var tl = tail.rectTransform;
+            tl.anchorMin = tl.anchorMax = new Vector2(0.5f, 0f);
+            tl.sizeDelta = new Vector2(20f, 20f);
+            tl.anchoredPosition = new Vector2(0f, 7f);
+            tl.localRotation = Quaternion.Euler(0f, 0f, 45f);
+
+            var markGo = new GameObject("Mark", typeof(RectTransform));
+            var mr = (RectTransform)markGo.transform;
+            mr.SetParent(rt, false);
+            Stretch(mr);
+            mr.offsetMin = new Vector2(0f, 4f);
+            var mark = markGo.AddComponent<TextMeshProUGUI>();
+            mark.font = font != null ? font : TMP_Settings.defaultFontAsset;
+            if (fontMaterial != null) mark.fontSharedMaterial = fontMaterial;
+            mark.text = "!";
+            mark.fontSize = 76f;
+            mark.fontStyle = FontStyles.Bold;
+            mark.alignment = TextAlignmentOptions.Center;
+            mark.color = new Color(1f, 0.8f, 0.1f);
+            mark.raycastTarget = false;
+
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = rim;
+            button.transition = Selectable.Transition.None;
+            go.SetActive(false);
+            return rt;
         }
 
         private static Image Img(string name, Transform parent, Sprite sprite, Color color)

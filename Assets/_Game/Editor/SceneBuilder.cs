@@ -596,17 +596,38 @@ namespace TownBuilder.EditorTools
         /// under the mountain to the map edge. Cells under the mountain have no road tile (a landmark can't stand on road); the
         /// picture's own tunnel and road pieces join the two ends.
         /// </summary>
-        public static bool IsStarterRoad(int x, int y)
+        public static bool IsStarterRoad(int x, int y) => IsStarterRoad(x, y, AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath));
+
+        /// <summary>
+        /// v0.45.3: the starter roads lie only on land the player starts with (the start plots) and on the fixed railway side
+        /// (reserved plots). Plots for sale (the forest) have no road; once bought, the player lays roads there with the Roads tool.
+        /// The turn from the tunnel is at column 11, on the railway side, so no road cell falls in a plot for sale.
+        /// </summary>
+        public static bool IsStarterRoad(int x, int y, GameContent content)
         {
             var m = ProjectSetup.MountainOrigin;
             int tunnelRow = m.y + ProjectSetup.MountainSize / 2;
-            const int turnColumn = 12; // one cell clear of the mountain, so the road leaves the tunnel mouth before turning
+            int turnColumn = m.x + ProjectSetup.MountainSize; // right at the tunnel mouth, still on the railway side
             bool underMountain = x >= m.x && x < m.x + ProjectSetup.MountainSize && y >= m.y && y < m.y + ProjectSetup.MountainSize;
             if (underMountain) return false;
-            return (y == 16 && x >= turnColumn && x <= 30)          // main street
-                   || (x == 16 && y >= 16)                          // street up past the Town Hall
-                   || (x == turnColumn && y >= tunnelRow && y <= 16) // the turn down to the tunnel
-                   || (y == tunnelRow && x <= turnColumn);           // through the mountain to the map edge
+            bool route = (y == 16 && x >= turnColumn && x <= 30)          // main street
+                         || (x == 16 && y >= 16)                          // street up past the Town Hall
+                         || (x == turnColumn && y >= tunnelRow && y <= 16) // the turn down to the tunnel
+                         || (y == tunnelRow && x <= turnColumn);           // through the mountain to the map edge
+            return route && IsStarterLand(x, y, content);
+        }
+
+        /// <summary>True for cells in the start plots or the reserved (fixed) plots of <paramref name="content"/>.</summary>
+        public static bool IsStarterLand(int x, int y, GameContent content)
+        {
+            if (content == null) return true;
+            int size = Mathf.Max(1, content.LandPlotSize);
+            var plot = new Vector2Int(x / size, y / size);
+            Vector2Int min = content.LandStartMin, max = content.LandStartMax;
+            if (plot.x >= min.x && plot.x <= max.x && plot.y >= min.y && plot.y <= max.y) return true;
+            foreach (var r in content.LandReservedPlots)
+                if (r.Contains(plot)) return true;
+            return false;
         }
 
         private static void PaintStarterMap(Tilemap ground, Tilemap road, Tilemap water, PlaceholderArtGenerator.Result art)
@@ -618,6 +639,7 @@ namespace TownBuilder.EditorTools
             var waterCells = new List<Vector3Int>();
 
             var lakeCenter = new Vector2(27f, 8f);
+            var starterContent = LoadContent();
             for (int x = 0; x < MapSize; x++)
             {
                 for (int y = 0; y < MapSize; y++)
@@ -633,7 +655,7 @@ namespace TownBuilder.EditorTools
                     groundCells.Add(cell);
                     groundTiles.Add(lake <= 1.7f ? art.Sand : art.Grass);
 
-                    bool isRoad = IsStarterRoad(x, y);
+                    bool isRoad = IsStarterRoad(x, y, starterContent);
                     if (isRoad) roadCells.Add(cell);
                 }
             }

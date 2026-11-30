@@ -12,7 +12,7 @@ namespace TownBuilder.Domain
         AvailableForPurchase,
         /// <summary>Bought; workers are clearing it. Nothing can be built on it yet.</summary>
         ClearingInProgress,
-        /// <summary>The clearing time is up but the plot has not been handed over yet (it is, on the next check).</summary>
+        /// <summary>The clearing time is up; the site waits with a "!" bubble until the player taps it (v0.45.2).</summary>
         ClearingCompleted,
         /// <summary>Owned and usable.</summary>
         Unlocked,

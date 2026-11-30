@@ -346,6 +346,15 @@ namespace TownBuilder.EditorTools
             sites.PreviewShow(land, 1f);
             timers.Refresh(0f);
             Render(cam, Path.Combine(folder, "..", "Clearing_Still.png"));
+
+            // v0.45.2: the same site once its time is up: the "!" bubble waits for a tap.
+            long now = landController.NowUnixMs;
+            var ready = land.Clearings.Select(c => c.Plot.Equals(first.Plot)
+                ? new LandClearing(c.Plot, c.Difficulty, c.LevelAtPurchase, c.DurationMs, now - c.DurationMs - 1_000) : c).ToList();
+            land.RestoreClearings(ready);
+            sites.PreviewShow(land, 1f);
+            for (int k = 0; k < 3; k++) timers.Refresh(0.1f);
+            Render(cam, Path.Combine(folder, "..", "Clearing_Ready.png"));
         }
 
         public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog, Clearing }
