@@ -1160,7 +1160,7 @@ namespace TownBuilder.EditorTools
 
         // Daily bonus window (v0.42.0). The positions below are in pixels of the supplied window picture (Sources/daily-rewards/reward-bg.png);
         // the imported (trimmed) window starts at (DailyOriginX, DailyOriginY) in that picture and is drawn DailyScale times as big.
-        private const float DailyOriginX = 192f, DailyOriginY = 32f, DailyWidth = 1310f, DailyHeight = 837f, DailyScale = 1.07f;
+        private const float DailyOriginX = 192f, DailyOriginY = 32f, DailyWidth = 1310f, DailyHeight = 837f, DailyScale = 1.2f; // v0.45.1: 1.07 -> 1.2 (bigger window, about 93% of the screen height)
         private const string DailyArt = "Assets/_Game/Art/UI/Daily/";
 
         private static DailyRewardDialog BuildDailyRewardDialog(Transform canvas)
