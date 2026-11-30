@@ -132,7 +132,15 @@ namespace TownBuilder.EditorTools
         public static int MountainPortalY => MountainOrigin.y + MountainSize;
 
         // Fields placed in a new town, next to the Town Hall.
-        private static readonly Vector2Int[] StarterFieldOrigins = { new Vector2Int(21, 17), new Vector2Int(22, 17), new Vector2Int(23, 17) };
+        /// <summary>v0.45.5: one home and one Dairy Shed in every new town: the home west of the crossroads (north of the main
+        /// street), the Dairy Shed across the main street from the fields.</summary>
+        public static readonly (string id, Vector2Int origin)[] StarterExtras =
+        {
+            ("cottage", new Vector2Int(13, 17)),
+            ("dairy_shed", new Vector2Int(21, 13)),
+        };
+
+        private static readonly Vector2Int[] StarterFieldOrigins ={ new Vector2Int(21, 17), new Vector2Int(22, 17), new Vector2Int(23, 17) };
 
         // First content set for Milestone 1. Balance values are placeholders; tune them in the assets afterwards.
         private static readonly BuildingSeed[] Seeds =
@@ -531,6 +539,17 @@ namespace TownBuilder.EditorTools
             {
                 var starters = content.StarterBuildings.ToList();
                 starters.Add(new StarterBuilding { building = mountain, origin = MountainOrigin });
+                content.EditorSetStarters(starters);
+            }
+
+            // v0.45.5: a new town also starts with one Cottage (home) and one Dairy Shed, on free spots in the starting land.
+            // Ordinary buildings: the player can move or remove them, and older saves are not changed.
+            foreach (var (id, origin) in StarterExtras)
+            {
+                var def = definitions.FirstOrDefault(d => d.Id == id);
+                if (def == null || content.StarterBuildings.Any(s => s.building == def)) continue;
+                var starters = content.StarterBuildings.ToList();
+                starters.Add(new StarterBuilding { building = def, origin = origin });
                 content.EditorSetStarters(starters);
             }
 

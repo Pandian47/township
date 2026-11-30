@@ -118,6 +118,7 @@ namespace TownBuilder.Tests
         {
             SceneManager.LoadScene(SceneNames.Town);
             yield return WaitForTown();
+            TestTown.RemoveStarterExtras(Object.FindAnyObjectByType<TownSceneController>()); // the bare town these tests were written for
         }
 
         private static IEnumerator WaitForTown()

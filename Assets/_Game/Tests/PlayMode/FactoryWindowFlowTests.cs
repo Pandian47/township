@@ -342,6 +342,7 @@ namespace TownBuilder.Tests
                 return c != null && c.IsReady;
             });
             Assert.IsTrue(Object.FindAnyObjectByType<TownSceneController>().IsReady);
+            TestTown.RemoveStarterExtras(Object.FindAnyObjectByType<TownSceneController>()); // the bare town these tests were written for
         }
 
         private static IEnumerator WaitFor(System.Func<bool> condition, float timeoutSeconds = 5f)

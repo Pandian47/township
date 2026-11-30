@@ -46,12 +46,15 @@ namespace TownBuilder.Tests
         [UnityTest]
         public IEnumerator NewTown_HasStarterTownHall_AndStartingCoins()
         {
-            yield return LoadTown();
+            SceneManager.LoadScene(SceneNames.Town); // the full new town (LoadTown removes the starting Cottage and Dairy Shed)
+            yield return WaitForTownReady();
             var town = Object.FindAnyObjectByType<TownSceneController>();
             var content = GameRoot.Current.Context.Content;
 
             Assert.AreEqual(content.StarterBuildings.Count, town.Town.BuildingCount);
             Assert.IsTrue(town.Town.Buildings.Any(b => b.DefinitionId == "town_hall"));
+            Assert.AreEqual(1, town.Town.CountOf("cottage"), "v0.45.5: one home from the start");
+            Assert.AreEqual(1, town.Town.CountOf("dairy_shed"), "v0.45.5: one Dairy Shed from the start");
             Assert.AreEqual(content.StartingCoins, town.Wallet.Coins);
             Assert.AreEqual(1, town.Progress.Level);
         }
@@ -199,6 +202,7 @@ namespace TownBuilder.Tests
         {
             SceneManager.LoadScene(SceneNames.Town);
             yield return WaitForTownReady();
+            TestTown.RemoveStarterExtras(Object.FindAnyObjectByType<TownSceneController>()); // the bare town these tests were written for
         }
 
         private static IEnumerator WaitForTownReady()

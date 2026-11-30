@@ -103,6 +103,10 @@ MonoBehaviour:
     origin: {x: 8, y: 10}
   - building: {fileID: 11400000, guid: 1acd822bbedee1a48b720f7812e85e04, type: 2}
     origin: {x: 12, y: 21}
+  - building: {fileID: 11400000, guid: 07df3e1fff38285438b75529a94a730e, type: 2}
+    origin: {x: 13, y: 17}
+  - building: {fileID: 11400000, guid: 368b34ee4dacd4443ae114e160cd2bcf, type: 2}
+    origin: {x: 21, y: 13}
   baseStorageCapacity: 50
   storageExpansionCapacity: 25
   storageExpansionBaseCost: 200

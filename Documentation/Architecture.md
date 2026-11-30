@@ -642,6 +642,14 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zh. A home and a Dairy Shed from the start (v0.45.5)
+
+* `ProjectSetup.StarterExtras`: every new town also starts with one Cottage (13, 17) and one Dairy Shed (21, 13), added to
+  `GameContent.starterBuildings` by the setup (once). They are ordinary buildings (movable, removable); older saves are not
+  changed. A new town has 50 residents (Town Hall 30 + Cottage 20). Play-mode tests written for the bare town call
+  `TestTown.RemoveStarterExtras` first. Preview: `PreviewCapture.CaptureNewTownFromCommandLine` (`Preview_Town_New.png`).
+  Tests: `StarterTownTests`, `TownFlowTests.NewTown_HasStarterTownHall_AndStartingCoins`, `PopulationFlowTests`.
+
 ## 6g6zg. Starter roads only on starter land (v0.45.3)
 
 * `SceneBuilder.IsStarterRoad(x, y, content)` keeps the starter streets only where `IsStarterLand` is true: the start plots

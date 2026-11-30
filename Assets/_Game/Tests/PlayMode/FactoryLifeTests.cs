@@ -41,6 +41,7 @@ namespace TownBuilder.Tests
             }
 
             Assert.IsTrue(scene != null && scene.IsReady, "town loads");
+            TestTown.RemoveStarterExtras(scene); // the starting Dairy Shed would add its own sleepy Z letters
             var content = GameRoot.Current.Context.Content;
             // Every production building has a working animation with its points on its picture.
             foreach (var id in new[] { "feed_mill", "bakery", "sugar_mill", "creamery", "juice_press", "chicken_coop", "dairy_shed" })
@@ -69,6 +70,10 @@ namespace TownBuilder.Tests
 
             var life = Object.FindAnyObjectByType<FactoryLife>();
             Assert.IsNotNull(life, "the town has the FactoryLife effect");
+            // The removed starting Dairy Shed: forget it now and let its Z letters already in the air fade out.
+            life.Scan();
+            for (int i = 0; i < 200 && life.ParticleCount > 0; i++) life.Step(0.1f);
+            Assert.AreEqual(0, life.ParticleCount, "nothing else is sleeping");
             var view = Object.FindAnyObjectByType<TownBuildingController>().CreatePreview(mill);
 
             life.SetState(view, FactoryLife.State.Idle);

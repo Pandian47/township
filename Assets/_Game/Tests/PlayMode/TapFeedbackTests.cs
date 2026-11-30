@@ -58,6 +58,7 @@ namespace TownBuilder.Tests
             float timeout = Time.realtimeSinceStartup + 5f;
             while (Object.FindAnyObjectByType<TownSceneController>() is not { IsReady: true } && Time.realtimeSinceStartup < timeout) yield return null;
             var scene = Object.FindAnyObjectByType<TownSceneController>();
+            TestTown.RemoveStarterExtras(scene);
             scene.Wallet.AddCoins(5000);
             string cottage = Build(scene, "cottage");
             string bakery = Build(scene, "bakery");

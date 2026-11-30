@@ -44,21 +44,21 @@ namespace TownBuilder.Tests
             Assert.IsTrue(scene != null && scene.IsReady, "Town scene did not initialise");
             var population = scene.Population;
             Assert.NotNull(population);
-            Assert.AreEqual(30, population.Current, "a new town: the Town Hall's residents");
+            Assert.AreEqual(50, population.Current, "a new town: the Town Hall (30) and the starting Cottage (20)");
             var bar = Object.FindAnyObjectByType<TopBarView>();
-            Assert.AreEqual("30", bar.PopulationLabel);
+            Assert.AreEqual("50", bar.PopulationLabel);
 
             GameRoot.Current.Context.Content.TryGetBuilding("cottage", out var cottage);
             scene.Wallet.AddCoins(10_000);
             Assert.IsTrue(scene.Placement.BeginPlacement(cottage));
             Assert.IsTrue(scene.Placement.Confirm());
             yield return null;
-            Assert.AreEqual(30, population.Current, "under construction: nobody lives there yet");
+            Assert.AreEqual(50, population.Current, "under construction: nobody lives there yet");
 
             foreach (var id in new System.Collections.Generic.List<string>(scene.Construction.Sites.Sites.Keys)) scene.Construction.FinishNow(id);
             yield return null;
-            Assert.AreEqual(50, population.Current, "built: +20");
-            Assert.AreEqual("50", bar.PopulationLabel);
+            Assert.AreEqual(70, population.Current, "built: +20");
+            Assert.AreEqual("70", bar.PopulationLabel);
         }
     }
 }

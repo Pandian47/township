@@ -42,6 +42,30 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        private static bool _newTown;
+
+        /// <summary>Command line (v0.45.5): the town a new game starts with, into &lt;-previewOut&gt;/Preview_Town_New.png.</summary>
+        public static void CaptureNewTownFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                _newTown = true;
+                Capture(Path.Combine(folder, "Preview_Town_New.png"), HudState.Idle);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+            finally
+            {
+                _newTown = false;
+            }
+        }
+
         public static string Capture(string outputPath, HudState hud = HudState.None)
         {
             var scene = EditorSceneManager.OpenScene(SceneBuilder.TownPath, OpenSceneMode.Single);
@@ -60,6 +84,10 @@ namespace TownBuilder.EditorTools
                 ("apple_tree", 25, 17), ("cherry_tree", 26, 17), ("apple_tree", 25, 18), ("cherry_tree", 26, 18), ("juice_press", 17, 24),
                 ("field", 21, 18), ("field", 22, 18), ("field", 23, 18), ("field", 24, 18),
             };
+
+            // v0.45.5: the new-town preview shows only what a new game starts with.
+            if (_newTown) layout = content.StarterBuildings.Where(st => st.building != null)
+                .Select(st => (st.building.Id, st.origin.x, st.origin.y)).ToArray();
 
             if (hud == HudState.Autumn) layout = layout.Append(("pumpkin_pile", 17, 15)).Append(("tree", 19, 15)).ToArray();
             if (hud == HudState.Winter) layout = layout.Append(("snowman", 17, 15)).Append(("tree", 19, 15)).ToArray();
@@ -109,7 +137,7 @@ namespace TownBuilder.EditorTools
             // Show a placement preview (bakery) on free grass.
             var bakery = content.Buildings.First(b => b.Id == "bakery");
             var previewOrigin = new GridCoord(10, 24);
-            if ((!_storeMode || hud == HudState.Placing) && hud != HudState.Landscape && hud != HudState.MillLife)
+            if ((!_storeMode || hud == HudState.Placing) && hud != HudState.Landscape && hud != HudState.MillLife && !_newTown)
                 highlighter.ShowEdit(previewOrigin, bakery.FootprintSize, true, new Color(0.04f, 0.2f, 0f, 0.5f), new Color(1f, 0.3f, 0.3f, 0.6f));
             if (hud == HudState.Placing)
             {
