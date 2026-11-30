@@ -63,7 +63,7 @@ namespace TownBuilder.EditorTools
                 if (_fontAsset != null) return _fontAsset;
                 _fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ProjectSetup.GameFontAssetPath)
                              ?? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ProjectSetup.UIFontAssetPath);
-                if (_fontAsset == null) throw new InvalidOperationException($"Missing UI font {ProjectSetup.UIFontAssetPath}. Run TownBuilder > Setup.");
+                if (_fontAsset == null) throw new InvalidOperationException($"Missing UI font {ProjectSetup.UIFontAssetPath}. Run Greenly > Setup.");
                 return _fontAsset;
             }
         }

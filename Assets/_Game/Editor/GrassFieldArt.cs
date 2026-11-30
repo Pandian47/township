@@ -20,7 +20,7 @@ namespace TownBuilder.EditorTools
     ///
     /// The grass is worked out in screen space (so tufts stand upright whatever the isometric slant) from the grid position:
     /// a point's grid coordinates (u, v) are taken modulo 4, which makes everything repeat exactly with the 4 × 4 block.
-    /// Pictures are kept if they exist; TownBuilder > Art > Redraw Grass redraws them.
+    /// Pictures are kept if they exist; Greenly > Art > Redraw Grass redraws them.
     /// </summary>
     public static class GrassFieldArt
     {
@@ -41,7 +41,7 @@ namespace TownBuilder.EditorTools
         public static readonly string[] FlowerNames = { "flowers_pink", "flowers_white", "flowers_yellow" };
         public static readonly string[] DirtNames = { "dirt_1", "dirt_2" };
 
-        [MenuItem("TownBuilder/Art/Redraw Grass And Ground Details", priority = 33)]
+        [MenuItem("Greenly/Art/Redraw Grass And Ground Details", priority = 33)]
         public static void RedrawMenu()
         {
             Generate(force: true);

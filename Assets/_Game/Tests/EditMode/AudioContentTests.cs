@@ -14,7 +14,7 @@ namespace TownBuilder.Tests
         public void EverySoundId_HasAClip()
         {
             var library = AssetDatabase.LoadAssetAtPath<SoundLibrary>(LibraryPath);
-            Assert.NotNull(library, "Run TownBuilder > Setup > Run Full Setup");
+            Assert.NotNull(library, "Run Greenly > Setup > Run Full Setup");
             foreach (SoundId id in Enum.GetValues(typeof(SoundId)))
                 Assert.IsTrue(library.TryGet(id, out var entry) && entry.clip != null, $"No clip for {id}");
             Assert.NotNull(library.Music, "Music loop missing");

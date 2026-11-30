@@ -9,7 +9,7 @@ namespace TownBuilder
     /// One asset (ScriptableObjects/GameContent.asset) referenced by the scenes. Later milestones add
     /// products and recipes here the same way.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Game Content", fileName = "GameContent")]
+    [CreateAssetMenu(menuName = "Greenly/Game Content", fileName = "GameContent")]
     public sealed class GameContent : ScriptableObject
     {
         [SerializeField] private List<BuildingDefinition> buildings = new List<BuildingDefinition>();

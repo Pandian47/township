@@ -28,7 +28,7 @@ This document is the source of truth for how the code is organised. Update it wh
 * **Domain** holds every game rule: what can be placed where, what can be afforded, how saves are versioned.
   It cannot reference `UnityEngine` (the asmdef enforces this), so it can be unit tested without scenes.
 * **Runtime** connects the domain to Unity. Views (sprites, UI) subscribe to domain events and never decide rules themselves.
-* **Editor** turns the project into a reproducible setup: running *TownBuilder → Setup → Run Full Setup*
+* **Editor** turns the project into a reproducible setup: running *Greenly → Setup → Run Full Setup*
   recreates folders, settings, art placeholders, content assets, prefabs and scenes.
 * **Tests** (`Assets/_Game/Tests/EditMode`) cover the domain and the save system.
 
@@ -574,7 +574,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   fixed pattern; each shows only on plain empty grass (not on roads, water, rails, fields, painted styles or under buildings)
   and in the right season (flowers spring/summer, no dirt under snow). Ground sorting layer, order 1. Chances per kind,
   seed and jitter are Inspector settings. Tests: `GrassFieldTests`, `GroundDetailsFlowTests`.
-* Redraw after changing the drawing code: **TownBuilder > Art > Redraw Grass And Ground Details**, then rebuild the scenes.
+* Redraw after changing the drawing code: **Greenly > Art > Redraw Grass And Ground Details**, then rebuild the scenes.
 
 ## 6g6u. Smaller land plots and edit-mode plot outlines (v0.43.4)
 
@@ -592,7 +592,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   left open, 30 % get extra undergrowth) in a fixed pattern, and shows it only on locked land, never on a for-sale sign's cell.
   Buying land (`LandPlots.Changed`) clears it; seasons (`SeasonController.Changed`) swap the pictures. Not on roads, water, rails,
   fields, the lake shore or under landmarks. Objects layer, pivot at the foot (ponds: Ground layer, flat). Cosmetic, not saved.
-* Art: `Editor/ForestArt` → `PH_Forest.png` (9 kinds × 4 seasons, tight meshes). Redraw: TownBuilder > Art > Redraw Forest.
+* Art: `Editor/ForestArt` → `PH_Forest.png` (9 kinds × 4 seasons, tight meshes). Redraw: Greenly > Art > Redraw Forest.
 * The locked-land overlay is now a light plain tint (no hatching). Tests: `ForestArtTests`, `LockedForestFlowTests`.
 * Device check: about a thousand sprites on a new map (one atlas, so they batch); watch the frame rate on low-end phones.
 
@@ -609,7 +609,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `ClearingCompleted`, save), `FinishWithGems`; tapping a site raises `ClearingTapped` → the HUD's confirm dialog.
 * `World/LandClearingSites`: the building site per plot (truck + crane + log, bulldozer, workers incl. jackhammer, barriers with
   blinking lamps, sign, log pile, dirt, last trees/rocks; more on harder plots), looping motion, paused off screen, dust puffs +
-  "Land cleared!" when done. Art: `Editor/ClearingSiteArt` → `PH_ClearingSite.png` (TownBuilder > Art > Redraw Clearing Site).
+  "Land cleared!" when done. Art: `Editor/ClearingSiteArt` → `PH_ClearingSite.png` (Greenly > Art > Redraw Clearing Site).
 * `UI/ClearingTimerLayer`: a pooled countdown bar per site (dark track, blue masked fill eased to the real progress, golden
   clock, outlined white time), nudged apart when bars overlap. `LockedForest` hides on plots being cleared.
 * Preview: `PreviewCapture.CaptureClearingFromCommandLine -previewOut Logs` → `Logs/Clearing_Still.png` + `Logs/Clearing/`.
@@ -665,7 +665,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * Owner picture `Sources/loading_screen.png` (1920 x 1080 farm scene with a blank wooden sign) is copied as drawn by
   `LoadingScreenArt.ImportFromSource` (part of the art importer; `-only loading_screen`) to `Art/UI/Loading/UI_LoadingScreen.png`.
 * Boot scene (`SceneBuilder.BuildLoadingScreen`): the picture fills the screen (`AspectRatioFitter` EnvelopeParent, pivot at the
-  top, so wide phones crop the bottom and tablets the sides, never the sign); the title "TownBuilder" sits on the sign's
+  top, so wide phones crop the bottom and tablets the sides, never the sign); the title (the game name, Greenly since v0.45.4) sits on the sign's
   boards (`LoadingScreenArt.SignBoards`, in picture pixels); LOADING with animated dots and a green bar at the bottom of the safe area.
 * `GameBootstrapper` runs `LoadingScreen.Load(MainMenu)`: async load with activation held back; the bar follows
   `Domain/Loading/LoadingProgress` (never ahead of the real load, never backwards, at least 2.5 s on screen).

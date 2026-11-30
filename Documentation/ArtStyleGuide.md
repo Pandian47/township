@@ -46,7 +46,7 @@ suitable for Unity 2D sprite import; consistent style with the rest of the set.
 ## v0.1 asset list (replace the `PH_` placeholders)
 
 **Status: done in v0.8.0.** All 20 images were generated with `Documentation/ArtPrompts.md` and imported with
-**TownBuilder → Art → Import AI Art Folder** (see AssetImportGuide.md section 2). The importer handles background
+**Greenly → Art → Import AI Art Folder** (see AssetImportGuide.md section 2). The importer handles background
 removal, trimming and exact sizing, so the "exact width" rule below applies to its output, not to what you generate.
 
 Export each image as a transparent PNG at **exactly** the width shown. Then overwrite the placeholder PNG with the
@@ -72,7 +72,7 @@ for buildings and plants.
 
 Crop sprites are drawn on top of the field, so they must leave the ground transparent and keep the same 2:1 diamond
 base as the field. Do a test set first: grass tile, field, wheat stage 4 and bread. Then run
-**TownBuilder → Debug → Capture Town Preview** before generating the rest.
+**Greenly → Debug → Capture Town Preview** before generating the rest.
 
 Rules:
 1. Generate **one asset per image**. Never ask for a sheet of 50 objects.

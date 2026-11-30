@@ -84,7 +84,7 @@ namespace TownBuilder
 
             mainMenuButton.gameObject.SetActive(onMainMenu != null);
             versionText.text = $"Version {Application.version}";
-            creditsText.text = creditsSource != null ? creditsSource.text.Replace("{version}", Application.version) : "TownBuilder";
+            creditsText.text = creditsSource != null ? creditsSource.text.Replace("{version}", Application.version) : "Greenly";
             panelRoot.SetActive(false);
             creditsRoot.SetActive(false);
         }

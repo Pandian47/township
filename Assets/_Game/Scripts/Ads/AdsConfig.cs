@@ -9,7 +9,7 @@ namespace TownBuilder
     /// Keep <see cref="useTestAds"/> ON during development. Showing/clicking real ads on your own device can get
     /// the AdMob account suspended.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Ads Config", fileName = "AdsConfig")]
+    [CreateAssetMenu(menuName = "Greenly/Ads Config", fileName = "AdsConfig")]
     public sealed class AdsConfig : ScriptableObject
     {
         // Google's public sample ad units (always serve test ads).

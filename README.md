@@ -61,11 +61,11 @@ An original 2D isometric farming and town-building game for Android, built AI-fi
 
 | Menu | What it does |
 |---|---|
-| TownBuilder → Setup → Run Full Setup | Recreates missing folders, settings, placeholder art, content assets, prefab and scenes (keeps existing files) |
-| TownBuilder → Setup → Rebuild Scenes | Regenerates the three scenes (overwrites manual scene edits) |
-| TownBuilder → Setup → Reimport Art | Force-reimports everything under `Art/` |
-| TownBuilder → Saves → Open Save Folder / Delete Local Save | Inspect or reset the Editor save |
-| TownBuilder → Debug → Capture Town Preview | Renders `Temp/TownPreview.png` to check art alignment and sorting |
+| Greenly → Setup → Run Full Setup | Recreates missing folders, settings, placeholder art, content assets, prefab and scenes (keeps existing files) |
+| Greenly → Setup → Rebuild Scenes | Regenerates the three scenes (overwrites manual scene edits) |
+| Greenly → Setup → Reimport Art | Force-reimports everything under `Art/` |
+| Greenly → Saves → Open Save Folder / Delete Local Save | Inspect or reset the Editor save |
+| Greenly → Debug → Capture Town Preview | Renders `Temp/TownPreview.png` to check art alignment and sorting |
 | Window → General → Test Runner | Run EditMode and PlayMode tests |
 
 ### Command line (CI or agents)

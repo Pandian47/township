@@ -19,7 +19,7 @@ namespace TownBuilder.Tests
         public void SetUp()
         {
             _content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
-            Assert.NotNull(_content, "Run TownBuilder > Setup > Run Full Setup");
+            Assert.NotNull(_content, "Run Greenly > Setup > Run Full Setup");
         }
 
         [Test]

@@ -34,7 +34,7 @@ namespace TownBuilder
     /// A weekend event ("Harvest Festival"): what earns points and the prizes. Events take turns, one per weekend,
     /// in the order of GameContent → Weekend events.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Weekend Event", fileName = "Event_")]
+    [CreateAssetMenu(menuName = "Greenly/Weekend Event", fileName = "Event_")]
     public sealed class EventDefinition : ScriptableObject
     {
         [Tooltip("Permanent id (saved). lower_snake_case, never rename.")]

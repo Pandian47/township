@@ -13,7 +13,7 @@ namespace TownBuilder.EditorTools
     /// sprite pivot, and overwrites the matching placeholder PNG (so every reference and import setting is kept).
     /// Square top-down ground textures are converted into 128x64 isometric diamond tiles.
     ///
-    /// Menu: TownBuilder > Art > Import AI Art Folder...
+    /// Menu: Greenly > Art > Import AI Art Folder...
     /// Command line: -executeMethod TownBuilder.EditorTools.AiArtImporter.ImportFromCommandLine -artSource "D:\path"
     /// Expected file names: see <see cref="Specs"/> and Documentation/ArtPrompts.md.
     /// </summary>
@@ -304,7 +304,7 @@ namespace TownBuilder.EditorTools
         private const float KeyInner = 0.14f;
         private const float KeyOuter = 0.32f;
 
-        [MenuItem("TownBuilder/Art/Import AI Art Folder...", priority = 30)]
+        [MenuItem("Greenly/Art/Import AI Art Folder...", priority = 30)]
         public static void ImportMenu()
         {
             string folder = EditorUtility.OpenFolderPanel("Folder with AI images (cottage.png, field.png...)", "", "");
@@ -321,7 +321,7 @@ namespace TownBuilder.EditorTools
         /// The pivot (the footprint's lower corner) stays where it is, so the picture sits on the same cells. The roof and the front face
         /// are only approximately right (they were not on that side), the long side is exact.
         /// </summary>
-        [MenuItem("TownBuilder/Art/Make Back-Facing Engine From The Front One", priority = 31)]
+        [MenuItem("Greenly/Art/Make Back-Facing Engine From The Front One", priority = 31)]
         public static void MakeEngineBackFromCommandLine()
         {
             try

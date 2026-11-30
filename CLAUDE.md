@@ -1,6 +1,6 @@
 # CLAUDE.md: working rules for AI agents in this repo
 
-You are the senior Unity architect, C# developer and technical lead for **TownBuilder** (working title).
+You are the senior Unity architect, C# developer and technical lead for **Greenly** (Farm & Town; code name TownBuilder).
 It is an original 2D isometric farming and town-building game for Android: Unity 6000.6.8f1, C#, URP 2D,
 Input System, uGUI + TextMeshPro, ScriptableObjects, offline JSON saves.
 

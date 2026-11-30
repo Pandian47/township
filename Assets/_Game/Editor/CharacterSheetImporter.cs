@@ -18,7 +18,7 @@ namespace TownBuilder.EditorTools
     /// frame flows into its first, and draw each frame into its cell at a reduced size (exact box averaging of the
     /// original pixels with premultiplied alpha: transparency and edges are preserved, nothing is resampled twice).
     ///
-    /// Menu: TownBuilder > Art > Import Character Sprite Sheets... (pick the Sources folder).
+    /// Menu: Greenly > Art > Import Character Sprite Sheets... (pick the Sources folder).
     /// Command line: -executeMethod TownBuilder.EditorTools.CharacterSheetImporter.ImportFromCommandLine -artSource "D:\...\Sources"
     /// </summary>
     public static class CharacterSheetImporter
@@ -132,7 +132,7 @@ namespace TownBuilder.EditorTools
         /// <summary>The play order the dog's animator uses.</summary>
         public static readonly string[] DogSequence = { "sit", "stand_up", "run_start", "run" };
 
-        [MenuItem("TownBuilder/Art/Import Character Sprite Sheets...", priority = 32)]
+        [MenuItem("Greenly/Art/Import Character Sprite Sheets...", priority = 32)]
         public static void ImportMenu()
         {
             string folder = EditorUtility.OpenFolderPanel("Sources folder (with character/sptite-sheet/dog1.png)", "", "");

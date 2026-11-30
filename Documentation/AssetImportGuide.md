@@ -38,9 +38,9 @@ The file names keep the `PH_` prefix even after real art is in them; that keeps 
 1. Generate images with the prompts in `Documentation/ArtPrompts.md` (flat magenta background, any size).
 2. Save them in one folder with the expected names: `cottage, town_hall, barn, bakery, silo, train_station, train, train_engine, tree, flower_bed, bench, fence, fountain, feed_mill, sugar_mill, creamery, chicken_coop, dairy_shed, field, wheat_1..4,
    corn_1..4, soybean_1..4, sugarcane_1..4, bread, corn_bread, chicken_feed, cow_feed, egg, milk, sugar, cookies, cake, butter, cheese, planks, bricks, nails, person_1..4, car_front, car_back, coin, gem, xp_star, for_sale_sign, grass, sand, water, road` (`.png` or `.jpg`). Missing files are skipped and keep their current art.
-3. In Unity: **TownBuilder → Art → Import AI Art Folder...** and pick the folder.
+3. In Unity: **Greenly → Art → Import AI Art Folder...** and pick the folder.
    Command line (Unity closed): `"$UNITY" -batchmode -quit -projectPath . -executeMethod TownBuilder.EditorTools.AiArtImporter.ImportFromCommandLine -artSource "D:\path\to\folder"`
-4. Run **TownBuilder → Debug → Capture Town Preview** and check the result.
+4. Run **Greenly → Debug → Capture Town Preview** and check the result.
 
 What it does (`Assets/_Game/Editor/AiArtImporter.cs`):
 * Removes the magenta background (soft edges, magenta fringe cleaned up) and trims the empty space.
@@ -62,13 +62,13 @@ Keep your original images outside the project as a backup; the importer can be r
    A much larger picture still works (v0.40.2): on import, `DroppedArtFitter` measures its lower walls (ignoring the faint
    background haze some AI tools leave), sets pixels-per-unit and pivot so the building stands exactly on its plot,
    clears the haze and caps the texture at 1024 px. The file itself is not changed. If a building looks off, use
-   **TownBuilder → Art → Refit Building Pictures**. A WebP file renamed to .png can't be read: save it as PNG.
+   **Greenly → Art → Refit Building Pictures**. A WebP file renamed to .png can't be read: save it as PNG.
    The AI art importer still gives the sharpest, lightest result.
 2. Optional: rename it without the `PH_` prefix. If you rename it, do it **inside Unity** (Project window) so the `.meta` file follows.
 3. Easiest path: overwrite the PNG file **outside Unity, using the same file name**. The `.meta` file keeps the GUID, pivot, PPU and import settings, so every reference updates automatically.
 4. If the art is a new file instead, select it and apply the settings from section 1 in the Inspector
    (Sprite Mode Single, PPU 128, Pivot Custom, the pivot value from the table). Then assign it to the `BuildingDefinition`'s **Sprite** field.
-5. Run **TownBuilder → Debug → Capture Town Preview**. It writes `Temp/TownPreview.png` with a sample town, so you can check alignment and depth sorting.
+5. Run **Greenly → Debug → Capture Town Preview**. It writes `Temp/TownPreview.png` with a sample town, so you can check alignment and depth sorting.
 
 ### Chimney smoke after replacing building art
 
@@ -78,7 +78,7 @@ If new art moves the chimney: select the building asset in `Assets/_Game/Data/Bu
 
 ## 3. New building type
 
-1. Right-click `Assets/_Game/Data/Buildings` → **Create → TownBuilder → Building Definition**.
+1. Right-click `Assets/_Game/Data/Buildings` → **Create → Greenly → Building Definition**.
 2. Fill in `id` (lower_snake_case, permanent), name, category, sprite, footprint, unlock level and cost.
 3. Add it to `Assets/_Game/ScriptableObjects/GameContent.asset → Buildings`.
 4. Press Play. It appears in the Build shop automatically.
@@ -94,14 +94,14 @@ If new art moves the chimney: select the building asset in `Assets/_Game/Data/Bu
 Sheets whose frames have **different sizes** (packed, no grid), e.g. `Sources/character/sptite-sheet/dog1.png`.
 Never grid-slice them; use the importer instead:
 
-1. In Unity choose **TownBuilder > Art > Import Character Sprite Sheets...** and pick the `Sources` folder.
+1. In Unity choose **Greenly > Art > Import Character Sprite Sheets...** and pick the `Sources` folder.
    (Command line: `-executeMethod TownBuilder.EditorTools.CharacterSheetImporter.ImportFromCommandLine -artSource "<Sources>"`.)
 2. It finds every frame (connected shapes; touching drawings are split, loose bits joined), lines each frame up with
    the previous one, puts the feet on one ground line, closes the run loop, and writes
    `Art/Characters/Dog/dog_sheet.png` (every frame the same cell size and pivot = the ground under the dog) plus
    `dog_animation.asset` (clips `sit` 0-19, `stand_up` 20-23, `run_start` 24-37, `run` 38-60 looping).
 3. Size: `PixelsPerUnit` (384) and `Downscale` (4) in `CharacterSheetImporter.Dog`; frame ranges are in the same spec.
-4. Rebuild the scenes (**TownBuilder > Setup > Rebuild Scenes**) so the Town gets the dog.
+4. Rebuild the scenes (**Greenly > Setup > Rebuild Scenes**) so the Town gets the dog.
 
 A new character = a new `SheetSpec` in `CharacterSheetImporter.All` (clip ranges found by looking at the sheet:
 the importer log prints the frame count and how well the loop's last frame flows into its first).

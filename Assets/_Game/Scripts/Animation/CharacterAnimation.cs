@@ -10,7 +10,7 @@ namespace TownBuilder
     /// Made by <c>CharacterSheetImporter</c> from a source sprite sheet; every frame shares one size and one pivot (the point
     /// on the ground under the character), so swapping frames never moves the character. Played by <see cref="SpriteSheetAnimator"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Character Animation", fileName = "CharacterAnimation")]
+    [CreateAssetMenu(menuName = "Greenly/Character Animation", fileName = "CharacterAnimation")]
     public sealed class CharacterAnimation : ScriptableObject
     {
         [Serializable]

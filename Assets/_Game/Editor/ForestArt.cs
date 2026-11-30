@@ -14,7 +14,7 @@ namespace TownBuilder.EditorTools
     /// bushes, stumps, rocks and small ponds, each in four seasons (green; deeper summer green; golden autumn leaves with
     /// evergreen pines; snow caps in winter). One atlas; every picture stands on its ground point (pivot at the base of
     /// the trunk; ponds lie flat, pivot in the middle) so they depth-sort like buildings. Tight meshes keep overdraw low.
-    /// Kept if it exists; TownBuilder > Art > Redraw Forest redraws it.
+    /// Kept if it exists; Greenly > Art > Redraw Forest redraws it.
     /// </summary>
     public static class ForestArt
     {
@@ -27,7 +27,7 @@ namespace TownBuilder.EditorTools
 
         public static string SpriteName(string kind, Season s) => $"{kind}_{s}";
 
-        [MenuItem("TownBuilder/Art/Redraw Forest", priority = 34)]
+        [MenuItem("Greenly/Art/Redraw Forest", priority = 34)]
         public static void RedrawMenu()
         {
             Generate(force: true);

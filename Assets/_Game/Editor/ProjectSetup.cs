@@ -23,7 +23,7 @@ namespace TownBuilder.EditorTools
         public const string Root = "Assets/_Game";
         public const string ApplicationId = "com.pandian47.townbuilder";
         public const string CompanyName = "Pandian47";
-        public const string ProductName = "TownBuilder";
+        public const string ProductName = "Greenly"; // v0.45.4: the game's name (code name TownBuilder)
         public const string ContentPath = Root + "/ScriptableObjects/GameContent.asset";
         public const string BuildingPrefabPath = Root + "/Prefabs/Buildings/BuildingView.prefab";
         /// <summary>TextMeshPro's bundled font (Liberation Sans, SIL Open Font License). Swap for the final game font later.</summary>
@@ -226,14 +226,14 @@ namespace TownBuilder.EditorTools
                 W = 1, H = 1, Unlock = 1, Cost = 80, Removable = true, EventOnly = true, Deco = PlaceholderArtGenerator.DecorationStyle.Lantern, Happy = 12 },
         };
 
-        [MenuItem("TownBuilder/Setup/Run Full Setup", priority = 0)]
+        [MenuItem("Greenly/Setup/Run Full Setup", priority = 0)]
         public static void RunFullSetupMenu()
         {
             Run(overwriteScenes: false);
-            EditorUtility.DisplayDialog("TownBuilder", "Setup finished. Open Assets/_Game/Scenes/Boot.unity and press Play.", "OK");
+            EditorUtility.DisplayDialog("Greenly", "Setup finished. Open Assets/_Game/Scenes/Boot.unity and press Play.", "OK");
         }
 
-        [MenuItem("TownBuilder/Setup/Rebuild Scenes (overwrites scene edits)", priority = 1)]
+        [MenuItem("Greenly/Setup/Rebuild Scenes (overwrites scene edits)", priority = 1)]
         public static void RebuildScenesMenu()
         {
             if (!EditorUtility.DisplayDialog("Rebuild scenes?",
@@ -242,13 +242,13 @@ namespace TownBuilder.EditorTools
             Run(overwriteScenes: true);
         }
 
-        [MenuItem("TownBuilder/Setup/Reimport Art", priority = 2)]
+        [MenuItem("Greenly/Setup/Reimport Art", priority = 2)]
         public static void ReimportArt()
         {
             AssetDatabase.ImportAsset($"{Root}/Art", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
         }
 
-        [MenuItem("TownBuilder/Saves/Open Save Folder", priority = 20)]
+        [MenuItem("Greenly/Saves/Open Save Folder", priority = 20)]
         public static void OpenSaveFolder()
         {
             var dir = System.IO.Path.Combine(Application.persistentDataPath, GameRoot.SaveFolderName);
@@ -256,7 +256,7 @@ namespace TownBuilder.EditorTools
             EditorUtility.RevealInFinder(dir);
         }
 
-        [MenuItem("TownBuilder/Saves/Delete Local Save", priority = 21)]
+        [MenuItem("Greenly/Saves/Delete Local Save", priority = 21)]
         public static void DeleteSave()
         {
             if (!EditorUtility.DisplayDialog("Delete save?", "Deletes the Editor's local town save (and its backup).", "Delete", "Cancel")) return;

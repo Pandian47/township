@@ -8,7 +8,7 @@ namespace TownBuilder
     /// A town task ("Harvest 6 Wheat", "Build a Feed Mill"). One-off tasks guide new players in list order
     /// (GameContent → Tasks); repeatable tasks keep coming back once unlocked. Rules live in <see cref="TaskBoard"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Task Definition", fileName = "Task_")]
+    [CreateAssetMenu(menuName = "Greenly/Task Definition", fileName = "Task_")]
     public sealed class TaskDefinition : ScriptableObject
     {
         [Tooltip("Permanent id (saved). lower_snake_case, never rename.")]

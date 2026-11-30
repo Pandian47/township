@@ -13,7 +13,7 @@ namespace TownBuilder.EditorTools
     /// bulldozer, workers in yellow helmets (one with a jackhammer), striped safety barriers with red lamps and their glow, a
     /// warning sign, a log pile, a dirt patch and the golden clock of the countdown bar. One atlas, 128 px per cell like the
     /// buildings; standing things have their pivot at the foot (they depth-sort), the crane at its hinge, the log, glow,
-    /// dirt and clock in the middle. Kept if it exists; TownBuilder > Art > Redraw Clearing Site redraws it.
+    /// dirt and clock in the middle. Kept if it exists; Greenly > Art > Redraw Clearing Site redraws it.
     /// </summary>
     public static class ClearingSiteArt
     {
@@ -33,7 +33,7 @@ namespace TownBuilder.EditorTools
 
         private const int K = 3, Pad = 4;
 
-        [MenuItem("TownBuilder/Art/Redraw Clearing Site", priority = 35)]
+        [MenuItem("Greenly/Art/Redraw Clearing Site", priority = 35)]
         public static void RedrawMenu()
         {
             Generate(force: true);

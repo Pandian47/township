@@ -18,7 +18,7 @@ namespace TownBuilder
     /// A long-term goal in tiers ("Green Fingers: harvest 50 / 300 / 1,500 crops"), registered in GameContent →
     /// Achievements. Rules live in <see cref="AchievementBook"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Achievement Definition", fileName = "Achievement_")]
+    [CreateAssetMenu(menuName = "Greenly/Achievement Definition", fileName = "Achievement_")]
     public sealed class AchievementDefinition : ScriptableObject
     {
         [Tooltip("Permanent id (saved). lower_snake_case, never rename.")]

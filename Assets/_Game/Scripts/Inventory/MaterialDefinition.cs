@@ -6,7 +6,7 @@ namespace TownBuilder
     /// A building material (Planks, Bricks, Nails). Not grown or produced: earned from train crates and some tasks,
     /// kept in the barn, spent on land expansion. Never requested by orders or the train.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Material Definition", fileName = "Material_New")]
+    [CreateAssetMenu(menuName = "Greenly/Material Definition", fileName = "Material_New")]
     public sealed class MaterialDefinition : ItemDefinition
     {
         [Tooltip("v0.44.2: gems for one when it is missing (0 = can't be bought with gems).")]

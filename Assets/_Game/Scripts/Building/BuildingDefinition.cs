@@ -17,7 +17,7 @@ namespace TownBuilder
     /// Static design data for one building type. Never stores player state.
     /// The sprite's pivot must sit on the BOTTOM corner of the footprint diamond (see AssetImportGuide.md).
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Building Definition", fileName = "Building_New")]
+    [CreateAssetMenu(menuName = "Greenly/Building Definition", fileName = "Building_New")]
     public sealed class BuildingDefinition : ScriptableObject
     {
         [Tooltip("Stable id stored in save files. Never change it after release.")]

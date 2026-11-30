@@ -20,7 +20,7 @@ namespace TownBuilder
     /// A collection ("Meadow Treasures"): five rare items found now and then while harvesting, making products or
     /// delivering orders. Completing it uses one of each and pays coins and gems. Rules: <see cref="CollectionBook"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Collection Definition", fileName = "Collection_")]
+    [CreateAssetMenu(menuName = "Greenly/Collection Definition", fileName = "Collection_")]
     public sealed class CollectionDefinition : ScriptableObject
     {
         [Tooltip("Permanent id (saved). lower_snake_case, never rename.")]

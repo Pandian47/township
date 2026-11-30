@@ -12,7 +12,7 @@ namespace TownBuilder
     }
 
     /// <summary>What a factory can make: ingredients in, product out, after a duration.</summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Recipe Definition", fileName = "Recipe_New")]
+    [CreateAssetMenu(menuName = "Greenly/Recipe Definition", fileName = "Recipe_New")]
     public sealed class RecipeDefinition : ScriptableObject
     {
         [Tooltip("Stable id stored in saves. Never change it after release.")]

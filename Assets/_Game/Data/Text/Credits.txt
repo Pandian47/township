@@ -1,4 +1,5 @@
-TownBuilder
+Greenly
+Farm & Town
 Version {version}
 
 MADE BY

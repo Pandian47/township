@@ -2,14 +2,14 @@
 
 | File | Use | Signed with |
 |---|---|---|
-| `Builds/Android/TownBuilder-<version>-<code>.apk` | Install directly on your phone for testing | Unity debug key (automatic) |
-| `Builds/Android/TownBuilder-<version>-<code>.aab` | Upload to Google Play Console | **Your upload key** |
+| `Builds/Android/Greenly-<version>-<code>.apk` | Install directly on your phone for testing | Unity debug key (automatic) |
+| `Builds/Android/Greenly-<version>-<code>.aab` | Upload to Google Play Console | **Your upload key** |
 
 `Builds/` is git-ignored. Never commit build outputs, keystores or passwords.
 
 ## Test APK
 
-* Unity menu: **TownBuilder → Build → Android APK (test on device)**, or
+* Unity menu: **Greenly → Build → Android APK (test on device)**, or
 * command line (close the Unity Editor first):
   ```bash
   "/c/Program Files/Unity/Hub/Editor/6000.6.8f1/Editor/Unity.exe" -batchmode -quit -projectPath . -executeMethod TownBuilder.EditorTools.BuildTools.BuildApkFromCommandLine -logFile Logs/build-apk.log

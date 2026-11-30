@@ -33,7 +33,7 @@ namespace TownBuilder
             if (Current != null) return Current;
             if (content == null)
             {
-                Debug.LogError("[GameRoot] No GameContent assigned. Run 'TownBuilder > Setup > Run Full Setup'.");
+                Debug.LogError("[GameRoot] No GameContent assigned. Run 'Greenly > Setup > Run Full Setup'.");
                 return null;
             }
 

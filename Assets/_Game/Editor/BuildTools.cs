@@ -28,10 +28,10 @@ namespace TownBuilder.EditorTools
     {
         public const string OutputFolder = "Builds/Android";
 
-        [MenuItem("TownBuilder/Build/Android APK (test on device)", priority = 60)]
+        [MenuItem("Greenly/Build/Android APK (test on device)", priority = 60)]
         public static void BuildApkMenu() => Report(BuildApk());
 
-        [MenuItem("TownBuilder/Build/Android AAB (Google Play)", priority = 61)]
+        [MenuItem("Greenly/Build/Android AAB (Google Play)", priority = 61)]
         public static void BuildAabMenu() => Report(BuildAab());
 
         public static void BuildApkFromCommandLine() => ExitWith(BuildApk());
@@ -44,7 +44,7 @@ namespace TownBuilder.EditorTools
             EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.Android.useCustomKeystore = false; // debug signing, fine for side-loading
             // Test APKs include developer mode (DEV button); the Play Store bundle (AAB) never does.
-            return Build($"{OutputFolder}/TownBuilder-{PlayerSettings.bundleVersion}-{PlayerSettings.Android.bundleVersionCode}.apk",
+            return Build($"{OutputFolder}/Greenly-{PlayerSettings.bundleVersion}-{PlayerSettings.Android.bundleVersionCode}.apk",
                 BuildOptions.None, "TOWNBUILDER_DEVTOOLS");
         }
 
@@ -60,7 +60,7 @@ namespace TownBuilder.EditorTools
             EditorUserBuildSettings.buildAppBundle = true;
             try
             {
-                return Build($"{OutputFolder}/TownBuilder-{PlayerSettings.bundleVersion}-{PlayerSettings.Android.bundleVersionCode}.aab",
+                return Build($"{OutputFolder}/Greenly-{PlayerSettings.bundleVersion}-{PlayerSettings.Android.bundleVersionCode}.aab",
                     BuildOptions.None);
             }
             finally
@@ -116,7 +116,7 @@ namespace TownBuilder.EditorTools
         {
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            if (scenes.Length == 0) throw new InvalidOperationException("No scenes in Build Settings. Run TownBuilder > Setup > Run Full Setup.");
+            if (scenes.Length == 0) throw new InvalidOperationException("No scenes in Build Settings. Run Greenly > Setup > Run Full Setup.");
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

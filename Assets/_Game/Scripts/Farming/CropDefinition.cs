@@ -6,7 +6,7 @@ namespace TownBuilder
     /// Static data for one crop. Growth stage sprites are drawn on top of the field with the SAME pivot convention
     /// as a 1x1 building (bottom corner of the diamond). Id, name, icon and sell price come from <see cref="ItemDefinition"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Crop Definition", fileName = "Crop_New")]
+    [CreateAssetMenu(menuName = "Greenly/Crop Definition", fileName = "Crop_New")]
     public sealed class CropDefinition : ItemDefinition
     {
         [Tooltip("Sprites from just planted to ready. The last one is shown when the crop is ready.")]

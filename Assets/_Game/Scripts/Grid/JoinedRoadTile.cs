@@ -10,7 +10,7 @@ namespace TownBuilder
     /// Any road style counts as a neighbour, so different styles meet without a kerb between them.
     /// The pictures are drawn by the editor tool RoadTileBuilder from the style's flat tile.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Joined Road Tile", fileName = "JoinedRoadTile")]
+    [CreateAssetMenu(menuName = "Greenly/Joined Road Tile", fileName = "JoinedRoadTile")]
     public sealed class JoinedRoadTile : TileBase
     {
         [Tooltip("16 pictures, index = neighbour mask (+X=1, +Y=2, -X=4, -Y=8).")]

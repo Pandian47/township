@@ -96,7 +96,7 @@ namespace TownBuilder.EditorTools
             }
             else
             {
-                Debug.LogWarning($"[SceneBuilder] {LoadingScreenArt.ArtPath} missing: import Sources/{LoadingScreenArt.SourceFileName} (TownBuilder > Art > Import AI Art Folder).");
+                Debug.LogWarning($"[SceneBuilder] {LoadingScreenArt.ArtPath} missing: import Sources/{LoadingScreenArt.SourceFileName} (Greenly > Art > Import AI Art Folder).");
             }
 
             // The title sits on the sign's boards, placed in shares of the picture so it follows the picture's scaling.
@@ -104,7 +104,7 @@ namespace TownBuilder.EditorTools
             var boards = LoadingScreenArt.SignBoards;
             var sign = MakeRect("SignTitle", picture, new Vector2(boards.xMin / size.x, 1f - boards.yMax / size.y),
                 new Vector2(boards.xMax / size.x, 1f - boards.yMin / size.y), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            var title = Label(sign, "Text", "TownBuilder", 120, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.62f), FontStyle.Bold);
+            var title = Label(sign, "Text", ProjectSetup.ProductName, 120, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.62f), FontStyle.Bold);
             title.enableAutoSizing = true;
             title.fontSizeMin = 40;
             title.fontSizeMax = 120;
@@ -152,9 +152,9 @@ namespace TownBuilder.EditorTools
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
             var title = MakeRect("Title", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -90), new Vector2(1400, 170));
-            Label(title, "Text", "TownBuilder", 120, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
+            Label(title, "Text", ProjectSetup.ProductName, 120, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
             var subtitle = MakeRect("Subtitle", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -260), new Vector2(1400, 60));
-            Label(subtitle, "Text", "An original farming & town-building game (working title)", 40, TextAnchor.MiddleCenter, new Color(0.2f, 0.3f, 0.2f));
+            Label(subtitle, "Text", "Farm & Town", 40, TextAnchor.MiddleCenter, new Color(0.2f, 0.3f, 0.2f));
 
             var column = MakeRect("Buttons", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(520, 420));
             VColumn(column, 28, TextAnchor.MiddleCenter);
@@ -695,7 +695,7 @@ namespace TownBuilder.EditorTools
             var animation = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.Dog.AnimationPath);
             if (animation == null || animation.Frames.Count == 0)
             {
-                Debug.LogWarning($"[SceneBuilder] No dog animation at {CharacterSheetImporter.Dog.AnimationPath}: run TownBuilder > Art > Import Character Sprite Sheets first. The town is built without the dog.");
+                Debug.LogWarning($"[SceneBuilder] No dog animation at {CharacterSheetImporter.Dog.AnimationPath}: run Greenly > Art > Import Character Sprite Sheets first. The town is built without the dog.");
                 return;
             }
 
@@ -1190,7 +1190,7 @@ namespace TownBuilder.EditorTools
             Sprite Load(string file)
             {
                 var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(DailyArt + file);
-                if (sprite == null) throw new System.InvalidOperationException($"Missing {DailyArt}{file}: import Sources/daily-rewards through TownBuilder > Art > Import AI Art Folder first.");
+                if (sprite == null) throw new System.InvalidOperationException($"Missing {DailyArt}{file}: import Sources/daily-rewards through Greenly > Art > Import AI Art Folder first.");
                 return sprite;
             }
 
@@ -1328,7 +1328,7 @@ namespace TownBuilder.EditorTools
             Sprite Load(string file)
             {
                 var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BarnArt + file);
-                if (sprite == null) throw new System.InvalidOperationException($"Missing {BarnArt}{file}: import Sources/modal/barn through TownBuilder > Art > Import AI Art Folder first.");
+                if (sprite == null) throw new System.InvalidOperationException($"Missing {BarnArt}{file}: import Sources/modal/barn through Greenly > Art > Import AI Art Folder first.");
                 return sprite;
             }
 

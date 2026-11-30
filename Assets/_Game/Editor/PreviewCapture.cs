@@ -19,7 +19,7 @@ namespace TownBuilder.EditorTools
         /// <summary>Store screenshots: no DEV button, no green placement footprint.</summary>
         private static bool _storeMode;
 
-        [MenuItem("TownBuilder/Debug/Capture Town Preview", priority = 40)]
+        [MenuItem("Greenly/Debug/Capture Town Preview", priority = 40)]
         public static void CaptureMenu()
         {
             var path = Capture(Path.Combine(Directory.GetCurrentDirectory(), "Temp", "TownPreview.png"));

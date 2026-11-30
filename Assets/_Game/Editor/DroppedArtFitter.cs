@@ -116,8 +116,8 @@ namespace TownBuilder.EditorTools
             bytes != null && bytes.Length >= 12 && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
             && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
 
-        /// <summary>Re-imports every building picture so the fit is applied (menu TownBuilder > Art).</summary>
-        [MenuItem("TownBuilder/Art/Refit Building Pictures")]
+        /// <summary>Re-imports every building picture so the fit is applied (menu Greenly > Art).</summary>
+        [MenuItem("Greenly/Art/Refit Building Pictures")]
         public static void RefitAll()
         {
             foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Game/Art/Buildings", "Assets/_Game/Art/Vehicles" }))

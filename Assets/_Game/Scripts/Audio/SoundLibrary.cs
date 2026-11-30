@@ -30,7 +30,7 @@ namespace TownBuilder
     /// <summary>
     /// Maps sound ids to clips plus the music loop. Replace a clip (or the generated PH_*.wav file) to change a sound.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Sound Library", fileName = "SoundLibrary")]
+    [CreateAssetMenu(menuName = "Greenly/Sound Library", fileName = "SoundLibrary")]
     public sealed class SoundLibrary : ScriptableObject
     {
         [SerializeField] private List<SoundEntry> sounds = new List<SoundEntry>();

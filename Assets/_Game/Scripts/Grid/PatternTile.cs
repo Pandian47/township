@@ -9,7 +9,7 @@ namespace TownBuilder
     /// texture flows over the ground with no edge at every cell, and only repeats every <c>Size</c> cells.
     /// The pictures are drawn by the editor tool GrassFieldArt.
     /// </summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Pattern Tile", fileName = "PatternTile")]
+    [CreateAssetMenu(menuName = "Greenly/Pattern Tile", fileName = "PatternTile")]
     public sealed class PatternTile : TileBase
     {
         [Tooltip("Cells along each side of the repeating block.")]

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace TownBuilder.Tests
 {
     /// <summary>
-    /// v0.43.0: the imported dog animation (Sources/character/sptite-sheet/dog1.png through TownBuilder > Art > Import Character Sprite Sheets).
+    /// v0.43.0: the imported dog animation (Sources/character/sptite-sheet/dog1.png through Greenly > Art > Import Character Sprite Sheets).
     /// Checks the clips, that every frame shares one size and pivot, that feet touch the ground, and that consecutive frames
     /// are already lined up (no jitter).
     /// </summary>

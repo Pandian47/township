@@ -466,7 +466,7 @@ removing the building loses its upgrades. Coins only: gems stay reserved for spe
 ## Balance model (v0.13 balance pass)
 
 `Assets/_Game/Editor/EconomyReport.cs` estimates, level by level, how long a level takes and whether the player can afford
-the new key buildings (factories and storage) when they unlock. **TownBuilder → Debug → Write Economy Report** writes
+the new key buildings (factories and storage) when they unlock. **Greenly → Debug → Write Economy Report** writes
 the tables to `Documentation/EconomyReport.md`.
 
 Assumptions: 3 fields at level 1 plus one per level (max 12), always growing the best-paying crop; one of each

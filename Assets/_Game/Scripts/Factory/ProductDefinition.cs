@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TownBuilder
 {
     /// <summary>An item made in a factory (Bread, Corn bread...). Id, name, icon and sell price come from ItemDefinition.</summary>
-    [CreateAssetMenu(menuName = "TownBuilder/Product Definition", fileName = "Product_New")]
+    [CreateAssetMenu(menuName = "Greenly/Product Definition", fileName = "Product_New")]
     public sealed class ProductDefinition : ItemDefinition
     {
 #if UNITY_EDITOR

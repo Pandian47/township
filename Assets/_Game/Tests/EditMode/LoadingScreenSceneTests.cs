@@ -36,7 +36,7 @@ namespace TownBuilder.Tests
             Assert.AreEqual(1f, ((RectTransform)picture).pivot.y, "kept to the top: the sign is never cropped");
             var titleText = all.First(t => t.name == "SignTitle").GetComponentsInChildren<MonoBehaviour>()
                 .Select(c => new SerializedObject(c).FindProperty("m_text")).First(p => p != null);
-            Assert.AreEqual("TownBuilder", titleText.stringValue);
+            Assert.AreEqual("Greenly", titleText.stringValue);
             var sso = new SerializedObject(screen);
             Assert.NotNull(sso.FindProperty("barFill").objectReferenceValue);
             Assert.NotNull(sso.FindProperty("label").objectReferenceValue);
