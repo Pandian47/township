@@ -62,10 +62,76 @@ namespace TownBuilder.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var content = LoadContent();
             CreateCamera("MainCamera", null, new Color(0.55f, 0.8f, 0.95f), 5f);
+            var loading = BuildLoadingScreen();
             var boot = Go("Bootstrapper");
             var bootstrapper = boot.AddComponent<GameBootstrapper>();
-            Wire(bootstrapper, ("content", content));
+            Wire(bootstrapper, ("content", content), ("loadingScreen", loading));
             EditorSceneManager.SaveScene(scene, BootPath);
+        }
+
+        /// <summary>
+        /// v0.45.0 loading screen: the farm picture filling the screen (kept to its top edge, so wider or taller phones
+        /// crop the bottom or the sides, never the sign), the game title on the wooden sign, and LOADING with a bar at
+        /// the bottom of the safe area.
+        /// </summary>
+        private static LoadingScreen BuildLoadingScreen()
+        {
+            var ui = Go("UI");
+            var canvas = CreateCanvas(ui.transform);
+            Object.DestroyImmediate(canvas.GetComponent<ButtonSounds>());
+            var outline = AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.UIFontOutlineMaterialPath);
+
+            var backdrop = Stretch("Backdrop", canvas.transform);
+            AddImage(backdrop, new Color(0.47f, 0.7f, 0.36f), rounded: false, raycast: false);
+
+            var picture = MakeRect("Picture", canvas.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(LoadingScreenArt.ArtPath);
+            if (sprite != null)
+            {
+                var image = AddImage(picture, Color.white, rounded: false, raycast: false);
+                image.sprite = sprite;
+                var fitter = picture.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+            }
+            else
+            {
+                Debug.LogWarning($"[SceneBuilder] {LoadingScreenArt.ArtPath} missing: import Sources/{LoadingScreenArt.SourceFileName} (TownBuilder > Art > Import AI Art Folder).");
+            }
+
+            // The title sits on the sign's boards, placed in shares of the picture so it follows the picture's scaling.
+            var size = LoadingScreenArt.PictureSize;
+            var boards = LoadingScreenArt.SignBoards;
+            var sign = MakeRect("SignTitle", picture, new Vector2(boards.xMin / size.x, 1f - boards.yMax / size.y),
+                new Vector2(boards.xMax / size.x, 1f - boards.yMin / size.y), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var title = Label(sign, "Text", "TownBuilder", 120, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.62f), FontStyle.Bold);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 40;
+            title.fontSizeMax = 120;
+            title.margin = new Vector4(24f, 8f, 24f, 8f);
+            if (outline != null) title.fontSharedMaterial = outline;
+
+            var safe = Stretch("SafeArea", canvas.transform);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+            var labelRect = MakeRect("Loading", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(700, 100));
+            var label = Label(labelRect, "Text", "LOADING", 72, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
+            label.characterSpacing = 4f;
+            label.richText = true; // the not-yet-shown dots are see-through (<alpha>) so the word never moves
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            if (outline != null) label.fontSharedMaterial = outline;
+
+            var bar = MakeRect("Bar", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(720, 40));
+            AddImage(bar, new Color(0.24f, 0.15f, 0.08f, 0.9f), raycast: false);
+            var track = Stretch("Track", bar, 6f);
+            AddImage(track, new Color(0.12f, 0.08f, 0.04f, 0.85f), raycast: false);
+            var fill = MakeRect("Fill", track, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            AddImage(fill, new Color(0.55f, 0.85f, 0.25f), raycast: false);
+            var shine = MakeRect("Shine", fill, new Vector2(0f, 0.55f), Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-8f, -4f));
+            AddImage(shine, new Color(1f, 1f, 1f, 0.25f), raycast: false);
+
+            var screen = ui.AddComponent<LoadingScreen>();
+            Wire(screen, ("barFill", fill), ("label", label));
+            return screen;
         }
 
         // ================================================================== Main menu

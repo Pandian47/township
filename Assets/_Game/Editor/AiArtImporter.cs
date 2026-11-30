@@ -457,6 +457,10 @@ namespace TownBuilder.EditorTools
                 done.Add(AppIconTools.SourceFileName + " -> AppIcon.png (1024x1024)");
             }
 
+            // Loading screen (v0.45.0): a full scene, kept as drawn.
+            if ((only == null || only.Contains("loading_screen")) && LoadingScreenArt.ImportFromSource(folder))
+                done.Add(LoadingScreenArt.SourceFileName + " -> UI_LoadingScreen.png");
+
             // Rotated pictures: same processing with the footprint turned; set as the building's right-facing picture.
             foreach (var (rspec, path, id) in rotated)
             {

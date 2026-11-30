@@ -642,6 +642,17 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6ze. Loading screen (v0.45.0)
+
+* Owner picture `Sources/loading_screen.png` (1920 x 1080 farm scene with a blank wooden sign) is copied as drawn by
+  `LoadingScreenArt.ImportFromSource` (part of the art importer; `-only loading_screen`) to `Art/UI/Loading/UI_LoadingScreen.png`.
+* Boot scene (`SceneBuilder.BuildLoadingScreen`): the picture fills the screen (`AspectRatioFitter` EnvelopeParent, pivot at the
+  top, so wide phones crop the bottom and tablets the sides, never the sign); the title "TownBuilder" sits on the sign's
+  boards (`LoadingScreenArt.SignBoards`, in picture pixels); LOADING with animated dots and a green bar at the bottom of the safe area.
+* `GameBootstrapper` runs `LoadingScreen.Load(MainMenu)`: async load with activation held back; the bar follows
+  `Domain/Loading/LoadingProgress` (never ahead of the real load, never backwards, at least 2.5 s on screen).
+  Preview: `PreviewCapture.CaptureLoadingFromCommandLine` (16:9, 20:9, 4:3). Tests: `LoadingProgressTests`, `LoadingScreenSceneTests`.
+
 ## 6g6zd. Strolling family (v0.44.7)
 
 * Owner sprite sheets `characters_front_spritesheet.png` / `characters_back_spritesheet_v2.png` (6 x 3 frames, man + woman + dog

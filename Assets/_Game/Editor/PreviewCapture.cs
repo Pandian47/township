@@ -585,6 +585,44 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>Command line (v0.45.0): the Boot loading screen at 16:9, a wide 20:9 phone and a 4:3 tablet, into &lt;-previewOut&gt;.</summary>
+        public static void CaptureLoadingFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                var scene = EditorSceneManager.OpenScene(SceneBuilder.BootPath, OpenSceneMode.Single);
+                var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
+                var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+                AttachCanvas(canvas, cam);
+                var fill = (RectTransform)Find(canvas, "Fill").transform;
+                fill.anchorMax = new Vector2(0.62f, 1f);
+                Find(canvas, "Loading").GetComponentInChildren<TMPro.TMP_Text>().text = "LOADING..<alpha=#00>.";
+                foreach (var (name, w, h) in new[] { ("16x9", 1920, 1080), ("20x9", 2400, 1080), ("4x3", 1440, 1080) })
+                {
+                    var rt = new RenderTexture(w, h, 24);
+                    cam.targetTexture = rt;
+                    cam.aspect = (float)w / h;
+                    Canvas.ForceUpdateCanvases();
+                    var fitter = canvas.GetComponentInChildren<UnityEngine.UI.AspectRatioFitter>();
+                    if (fitter != null) { fitter.enabled = false; fitter.enabled = true; }
+                    Canvas.ForceUpdateCanvases();
+                    cam.targetTexture = null;
+                    rt.Release();
+                    Render(cam, Path.Combine(folder, $"Preview_Loading_{name}.png"), w, h);
+                }
+
+                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         public static void CaptureMainMenu(string outputPath)
         {
             var scene = EditorSceneManager.OpenScene(SceneBuilder.MainMenuPath, OpenSceneMode.Single);
