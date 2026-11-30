@@ -370,6 +370,42 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>Command line (v0.44.7): the walking family, followed by the camera for 4 s at 12 fps, into &lt;-previewOut&gt;/Family.</summary>
+        public static void CaptureFamilyFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                var scene = EditorSceneManager.OpenScene(SceneBuilder.TownPath, OpenSceneMode.Single);
+                var grid = UnityEngine.Object.FindAnyObjectByType<IsoGrid>();
+                grid.Build();
+                var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
+                var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+                if (canvas != null) canvas.gameObject.SetActive(false);
+                var street = UnityEngine.Object.FindAnyObjectByType<StreetLife>();
+                street.PreviewPopulate(4, 2, 7);
+                var dir = Path.Combine(folder, "Family");
+                Directory.CreateDirectory(dir);
+                cam.orthographicSize = 1.2f;
+                for (int k = 0; k < 48; k++)
+                {
+                    var p = street.FamilyPosition() ?? Vector3.zero;
+                    cam.transform.position = new Vector3(p.x, p.y + 0.4f, -10f);
+                    Render(cam, Path.Combine(dir, $"frame_{k:000}.png"), 960, 540);
+                    street.Step(1f / 12f);
+                }
+
+                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         private static void CaptureDogFrames(Camera cam, string folder)
         {
             // v0.43.1: the dog runs along the street. Close: a fixed camera where it starts (paws against the cobbles: no sliding),

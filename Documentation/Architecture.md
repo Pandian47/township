@@ -642,6 +642,16 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zd. Strolling family (v0.44.7)
+
+* Owner sprite sheets `characters_front_spritesheet.png` / `characters_back_spritesheet_v2.png` (6 x 3 frames, man + woman + dog
+  per frame, white background) through `CharacterSheetImporter` (`FamilyFront` / `FamilyBack`): `KeyWhiteBackground` removes
+  the white touching the edges, `SpriteSheetSlicer.DetectGrid` groups the separate figures by grid cell. Clips: front walk 0-9,
+  talk 10-17; back walk 0-5, idle 6-11 (no dog in the art), talk 12-17.
+* `StreetLife` spawns `families` (1) walking the roads: front walk going down-screen, back walk going up-screen (mirrored by
+  direction), talk frames (ping-pong) when they stop for a chat. Settings on `World/StreetLife` (fps, scale, facing).
+  Preview: `PreviewCapture.CaptureFamilyFromCommandLine`. Tests: `FamilyAnimationTests`, `StreetLifeFlowTests`.
+
 ## 6g6zc. Asphalt road (v0.44.6)
 
 * `RoadTileBuilder.RenderAsphalt` draws the main road style (Terrain.Road) in code: dark asphalt, a light raised kerb with a
@@ -654,7 +664,8 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * `StreetLife.vehicleTypes`: car, van, shop van, ambulance, fire engine (owner pictures, front = driving towards the viewer,
   back = driving away; mirrored along Y), each with its length/width in cells (lane centring) and a weight (ambulance and fire
   engine rarer). 4 vehicles on the roads. Importer specs size them on screen: car 96 px (was 128), vans and ambulance 104,
-  fire engine 120. Tests: `VehicleArtTests`, `StreetLifeFlowTests`.
+  fire engine 120. v0.44.8: half that (car 52, vans/ambulance 56, fire engine 64 px at 128 px per cell, imported at double detail),
+  lane offset 0.2, drive speed 0.9 cells/s (was 1.9). Tests: `VehicleArtTests`, `StreetLifeFlowTests`.
 
 ## 6g6x. Population (v0.44.0)
 

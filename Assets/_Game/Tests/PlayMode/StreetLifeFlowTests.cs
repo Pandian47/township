@@ -42,12 +42,22 @@ namespace TownBuilder.Tests
             Assert.Greater(street.Cars, 0);
             // v0.44.5: five kinds of vehicle (car, van, shop van, ambulance, fire engine).
             Assert.AreEqual(5, street.VehicleTypes.Count);
-            Assert.IsTrue(street.VehicleTypes.All(v => v.front != null && v.back != null && v.length < 1.3f), "every type has both pictures; even the fire engine is under 1.3 cells long");
+            Assert.IsTrue(street.VehicleTypes.All(v => v.front != null && v.back != null && v.length < 0.7f), "every type has both pictures; even the fire engine is under 0.7 cells long");
 
+            // v0.44.7: the animated family walks too, changing pictures as its legs move.
+            Assert.AreEqual(1, street.Families);
+            var firstPicture = street.FamilySprites().First();
             var before = street.Positions().ToList();
-            yield return new WaitForSecondsRealtime(1.0f);
+            bool pictureChanged = false;
+            for (int i = 0; i < 10; i++)
+            {
+                yield return new WaitForSecondsRealtime(0.1f);
+                pictureChanged |= street.FamilySprites().First() != firstPicture;
+            }
+
             var after = street.Positions().ToList();
             Assert.IsTrue(before.Zip(after, (a, b) => Vector3.Distance(a, b)).Any(d => d > 0.05f), "someone moved");
+            Assert.IsTrue(pictureChanged, "the family is animated");
 
             // Everyone stays on (or right beside) a road cell.
             var grid = Object.FindAnyObjectByType<IsoGrid>();

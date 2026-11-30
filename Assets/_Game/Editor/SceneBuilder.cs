@@ -351,8 +351,8 @@ namespace TownBuilder.EditorTools
 
             var vehicleTypes = new[]
             {
-                V("car", "car", 96f, 13f / 20f, 3f), V("van", "van", 104f, 13f / 20f, 2f), V("shop_van", "shop_van", 104f, 13f / 20f, 1.5f),
-                V("ambulance", "ambulance", 104f, 13f / 20f, 0.8f), V("fire_engine", "fire_engine", 120f, 15f / 22f, 0.6f),
+                V("car", "car", 52f, 13f / 20f, 3f), V("van", "van", 56f, 13f / 20f, 2f), V("shop_van", "shop_van", 56f, 13f / 20f, 1.5f),
+                V("ambulance", "ambulance", 56f, 13f / 20f, 0.8f), V("fire_engine", "fire_engine", 64f, 15f / 22f, 0.6f),
             }.Where(v => v.front != null).ToArray();
             var typesProp = new SerializedObject(streetLife);
             var arr = typesProp.FindProperty("vehicleTypes");
@@ -369,6 +369,10 @@ namespace TownBuilder.EditorTools
             }
 
             typesProp.ApplyModifiedPropertiesWithoutUndo();
+            // v0.44.7: the animated family (sprite sheets through the character importer).
+            Wire(streetLife, ("familyFront", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyFront.AnimationPath)),
+                ("familyBack", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyBack.AnimationPath)));
+            SetFloat(streetLife, "familyScale", 0.75f); // owner: a bit smaller, closer to the townsfolk
             WireArray(streetLife, "peopleSprites", Enumerable.Range(1, PlaceholderArtGenerator.PersonVariants)
                 .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var mover = Go("TrainMover", world.transform).AddComponent<TrainMover>();

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7794838dc98cef4287578089bd4420b, type: 3}
+  m_Name: family_back_animation
+  m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.CharacterAnimation
+  id: family_back
+  frames:
+  - {fileID: 783187950, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 1400368108, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -503064118, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 1927960622, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 1731761883, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 331454741, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 2015661280, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -394571678, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -240825319, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -334136921, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -1904438050, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 191241614, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 2816784, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 288514429, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -1211728668, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: -1272251208, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 1153404387, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  - {fileID: 1986247732, guid: effe3426b9d3cef4b82837afa6801022, type: 3}
+  clips:
+  - name: idle
+    firstFrame: 6
+    frameCount: 6
+    loop: 0
+  - name: talk
+    firstFrame: 12
+    frameCount: 6
+    loop: 0
+  - name: walk
+    firstFrame: 0
+    frameCount: 6
+    loop: 1
+  framesPerSecond: 10
+  runStridePixels: 0.07780474
+  stopFrame: -1
