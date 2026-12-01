@@ -128,17 +128,20 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator RemovingAField_DropsItsCrop()
+        public IEnumerator Fields_CanNotBeRemoved_AndKeepTheirCrop()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             GameRoot.Current.Context.Content.TryGetCrop("wheat", out var wheat);
+            GameRoot.Current.Context.Content.TryGetBuilding("field", out var fieldDef);
+            Assert.IsFalse(fieldDef.Removable, "v0.45.7: fields stay");
             var fieldId = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
             scene.Farming.Plant(fieldId, wheat);
 
             scene.Placement.SelectBuilding(fieldId);
-            Assert.IsTrue(scene.Placement.RemoveSelected());
-            Assert.IsFalse(scene.Farming.Plots.TryGetCrop(fieldId, out _));
+            Assert.IsFalse(scene.Placement.RemoveSelected(), "a field can not be removed");
+            Assert.IsTrue(scene.Town.TryGet(fieldId, out _));
+            Assert.IsTrue(scene.Farming.Plots.TryGetCrop(fieldId, out _), "its crop keeps growing");
         }
 
         [UnityTest]

@@ -185,7 +185,7 @@ namespace TownBuilder.EditorTools
                 W = 2, H = 2, HeightPx = 90, Unlock = 6, Cost = 1000, Removable = true, BuildSeconds = 240, BuildXp = 18,
                 Wall = new Color32(246, 246, 240, 255), Roof = new Color32(70, 70, 76, 255) },
             new BuildingSeed { Id = "field", Name = "Field", Category = BuildingCategory.Farming, Folder = "Farming",
-                W = 1, H = 1, Unlock = 1, Cost = 20, Removable = true, MaxCount = 12, FarmPlot = true },
+                W = 1, H = 1, Unlock = 1, Cost = 20, Removable = false, MaxCount = 12, FarmPlot = true }, // v0.45.7: fields stay
 
             // Milestone 7 step 3: the orchard (instant, up to 8 of each) and the Juice Press.
             new BuildingSeed { Id = "apple_tree", Name = "Apple Tree", Category = BuildingCategory.Farming, Folder = "Farming",
@@ -540,6 +540,13 @@ namespace TownBuilder.EditorTools
                 var starters = content.StarterBuildings.ToList();
                 starters.Add(new StarterBuilding { building = mountain, origin = MountainOrigin });
                 content.EditorSetStarters(starters);
+            }
+
+            // v0.45.7: fields can't be removed (they can still be moved). Existing content is updated here.
+            if (field.Removable)
+            {
+                field.EditorSetRemovable(false);
+                EditorUtility.SetDirty(field);
             }
 
             // v0.45.5: a new town also starts with one Cottage (home) and one Dairy Shed, on free spots in the starting land.

@@ -136,6 +136,7 @@ namespace TownBuilder
         }
 
         public void EditorSetTappable(bool value) => tappable = value;
+        public void EditorSetRemovable(bool value) => removable = value;
 
         public void EditorConfigureLandmark(bool isMovable, bool inShop)
         {

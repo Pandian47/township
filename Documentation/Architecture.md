@@ -642,6 +642,12 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zj. Fields can't be removed (v0.45.7)
+
+* The field definition is not removable (`ProjectSetup` seed and an update for existing content via
+  `BuildingDefinition.EditorSetRemovable`). Fields can still be moved; the Remove button is greyed out for them, like the
+  Town Hall and Barn. Test: `FarmingFlowTests.Fields_CanNotBeRemoved_AndKeepTheirCrop`.
+
 ## 6g6zi. Walkers in front of buildings (v0.45.6)
 
 * The Objects layer sorts by the screen height of each pivot; a building's pivot is its front corner, so a walker beside a

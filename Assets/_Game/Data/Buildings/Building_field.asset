@@ -16,10 +16,40 @@ MonoBehaviour:
   displayName: Field
   category: 4
   sprite: {fileID: 21300000, guid: 32b4ea64e4f9c6f4083ed0552546e790, type: 3}
+  flippedSprite: {fileID: 0}
   footprint: {x: 1, y: 1}
   unlockLevel: 1
   coinCost: 20
-  removable: 1
+  removable: 0
   maxCount: 12
+  movable: 1
+  tappable: 1
+  showInShop: 1
+  opensBarn: 0
+  happiness: 0
+  residents: 0
+  landscapeTool: 0
+  landscapeToolKind: 0
+  seasonal: 0
+  season: 0
+  eventOnly: 0
+  chimney: {x: 0, y: 0}
+  working:
+    enabled: 0
+    sleepPoint: {x: 0, y: 0}
+    streamPoint: {x: 0, y: 0}
+    streamFall: 0.16
+    streamColor: {r: 1, g: 0.78, b: 0.2, a: 1}
+    dustPoint: {x: 0, y: 0}
+    dustColor: {r: 0.98, g: 0.93, b: 0.8, a: 0.7}
+    walkFrom: {x: 0, y: 0}
+    walkTo: {x: 0, y: 0}
+    workerSpot: {x: 0, y: 0}
+    rumble: 0
   isFarmPlot: 1
+  fruit: {fileID: 0}
   storageCapacityBonus: 0
+  recipes: []
+  productionSlots: 3
+  buildSeconds: 0
+  buildXp: 0
