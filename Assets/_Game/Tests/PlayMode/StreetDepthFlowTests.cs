@@ -84,5 +84,36 @@ namespace TownBuilder.Tests
             if (dog != null)
                 Assert.AreEqual(street.OrderAt(dog.transform.position), dog.GetComponent<SpriteRenderer>().sortingOrder, "the dog too");
         }
+
+        [UnityTest]
+        public IEnumerator Tunnel_JoinsTheRoad_AndHidesWhoeverIsInsideTheMountain()
+        {
+            SceneManager.LoadScene(SceneNames.Town);
+            float end = Time.realtimeSinceStartup + 5f;
+            TownSceneController scene = null;
+            while (Time.realtimeSinceStartup < end && (scene == null || !scene.IsReady))
+            {
+                scene = Object.FindAnyObjectByType<TownSceneController>();
+                yield return null;
+            }
+
+            Assert.IsTrue(scene != null && scene.IsReady, "town loads");
+            var street = Object.FindAnyObjectByType<StreetLife>();
+            var mountain = System.Linq.Enumerable.First(scene.Town.Buildings, b => b.DefinitionId == "rail_mountain");
+            int row = mountain.Origin.Y + 1;
+            for (int x = mountain.Origin.X - 1; x <= mountain.Origin.X + 3; x++)
+                Assert.IsTrue(street.IsWalkable(new GridCoord(x, row)), $"the road runs through the tunnel at {x},{row}");
+
+            // Let them walk a while: whoever is inside the mountain is hidden, everyone else is shown.
+            var rect = new GridRect(mountain.Origin.X, mountain.Origin.Y, mountain.Size.X, mountain.Size.Y);
+            for (int step = 0; step < 300; step++)
+            {
+                street.Step(0.1f);
+                foreach (var (pos, shown) in street.AgentVisibility())
+                    Assert.AreEqual(!IsoDepth.Inside(pos.x, pos.y, rect), shown, $"walker at {pos}: hidden only inside the mountain");
+            }
+
+            yield return null;
+        }
     }
 }

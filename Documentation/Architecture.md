@@ -642,6 +642,14 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zp. Through the tunnel (v0.45.15)
+
+* No road is drawn under the mountain (it stands there), so the street network was split and nobody went through the
+  tunnel. `StreetLife.passageCells` (set by `SceneBuilder`: the mountain's cells on the tunnel row) join the road network
+  without drawing anything: townspeople, vehicles and the family drive and walk through, and nobody starts there. Whoever
+  is inside a building's footprint (`IsoDepth.Inside`) is hidden, so they disappear into the mountain on one side and come
+  out of its road arch on the other. Test: `StreetDepthFlowTests.Tunnel_JoinsTheRoad_AndHidesWhoeverIsInsideTheMountain`.
+
 ## 6g6zo. Mountain lined up with the tracks (v0.45.14)
 
 * `ProjectSetup.MountainOrigin` (8, 10) to (6, 10): the mountain picture has three rail arches about one cell apart on its

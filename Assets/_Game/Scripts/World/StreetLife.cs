@@ -14,6 +14,8 @@ namespace TownBuilder
     {
         [SerializeField] private IsoGrid grid;
         [SerializeField] private Tilemap roadTilemap;
+        [Tooltip("v0.45.15: cells with no road drawn that still join the roads (the tunnel through the mountain): walked and driven through, nobody starts there.")]
+        [SerializeField] private Vector2Int[] passageCells = new Vector2Int[0];
         [Tooltip("Townsfolk sprites (front view, pivot at the feet). One is picked per person; flipped for direction.")]
         [SerializeField] private Sprite[] peopleSprites = new Sprite[0];
         [Tooltip("True when the townsfolk art faces/walks to the left (it's mirrored when they walk right).")]
@@ -193,7 +195,14 @@ namespace TownBuilder
                 _road.Add(c);
                 _roadCells.Add(c);
             }
+
+            // v0.45.15: passages (the tunnel through the mountain) join the road network; walkers only start on real road.
+            if (passageCells == null) return;
+            foreach (var c in passageCells) _road.Add(new GridCoord(c.x, c.y));
         }
+
+        /// <summary>True when the road network includes this cell (tests).</summary>
+        public bool IsWalkable(GridCoord cell) => _road.Contains(cell);
 
         private void Census()
         {
@@ -351,6 +360,13 @@ namespace TownBuilder
             {
                 // The holder (a sorting group) sorts by its own position: move it down to the sorting height, and the picture
                 // back up by the same amount, so it is drawn exactly where the walker stands.
+                // v0.45.15: inside a building's footprint (the mountain's tunnel): hidden until they come out the other side.
+                var g = GridPoint(a.Feet);
+                bool inside = false;
+                foreach (var f in _footprints)
+                    if (IsoDepth.Inside(g.x, g.y, f.Footprint)) { inside = true; break; }
+                if (a.Renderer.enabled == inside) a.Renderer.enabled = !inside;
+
                 float lift = SortLiftAt(a.Feet);
                 var drop = new Vector3(0f, lift, 0f);
                 a.Renderer.transform.parent.position = a.Feet - drop;
@@ -401,6 +417,12 @@ namespace TownBuilder
             float det = ax.x * ay.y - ax.y * ay.x;
             if (Mathf.Abs(det) < 1e-6f) return Vector2.zero;
             return new Vector2((d.x * ay.y - d.y * ay.x) / det, (ax.x * d.y - ax.y * d.x) / det);
+        }
+
+        /// <summary>Every walker and vehicle: where they stand (grid) and whether they are shown (tests).</summary>
+        public IEnumerable<(Vector2 grid, bool shown)> AgentVisibility()
+        {
+            foreach (var a in _agents) yield return (GridPoint(a.Feet), a.Renderer.enabled);
         }
 
         /// <summary>Every walker and vehicle: where they stand and how far below that they are sorted (in thousandths of a unit; tests).</summary>

@@ -34,6 +34,10 @@ namespace TownBuilder.Domain
         public static bool InFront(double x, double y, GridRect footprint) =>
             x <= footprint.MinX || y <= footprint.MinY || !(x >= footprint.MaxX || y >= footprint.MaxY);
 
+        /// <summary>v0.45.15: true when the point is inside the footprint (a walker in the mountain's tunnel), with a small margin.</summary>
+        public static bool Inside(double x, double y, GridRect footprint, double margin = 0.05) =>
+            x > footprint.MinX + margin && x < footprint.MaxX - margin && y > footprint.MinY + margin && y < footprint.MaxY - margin;
+
         /// <summary>True when the point stands behind the footprint (farther along X or Y, and not nearer along the other).</summary>
         public static bool Behind(double x, double y, GridRect footprint) => !InFront(x, y, footprint);
 

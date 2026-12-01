@@ -446,6 +446,16 @@ namespace TownBuilder.EditorTools
                 ("cellSprite", art.CellHighlight), ("flagSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.RouteFlagPath)));
             WireArray(landscape, "tiles", PlaceholderArtGenerator.LoadLandscapeTiles());
             // v0.45.6: the street dog is drawn in front of buildings it stands in front of, like the townspeople.
+            // v0.45.15: townspeople and vehicles drive and walk through the mountain's tunnel.
+            {
+                var m = ProjectSetup.MountainOrigin;
+                int row = m.y + ProjectSetup.MountainSize / 2;
+                var so = new SerializedObject(streetLife);
+                var cells = so.FindProperty("passageCells");
+                cells.arraySize = ProjectSetup.MountainSize;
+                for (int i = 0; i < ProjectSetup.MountainSize; i++) cells.GetArrayElementAtIndex(i).vector2IntValue = new Vector2Int(m.x + i, row);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             var streetDog = Object.FindAnyObjectByType<StreetDog>();
             if (streetDog != null) WireArray(streetLife, "alsoSort", streetDog.GetComponent<SpriteRenderer>());
             Wire(streetLife, ("grid", isoGrid), ("roadTilemap", road),
