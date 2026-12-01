@@ -71,8 +71,8 @@ namespace TownBuilder
 
         // The track is narrow (its rails are about a quarter of a cell apart), so the train is drawn small enough to sit on it.
         private const float WagonScale = 0.74f;
-        private const float PictureWagonScale = 0.70f; // the wagon pictures are bigger than the ones drawn in code
-        private const float EngineScale = 0.68f;
+        public const float PictureWagonScale = 0.70f; // the wagon pictures are bigger than the ones drawn in code
+        public const float EngineScale = 0.58f; // v0.45.12: smaller (was 0.68)
 
         // Layout in grid cells along the track.
         private const float DrawnPitch = 1.3f * WagonScale;                     // from one wagon to the next (wagons drawn in code)
@@ -82,8 +82,15 @@ namespace TownBuilder
         // Sideways positions in cells from the rail column edge, set by eye against the track picture (the engine picture and the wagons
         // are drawn differently, so their numbers differ).
         private const float WagonAcross = 1.13f;
-        private const float PictureWagonAcross = 1.145f;
-        private const float OwnEngineAcross = 0.74f;
+        public const float PictureWagonAcross = 1.145f;
+        // v0.45.10: measured from the pictures (the lowest line along the track touching each picture is where its wheels meet
+        // the rails), so the engine's wheels sit on the same rails as the wagons': going away (seen from behind) and coming back.
+        public const float OwnEngineAcross = 1.00f; // v0.45.12: the v2 pictures at the smaller size
+        public const float OwnEngineBackAcross = 0.93f;
+        // v0.45.13: along the track, how far the engine and the first wagon are pulled together (cells): leading the train
+        // away its picture starts short of its slot (a gap behind it); coming back it reaches past its slot (it overlapped).
+        public const float EngineLeadPull = 0.3f;
+        public const float EngineBackPush = 0.55f;
         private const float LocomotiveShare = 0.4f;       // part of the train picture (from the left) that is the locomotive
         private const int PreviewWagons = 5;
 
@@ -421,6 +428,17 @@ namespace TownBuilder
         }
 
         /// <summary>The world place at grid Y <paramref name="y"/>, <paramref name="across"/> cells beside the track's centre line: along the path.</summary>
+        /// <summary>Sideways position of the locomotive (cells from the rail column edge) for the picture it shows.</summary>
+        private float EngineAcross(bool comingBack) =>
+            engineSprite == null ? locomotiveAcross : comingBack ? OwnEngineBackAcross : OwnEngineAcross;
+
+        /// <summary>World position of the locomotive's pivot (previews).</summary>
+        public Vector3 EnginePosition => _renderer != null ? _renderer.transform.position : transform.position;
+
+        /// <summary>Where the locomotive and the wagons stand across the track, in cells from the rail column edge (tests).</summary>
+        public (float engine, float wagons) AcrossNow() =>
+            (EngineAcross(_facing < 0f && engineBackSprite != null), UsesPictures ? PictureWagonAcross : WagonAcross);
+
         private Vector3 PointAt(float y, float across)
         {
             EnsurePath();
@@ -460,15 +478,15 @@ namespace TownBuilder
             RefreshWagons();
             int n = _wagons.Count;
             bool engineLow = _facing < 0f && engineBackSprite != null;
-            float engineY = engineLow ? y : y + n * Pitch;
+            float engineY = engineLow ? y : y + n * Pitch - (engineSprite != null ? EngineLeadPull : 0f);
             var wanted = engineLow ? engineBackSprite : _locomotive;
             if (_renderer.sprite != wanted) _renderer.sprite = wanted;
-            _renderer.transform.position = PointAt(engineY, engineSprite != null ? OwnEngineAcross : locomotiveAcross);
+            _renderer.transform.position = PointAt(engineY, EngineAcross(engineLow));
             _renderer.sortingOrder = OrderNear(_renderer.transform.position);
             for (int k = 0; k < n; k++)
             {
                 var w = _wagons[k];
-                float wagonY = engineLow ? y + LocomotiveCells + k * Pitch : y + (n - 1 - k) * Pitch;
+                float wagonY = engineLow ? y + LocomotiveCells + (engineSprite != null ? EngineBackPush : 0f) + k * Pitch : y + (n - 1 - k) * Pitch;
                 w.Body.transform.position = PointAt(wagonY, UsesPictures ? PictureWagonAcross : WagonAcross);
                 int order = OrderNear(w.Body.transform.position);
                 w.Body.sortingOrder = order;

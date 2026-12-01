@@ -83,6 +83,12 @@ namespace TownBuilder.EditorTools
             /// </summary>
             public bool PurgeMagenta;
             /// <summary>
+            /// v0.45.11: the picture stands on a magenta panel that does not reach the edges (the edges are already see-through, so
+            /// normal keying would keep the magenta). Strong magenta becomes see-through, the purple fringe loses its magenta, and
+            /// only the largest shape is kept (stray marks beside it go).
+            /// </summary>
+            public bool KeyMagenta;
+            /// <summary>
             /// The picture sits on a plain (white) background that is NOT transparent: only the background connected to the picture's edge is
             /// removed, so white parts inside the art (the letters of a button) stay.
             /// </summary>
@@ -129,8 +135,9 @@ namespace TownBuilder.EditorTools
             // * coming back (down-right, its front towards the camera): train_engine_front.png → the way-back sprite. It is drawn
             //   heading down-left (across the rails), so it is mirrored left to right, which lines it up with the railway.
             // (The older train_engine.png is no longer used.)
-            new Spec("train_engine_back", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2),
-            new Spec("train_engine_front", Art + "/Vehicles/PH_Vehicle_train_engine_back.png", Kind.Flat, 192, 1, 2) { MirrorX = true },
+            // v0.45.11: the v2 pictures. The going-away one is on a magenta panel; the coming-back one already faces down-right.
+            new Spec("train_engine_back_v2", Art + "/Vehicles/PH_Vehicle_train_engine.png", Kind.Flat, 192, 1, 2) { KeyMagenta = true },
+            new Spec("train_engine_front_v2", Art + "/Vehicles/PH_Vehicle_train_engine_back.png", Kind.Flat, 192, 1, 2),
             // v0.42.0: the train's wagons, one picture per state, all on the same canvas (see TrainMover).
             new Spec("train_wagon_empty", Art + "/Vehicles/PH_Vehicle_wagon_empty.png", Kind.Layer, 213),
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
@@ -530,6 +537,11 @@ namespace TownBuilder.EditorTools
             if (spec.Kind == Kind.IsoRail) return MakeRailTile(KeyBackground(src), spec.Width);
 
             var keyed = spec.FloodKey ? KeyBackgroundFromEdge(src) : KeyBackground(src, !spec.NoFringeFix);
+            if (spec.KeyMagenta)
+            {
+                KeyMagentaPixels(keyed);
+                KeepLargestShape(keyed);
+            }
             if (spec.PurgeMagenta) PurgeMagentaPixels(keyed);
             if (spec.Kind == Kind.Layer)
             {
@@ -604,6 +616,27 @@ namespace TownBuilder.EditorTools
         }
 
         /// <summary>Background colour = median of the border pixels; alpha from the distance to it; colour unmixed at edges.</summary>
+        /// <summary>v0.45.11: magenta (red and blue both well above green) becomes see-through; part-magenta edge pixels fade and lose it.</summary>
+        private static void KeyMagentaPixels(Img img)
+        {
+            const float solid = 0.45f, start = 0.10f;
+            for (int i = 0; i < img.P.Length; i++)
+            {
+                var c = img.P[i];
+                if (c.a <= 0f) continue;
+                float excess = Mathf.Min(c.r, c.b) - c.g;
+                if (excess <= start) continue;
+                if (excess >= solid)
+                {
+                    img.P[i] = new Color(0f, 0f, 0f, 0f);
+                    continue;
+                }
+
+                float keep = (solid - excess) / (solid - start);
+                img.P[i] = new Color(Mathf.Clamp01(c.r - excess), c.g, Mathf.Clamp01(c.b - excess), c.a * keep);
+            }
+        }
+
         private static void PurgeMagentaPixels(Img img)
         {
             for (int i = 0; i < img.P.Length; i++)

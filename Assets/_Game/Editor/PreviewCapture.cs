@@ -42,6 +42,46 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>Command line (v0.45.10): the train standing at the station, both ways round, into &lt;-previewOut&gt;.</summary>
+        public static void CaptureTrainFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                Capture(Path.Combine(folder, "Preview_Town_Station.png"), HudState.Station);
+                Capture(Path.Combine(folder, "Preview_Town_StationReturned.png"), HudState.StationReturned);
+                // v0.45.13: the train out in the open (past the station), close on the engine and the first wagon, both ways.
+                CaptureTrainJoin(Path.Combine(folder, "Train_Join_Away.png"), 1f);
+                CaptureTrainJoin(Path.Combine(folder, "Train_Join_Back.png"), -1f);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void CaptureTrainJoin(string outputPath, float facing)
+        {
+            var scene = EditorSceneManager.OpenScene(SceneBuilder.TownPath, OpenSceneMode.Single);
+            var grid = UnityEngine.Object.FindAnyObjectByType<IsoGrid>();
+            grid.Build();
+            var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
+            var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+            if (canvas != null) canvas.gameObject.SetActive(false);
+            var mover = UnityEngine.Object.FindAnyObjectByType<TrainMover>();
+            mover.PreviewAt(25f, facing: facing);
+            var p = mover.EnginePosition;
+            // Between the engine and its neighbouring wagon: down-right of the engine leading away, up-left of it coming back.
+            var along = (Vector3)(grid.AxisY * (facing > 0f ? -0.9f : 0.9f));
+            cam.transform.position = new Vector3(p.x + along.x, p.y + along.y + 0.25f, -10f);
+            cam.orthographicSize = 0.9f;
+            Render(cam, outputPath, 1280, 720);
+            EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+        }
+
         private static bool _newTown;
 
         /// <summary>Command line (v0.45.5): the town a new game starts with, into &lt;-previewOut&gt;/Preview_Town_New.png.</summary>

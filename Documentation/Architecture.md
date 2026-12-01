@@ -642,6 +642,33 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zn. New engine pictures (v0.45.11)
+
+* `Sources/train_engine_back_v2.png` (going away, on a magenta panel with see-through edges) and `train_engine_front_v2.png`
+  (coming back, already facing down-right, transparent) replace the earlier pictures in the same two engine sprites. The
+  importer's new `KeyMagenta` option removes the magenta panel and its purple fringe and keeps the largest shape (stray marks
+  go). Re-measured on the rails: `OwnEngineAcross` 1.02, `OwnEngineBackAcross` 0.94 (`TrainOnRailsTests`).
+  v0.45.12: smaller (`EngineScale` 0.68 to 0.58), on the rails at `OwnEngineAcross` 1.00 / `OwnEngineBackAcross` 0.93.
+  v0.45.13: along the track the pictures don't fill their 2-cell slot evenly: leading away the engine is pulled
+  `EngineLeadPull` 0.3 cells towards the wagons (no gap), coming back the wagons are pushed `EngineBackPush` 0.55 cells
+  further (no overlap). Preview: `Train_Join_Away.png` / `Train_Join_Back.png` (`CaptureTrainFromCommandLine`).
+
+## 6g6zm. Engine on the rails (v0.45.10)
+
+* `TrainMover.OwnEngineAcross` (1.10, going away) and `OwnEngineBackAcross` (0.96, coming back) replace the old 0.74 for
+  both: measured from the pictures so the engine's wheels meet the same rails as the wagons' (`PictureWagonAcross` 1.145).
+  The lowest line along the track (screen slope -0.5) touching a picture's solid pixels is where its wheels meet the rails;
+  `TrainOnRailsTests` re-measures it, so a new engine or wagon picture that would sit off the rails fails the test.
+  Preview: `PreviewCapture.CaptureTrainFromCommandLine` (`Preview_Town_Station.png`, `Preview_Town_StationReturned.png`).
+
+## 6g6zl. Three-track railway (v0.45.9)
+
+* `ProjectSetup.ExtraRailColumns` (8, 7): two more tracks beside the train's track (`RailColumn` 9), on the side away from
+  the station, painted by `SceneBuilder.PaintRailway` from the mountain's far edge to the map edge (they block building like
+  the main track). `PaintRailEnds` draws one more piece of each just inside the mountain on `RailEndsTilemap` (drawn only,
+  not blocking, since the mountain stands there) so they run into the mountain picture. The train keeps using column 9.
+  Test: `TrainFlowTests` (mountain and track checks).
+
 ## 6g6zk. Loading video (v0.45.8)
 
 * `Sources/loading_screen.mp4` (10 s, the loading picture animated) is copied by `LoadingScreenArt.ImportVideoFromSource`
