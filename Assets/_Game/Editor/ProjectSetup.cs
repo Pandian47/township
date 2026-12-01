@@ -134,7 +134,10 @@ namespace TownBuilder.EditorTools
         /// The mountain where the railway ends (3x3, fixed like the station). The track starts at its far edge: trains come out of the
         /// mountain and are hidden inside it again when sent off.
         /// </summary>
-        public static readonly Vector2Int MountainOrigin = new Vector2Int(8, 10);
+        public static readonly Vector2Int MountainOrigin = new Vector2Int(6, 10); // v0.45.14: two cells towards the tracks, so the three tracks run into its three arches (was 8)
+
+        /// <summary>v0.45.14: where the starter road turns from the main street down to the tunnel row (no longer tied to the mountain).</summary>
+        public const int RoadTurnColumn = 11;
         public const int MountainSize = 3;
 
         /// <summary>Grid Y of the mountain's far edge: the first track cell, and the line where trains appear and disappear.</summary>
@@ -548,6 +551,13 @@ namespace TownBuilder.EditorTools
             {
                 var starters = content.StarterBuildings.ToList();
                 starters.Add(new StarterBuilding { building = mountain, origin = MountainOrigin });
+                content.EditorSetStarters(starters);
+            }
+            else if (content.StarterBuildings.First(s => s.building == mountain).origin != MountainOrigin)
+            {
+                // v0.45.14: a mountain at an older spot moves to the current one (saves follow: it is a fixed landmark).
+                var starters = content.StarterBuildings.Select(s => s.building == mountain
+                    ? new StarterBuilding { building = mountain, origin = MountainOrigin } : s).ToList();
                 content.EditorSetStarters(starters);
             }
 

@@ -642,6 +642,15 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zo. Mountain lined up with the tracks (v0.45.14)
+
+* `ProjectSetup.MountainOrigin` (8, 10) to (6, 10): the mountain picture has three rail arches about one cell apart on its
+  far face; measured from the picture (arch centres against its pivot, and the rails' drawn centre 0.88 cells from the
+  column edge), at x = 6 the three tracks (columns 7, 8, 9) run into the three arches. The setup moves the mountain in
+  existing content (and saves follow, as it is a fixed landmark). The starter road's turn no longer follows the mountain:
+  `ProjectSetup.RoadTurnColumn` 11; the road runs along the tunnel row into the mountain's far side and out of its road arch.
+  Tests: `MountainSceneryTests`, `StarterRoadTests`, `TrainFlowTests`.
+
 ## 6g6zn. New engine pictures (v0.45.11)
 
 * `Sources/train_engine_back_v2.png` (going away, on a magenta panel with see-through edges) and `train_engine_front_v2.png`

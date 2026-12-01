@@ -671,7 +671,7 @@ namespace TownBuilder.EditorTools
         {
             var m = ProjectSetup.MountainOrigin;
             int tunnelRow = m.y + ProjectSetup.MountainSize / 2;
-            int turnColumn = m.x + ProjectSetup.MountainSize; // right at the tunnel mouth, still on the railway side
+            int turnColumn = ProjectSetup.RoadTurnColumn; // v0.45.14: fixed (railway side, right of the tracks); the road runs along the tunnel row into the mountain
             bool underMountain = x >= m.x && x < m.x + ProjectSetup.MountainSize && y >= m.y && y < m.y + ProjectSetup.MountainSize;
             if (underMountain) return false;
             bool route = (y == 16 && x >= turnColumn && x <= 30)          // main street

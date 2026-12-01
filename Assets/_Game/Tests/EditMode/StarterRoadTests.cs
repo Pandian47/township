@@ -29,7 +29,7 @@ namespace TownBuilder.Tests
         {
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);
             var m = ProjectSetup.MountainOrigin;
-            int row = m.y + ProjectSetup.MountainSize / 2, turn = m.x + ProjectSetup.MountainSize;
+            int row = m.y + ProjectSetup.MountainSize / 2, turn = ProjectSetup.RoadTurnColumn;
             for (int y = row; y <= 16; y++) Assert.IsTrue(SceneBuilder.IsStarterRoad(turn, y, content), $"turn at {turn},{y}");
             for (int x = turn; x <= 16; x++) Assert.IsTrue(SceneBuilder.IsStarterRoad(x, 16, content), $"main street at {x},16");
             Assert.IsFalse(SceneBuilder.IsStarterRoad(30, 16, content), "the main street stops at the edge of the start land");

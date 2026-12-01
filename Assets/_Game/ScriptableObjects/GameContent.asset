@@ -100,7 +100,7 @@ MonoBehaviour:
   - building: {fileID: 11400000, guid: b024bc892ccf84444a9f2cf8b5220f6f, type: 2}
     origin: {x: 10, y: 18}
   - building: {fileID: 11400000, guid: 4320e060de920324c9d88dd8c23db95a, type: 2}
-    origin: {x: 8, y: 10}
+    origin: {x: 6, y: 10}
   - building: {fileID: 11400000, guid: 1acd822bbedee1a48b720f7812e85e04, type: 2}
     origin: {x: 12, y: 21}
   - building: {fileID: 11400000, guid: 07df3e1fff38285438b75529a94a730e, type: 2}
