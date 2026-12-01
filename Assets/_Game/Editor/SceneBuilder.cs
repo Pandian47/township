@@ -400,6 +400,9 @@ namespace TownBuilder.EditorTools
                 ("groundTilemap", ground), ("roadTilemap", road), ("waterTilemap", water), ("railTilemap", rail),
                 ("cellSprite", art.CellHighlight), ("flagSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.RouteFlagPath)));
             WireArray(landscape, "tiles", PlaceholderArtGenerator.LoadLandscapeTiles());
+            // v0.45.6: the street dog is drawn in front of buildings it stands in front of, like the townspeople.
+            var streetDog = Object.FindAnyObjectByType<StreetDog>();
+            if (streetDog != null) WireArray(streetLife, "alsoSort", streetDog.GetComponent<SpriteRenderer>());
             Wire(streetLife, ("grid", isoGrid), ("roadTilemap", road),
                 ("carFront", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarFrontPath)),
                 ("carBack", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarBackPath)));

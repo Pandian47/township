@@ -642,6 +642,18 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zi. Walkers in front of buildings (v0.45.6)
+
+* The Objects layer sorts by the screen height of each pivot; a building's pivot is its front corner, so a walker beside a
+  big building (higher on screen than that corner but standing in front of it) was hidden behind it. `Domain/Grid/IsoDepth`
+  decides on the grid: in front when nearer the viewer along X or Y; a building's picture height comes from its sprite.
+* Townspeople, vehicles and the family: each holder has a `SortingGroup`. `StreetLife.SortAgainstBuildings` (every step) moves
+  the holder down to `IsoDepth.SortUp` (just below the front corner of every building the walker stands in front of and
+  overlaps) and the picture back up by the same amount, so it is drawn where the walker stands but sorted in front of those
+  buildings and still behind the ones it is behind (e.g. in front of a field, behind the Dairy Shed across the road).
+* The street dog (`alsoSort`): sorting order 1 when in front of every building it overlaps (`IsoDepth.OrderAmong`).
+  Tests: `IsoDepthTests`, `StreetDepthFlowTests`.
+
 ## 6g6zh. A home and a Dairy Shed from the start (v0.45.5)
 
 * `ProjectSetup.StarterExtras`: every new town also starts with one Cottage (13, 17) and one Dairy Shed (21, 13), added to

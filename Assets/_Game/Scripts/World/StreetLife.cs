@@ -57,6 +57,8 @@ namespace TownBuilder
         [SerializeField] private bool familyFrontFacesLeft = true;
         [Tooltip("True when the back pictures walk towards the upper left (mirrored for the upper right).")]
         [SerializeField] private bool familyBackFacesLeft = true;
+        [Tooltip("v0.45.6: other walkers (the street dog) that get the same drawing order in front of buildings.")]
+        [SerializeField] private SpriteRenderer[] alsoSort = new SpriteRenderer[0];
         [SerializeField] private int basePeople = 3;
         [SerializeField] private int maxPeople = 10;
         [SerializeField] private int cars = 4;
@@ -81,6 +83,8 @@ namespace TownBuilder
             public float T;
             public float Pause;
             public float Side; // +1 / -1: which side of the road a person walks on
+            public Vector3 Feet;     // v0.45.6: where they stand (the holder moves to their sorting point)
+            public Vector3 ArtLocal; // the picture's offset from the feet
         }
 
         private readonly List<GridCoord> _roadCells = new List<GridCoord>();
@@ -90,6 +94,8 @@ namespace TownBuilder
         private GameContent _content;
         private System.Random _random = new System.Random();
         private float _nextCensus;
+        private readonly List<DepthShape> _footprints = new List<DepthShape>();
+        private readonly Dictionary<string, float> _artHeights = new Dictionary<string, float>();
 
         public int People => _agents.FindAll(a => !a.IsCar && !a.IsFamily).Count;
 
@@ -133,7 +139,7 @@ namespace TownBuilder
         /// <summary>World positions of all agents (tests).</summary>
         public IEnumerable<Vector3> Positions()
         {
-            foreach (var a in _agents) yield return a.Renderer.transform.parent.position;
+            foreach (var a in _agents) yield return a.Feet;
         }
 
         public void Initialize(Town town, GameContent content, int? seed = null)
@@ -213,6 +219,7 @@ namespace TownBuilder
 
             var holder = new GameObject(car ? "Car" : "Townsperson");
             holder.transform.SetParent(transform, false);
+            AddSortingGroup(holder);
             var art = new GameObject("Sprite");
             art.transform.SetParent(holder.transform, false);
             var sr = art.AddComponent<SpriteRenderer>();
@@ -239,6 +246,7 @@ namespace TownBuilder
             if (next.Count == 0) return false;
             var holder = new GameObject("Family");
             holder.transform.SetParent(transform, false);
+            AddSortingGroup(holder);
             var art = new GameObject("Sprite");
             art.transform.SetParent(holder.transform, false);
             art.transform.localScale = new Vector3(familyScale, familyScale, 1f);
@@ -293,7 +301,7 @@ namespace TownBuilder
         /// <summary>The world point of the first family (previews), or null.</summary>
         public Vector3? FamilyPosition()
         {
-            foreach (var a in _agents) if (a.IsFamily) return a.Renderer.transform.parent.position;
+            foreach (var a in _agents) if (a.IsFamily) return a.Feet;
             return null;
         }
 
@@ -324,6 +332,82 @@ namespace TownBuilder
                 Place(a);
                 Animate(a, dt);
             }
+
+            SortAgainstBuildings();
+        }
+
+        /// <summary>
+        /// v0.45.6: someone in front of every building their picture overlaps is drawn over those buildings (sorting order 1);
+        /// next to a building they are behind, or in the open, the normal sort by screen height applies (see <see cref="IsoDepth"/>).
+        /// </summary>
+        private void SortAgainstBuildings()
+        {
+            if (grid == null) return;
+            _footprints.Clear();
+            if (_town != null)
+                foreach (var b in _town.Buildings)
+                    _footprints.Add(DepthShape.WithHeight(new GridRect(b.Origin.X, b.Origin.Y, b.Size.X, b.Size.Y), ArtHeight(b.DefinitionId)));
+            foreach (var a in _agents)
+            {
+                // The holder (a sorting group) sorts by its own position: move it down to the sorting height, and the picture
+                // back up by the same amount, so it is drawn exactly where the walker stands.
+                float lift = SortLiftAt(a.Feet);
+                var drop = new Vector3(0f, lift, 0f);
+                a.Renderer.transform.parent.position = a.Feet - drop;
+                a.Renderer.transform.localPosition = a.ArtLocal + drop;
+            }
+
+            if (alsoSort != null)
+                foreach (var r in alsoSort)
+                    if (r != null) r.sortingOrder = OrderAt(r.transform.position);
+        }
+
+        /// <summary>How high a building's picture rises above its front corner, in grid "x + y" units (cached per building type).</summary>
+        private float ArtHeight(string definitionId)
+        {
+            if (_artHeights.TryGetValue(definitionId, out var h)) return h;
+            h = 4f; // no picture known: about one cell tall
+            float perUnit = Mathf.Abs(grid.AxisX.y) > 1e-4f ? Mathf.Abs(grid.AxisX.y) : 0.25f; // world height of one "x + y" step
+            if (_content != null && _content.TryGetBuilding(definitionId, out var def) && def.Sprite != null)
+                h = Mathf.Max(0f, def.Sprite.bounds.max.y) / perUnit;
+            _artHeights[definitionId] = h;
+            return h;
+        }
+
+        /// <summary>
+        /// How far (world units, downwards) a walker standing at <paramref name="world"/> is sorted below their feet: enough to come
+        /// in front of every building they stand in front of (see <see cref="IsoDepth.SortUp"/>). 0 in the open.
+        /// </summary>
+        public float SortLiftAt(Vector3 world)
+        {
+            var g = GridPoint(world);
+            double up = IsoDepth.SortUp(g.x, g.y, _footprints);
+            float perUnit = Mathf.Abs(grid.AxisX.y) > 1e-4f ? Mathf.Abs(grid.AxisX.y) : 0.25f;
+            return Mathf.Max(0f, (float)(g.x + g.y - up) * perUnit);
+        }
+
+        /// <summary>The drawing order for a walker whose feet are at <paramref name="world"/>.</summary>
+        public int OrderAt(Vector3 world)
+        {
+            var g = GridPoint(world);
+            return IsoDepth.OrderAmong(g.x, g.y, _footprints);
+        }
+
+        /// <summary>A world point as continuous grid coordinates (cell (3, 4) spans 3..4 by 4..5).</summary>
+        public Vector2 GridPoint(Vector3 world)
+        {
+            Vector2 o = grid.FootprintAnchorWorld(new GridCoord(0, 0)), ax = grid.AxisX, ay = grid.AxisY;
+            Vector2 d = (Vector2)world - o;
+            float det = ax.x * ay.y - ax.y * ay.x;
+            if (Mathf.Abs(det) < 1e-6f) return Vector2.zero;
+            return new Vector2((d.x * ay.y - d.y * ay.x) / det, (ax.x * d.y - ax.y * d.x) / det);
+        }
+
+        /// <summary>Every walker and vehicle: where they stand and how far below that they are sorted (in thousandths of a unit; tests).</summary>
+        public IEnumerable<(Vector2 grid, int order, bool isCar)> AgentOrders()
+        {
+            foreach (var a in _agents)
+                yield return (GridPoint(a.Feet), Mathf.RoundToInt((a.Feet.y - a.Renderer.transform.parent.position.y) * 1000f), a.IsCar);
         }
 
         private void Place(Agent a)
@@ -334,7 +418,9 @@ namespace TownBuilder
             Vector2 right = (dx != 0 ? grid.AxisY * -dx : grid.AxisX * dy);
             float offset = a.IsCar ? laneOffset : sidewalkOffset * a.Side;
             Vector2 p = Vector2.Lerp(from, to, a.T) + right * offset;
-            a.Renderer.transform.parent.position = new Vector3(p.x, p.y, 0f);
+            a.Feet = new Vector3(p.x, p.y, 0f);
+            a.ArtLocal = Vector3.zero;
+            a.Renderer.transform.parent.position = a.Feet;
 
             if (a.IsCar)
             {
@@ -349,7 +435,7 @@ namespace TownBuilder
                 float length = a.Vehicle != null ? a.Vehicle.length : CarLength, width = a.Vehicle != null ? a.Vehicle.width : CarWidth;
                 Vector2 centre = grid.AxisX * (length * 0.5f) + grid.AxisY * (width * 0.5f);
                 if (alongY) centre = new Vector2(-centre.x, centre.y);
-                a.Renderer.transform.localPosition = new Vector3(-centre.x, -centre.y, 0f);
+                a.ArtLocal = new Vector3(-centre.x, -centre.y, 0f);
             }
             else if (!a.IsFamily)
             {
@@ -357,6 +443,14 @@ namespace TownBuilder
                 float screenDx = (to - from).x;
                 if (Mathf.Abs(screenDx) > 0.001f) a.Renderer.flipX = peopleFaceLeft ? screenDx > 0f : screenDx < 0f;
             }
+
+            a.Renderer.transform.localPosition = a.ArtLocal;
+        }
+
+        private static void AddSortingGroup(GameObject holder)
+        {
+            var group = holder.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            group.sortingLayerName = SortingLayers.Objects;
         }
 
         /// <summary>Editor previews: a few people and a car spread along the roads.</summary>
