@@ -642,6 +642,21 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zk. Loading video (v0.45.8)
+
+* `Sources/loading_screen.mp4` (10 s, the loading picture animated) is copied by `LoadingScreenArt.ImportVideoFromSource`
+  (art importer, `-only loading_video`) to `Art/UI/Loading/UI_LoadingVideo.mp4`. The project copy was then re-encoded once
+  with ffmpeg to H.264 Constrained Baseline + AAC-LC (the source is High profile; Unity's own transcoding fails in batch
+  mode on Windows). After a new source video, redo it:
+  `ffmpeg -i Sources/loading_screen.mp4 -c:v libx264 -profile:v baseline -level 3.1 -pix_fmt yuv420p -crf 21 -preset slow -r 24
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -profile:a aac_low -b:a 128k -ar 44100 -movflags +faststart
+  Assets/_Game/Art/UI/Loading/UI_LoadingVideo.mp4`.
+* Boot scene: a `VideoPlayer` renders into a RenderTexture shown by a RawImage over the picture (same envelope crop); the
+  picture shows until the first frame is ready, and stays if the video can't play. `LoadingScreen` fills the bar over the
+  clip's length, sways the title with the video's sign (`LoadingScreenArt.VideoSignBoard` / `VideoSignSway`, measured every
+  0.25 s), fades the title, LOADING and bar with the video's fade (8.6-9.6 s), then opens the menu. Once the menu has
+  loaded, a tap skips the rest. Sound plays at the music volume. Tests: `LoadingScreenSceneTests`, `TownFlowTests.Boot_OpensMainMenu`.
+
 ## 6g6zj. Fields can't be removed (v0.45.7)
 
 * The field definition is not removable (`ProjectSetup` seed and an update for existing content via

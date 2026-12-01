@@ -38,7 +38,8 @@ namespace TownBuilder.Tests
         public IEnumerator Boot_OpensMainMenu()
         {
             SceneManager.LoadScene(SceneNames.Boot);
-            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.MainMenu, 5f);
+            // v0.45.8: the loading video (about 10 s) plays before the menu opens.
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.MainMenu, 16f);
             Assert.AreEqual(SceneNames.MainMenu, SceneManager.GetActiveScene().name);
             Assert.NotNull(GameRoot.Current, "GameRoot should survive the scene change");
         }

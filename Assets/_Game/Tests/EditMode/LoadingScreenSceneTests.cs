@@ -20,6 +20,32 @@ namespace TownBuilder.Tests
         }
 
         [Test]
+        public void Video_IsImported_AndWired_WithTheTitleOnTheVideosSign()
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(LoadingScreenArt.VideoPath);
+            Assert.NotNull(clip, "import Sources/loading_screen.mp4");
+            Assert.That(clip.length, Is.InRange(9.0, 11.0), "about 10 seconds");
+            Assert.AreEqual(16f / 9f, clip.width / (float)clip.height, 0.01f, "same shape as the picture");
+
+            EditorSceneManager.OpenScene(SceneBuilder.BootPath, OpenSceneMode.Single);
+            var screen = Object.FindAnyObjectByType<LoadingScreen>();
+            var so = new SerializedObject(screen);
+            var player = (UnityEngine.Video.VideoPlayer)so.FindProperty("video").objectReferenceValue;
+            Assert.NotNull(player);
+            Assert.AreEqual(clip, player.clip);
+            Assert.IsFalse(player.isLooping, "plays once, then the menu opens");
+            Assert.NotNull(so.FindProperty("videoImage").objectReferenceValue);
+            Assert.AreEqual(2, so.FindProperty("fadeWithVideo").arraySize, "title and LOADING fade with the video");
+            Assert.Greater(so.FindProperty("signSway").animationCurveValue.length, 30, "the measured sway, every 0.25 s");
+
+            var title = (RectTransform)so.FindProperty("signTitle").objectReferenceValue;
+            var board = LoadingScreenArt.VideoSignBoard;
+            Assert.AreEqual(board.xMin, title.anchorMin.x, 0.001f, "on the video's sign");
+            Assert.AreEqual(board.xMax, title.anchorMax.x, 0.001f);
+            Assert.AreEqual(1f - board.yMax, title.anchorMin.y, 0.001f);
+        }
+
+        [Test]
         public void BootScene_HasTheLoadingScreen_WiredToTheBootstrapper()
         {
             var scene = EditorSceneManager.OpenScene(SceneBuilder.BootPath, OpenSceneMode.Single);

@@ -99,11 +99,36 @@ namespace TownBuilder.EditorTools
                 Debug.LogWarning($"[SceneBuilder] {LoadingScreenArt.ArtPath} missing: import Sources/{LoadingScreenArt.SourceFileName} (Greenly > Art > Import AI Art Folder).");
             }
 
+            // v0.45.8: the loading video over the picture, same size and crop (the picture shows until its first frame is ready).
+            var clip = AssetDatabase.LoadAssetAtPath<UnityEngine.Video.VideoClip>(LoadingScreenArt.VideoPath);
+            UnityEngine.Video.VideoPlayer player = null;
+            RawImage videoImage = null;
+            if (clip != null)
+            {
+                var videoRect = Stretch("Video", picture);
+                videoImage = videoRect.gameObject.AddComponent<RawImage>();
+                videoImage.raycastTarget = false;
+                videoImage.enabled = false;
+                player = ui.AddComponent<UnityEngine.Video.VideoPlayer>();
+                player.clip = clip;
+                player.playOnAwake = false;
+                player.isLooping = false;
+                player.renderMode = UnityEngine.Video.VideoRenderMode.RenderTexture;
+                player.audioOutputMode = UnityEngine.Video.VideoAudioOutputMode.Direct;
+            }
+
             // The title sits on the sign's boards, placed in shares of the picture so it follows the picture's scaling.
+            // With the video: on the video's (smaller, swaying) sign.
             var size = LoadingScreenArt.PictureSize;
             var boards = LoadingScreenArt.SignBoards;
-            var sign = MakeRect("SignTitle", picture, new Vector2(boards.xMin / size.x, 1f - boards.yMax / size.y),
-                new Vector2(boards.xMax / size.x, 1f - boards.yMin / size.y), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var videoBoard = LoadingScreenArt.VideoSignBoard;
+            var sign = clip != null
+                ? MakeRect("SignTitle", picture, new Vector2(videoBoard.xMin, 1f - videoBoard.yMax), new Vector2(videoBoard.xMax, 1f - videoBoard.yMin),
+                    new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero)
+                : MakeRect("SignTitle", picture, new Vector2(boards.xMin / size.x, 1f - boards.yMax / size.y),
+                    new Vector2(boards.xMax / size.x, 1f - boards.yMin / size.y), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var titleFade = sign.gameObject.AddComponent<CanvasGroup>();
+            titleFade.blocksRaycasts = false;
             var title = Label(sign, "Text", ProjectSetup.ProductName, 120, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.62f), FontStyle.Bold);
             title.enableAutoSizing = true;
             title.fontSizeMin = 40;
@@ -113,6 +138,8 @@ namespace TownBuilder.EditorTools
 
             var safe = Stretch("SafeArea", canvas.transform);
             safe.gameObject.AddComponent<SafeAreaFitter>();
+            var bottomFade = safe.gameObject.AddComponent<CanvasGroup>();
+            bottomFade.blocksRaycasts = false;
             var labelRect = MakeRect("Loading", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(700, 100));
             var label = Label(labelRect, "Text", "LOADING", 72, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
             label.characterSpacing = 4f;
@@ -131,6 +158,21 @@ namespace TownBuilder.EditorTools
 
             var screen = ui.AddComponent<LoadingScreen>();
             Wire(screen, ("barFill", fill), ("label", label));
+            if (clip != null)
+            {
+                Wire(screen, ("video", player), ("videoImage", videoImage), ("signTitle", sign));
+                WireArray(screen, "fadeWithVideo", titleFade, bottomFade);
+                var so = new SerializedObject(screen);
+                so.FindProperty("signSway").animationCurveValue = LoadingScreenArt.SwayCurve();
+                so.FindProperty("fadeStart").floatValue = LoadingScreenArt.VideoFadeStart;
+                so.FindProperty("fadeEnd").floatValue = LoadingScreenArt.VideoFadeEnd;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                Debug.LogWarning($"[SceneBuilder] {LoadingScreenArt.VideoPath} missing: the loading screen shows the picture only.");
+            }
+
             return screen;
         }
 

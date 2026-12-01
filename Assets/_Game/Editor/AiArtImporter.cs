@@ -460,6 +460,9 @@ namespace TownBuilder.EditorTools
             // Loading screen (v0.45.0): a full scene, kept as drawn.
             if ((only == null || only.Contains("loading_screen")) && LoadingScreenArt.ImportFromSource(folder))
                 done.Add(LoadingScreenArt.SourceFileName + " -> UI_LoadingScreen.png");
+            // v0.45.8: the loading video (the same scene animated).
+            if ((only == null || only.Contains("loading_screen") || only.Contains("loading_video")) && LoadingScreenArt.ImportVideoFromSource(folder))
+                done.Add(LoadingScreenArt.VideoSourceFileName + " -> UI_LoadingVideo.mp4");
 
             // Rotated pictures: same processing with the footprint turned; set as the building's right-facing picture.
             foreach (var (rspec, path, id) in rotated)
