@@ -376,8 +376,11 @@ namespace TownBuilder.EditorTools
             var road = CreateTilemap("RoadTilemap", gridGo.transform, 2);
             var water = CreateTilemap("WaterTilemap", gridGo.transform, 3);
             var rail = CreateTilemap("RailTilemap", gridGo.transform, 2);
+            // v0.45.9: the extra tracks' last piece reaches into the mountain picture; drawn only (not blocking: the mountain stands there).
+            var railEnds = CreateTilemap("RailEndsTilemap", gridGo.transform, 2);
             PaintStarterMap(ground, road, water, art);
             PaintRailway(rail, road, water);
+            PaintRailEnds(railEnds);
 
             var isoGrid = gridGo.AddComponent<IsoGrid>();
             Wire(isoGrid, ("grid", grid), ("groundTilemap", ground));
@@ -614,12 +617,28 @@ namespace TownBuilder.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>
+        /// v0.45.9: one more track piece for each extra track, just inside the mountain's far edge, so the tracks run into the
+        /// mountain picture (its second arch) instead of stopping on the grass in front of it. Only drawn: nothing is built
+        /// on these cells (the mountain stands on them).
+        /// </summary>
+        private static void PaintRailEnds(Tilemap railEnds)
+        {
+            var tile = AssetDatabase.LoadAssetAtPath<TileBase>(PlaceholderArtGenerator.TileAssetPath(PlaceholderArtGenerator.RailTileName));
+            var cells = ProjectSetup.ExtraRailColumns.Select(x => new Vector3Int(x, ProjectSetup.MountainPortalY - 1, 0)).ToArray();
+            railEnds.SetTiles(cells, Enumerable.Repeat(tile, cells.Length).ToArray());
+            railEnds.RefreshAllTiles();
+            railEnds.CompressBounds();
+            EditorUtility.SetDirty(railEnds);
+        }
+
         private static void PaintRailway(Tilemap rail, Tilemap road, Tilemap water)
         {
             var tile = AssetDatabase.LoadAssetAtPath<TileBase>(PlaceholderArtGenerator.TileAssetPath(PlaceholderArtGenerator.RailTileName));
-            int x = ProjectSetup.RailColumn;
             var station = ProjectSetup.TrainStationOrigin;
             var cells = new List<Vector3Int>();
+            // v0.45.9: three parallel tracks (the train's and two more), all from the mountain's far edge to the map edge.
+            foreach (int x in ProjectSetup.RailColumns)
             for (int y = 0; y < MapSize; y++)
             {
                 var cell = new Vector3Int(x, y, 0);

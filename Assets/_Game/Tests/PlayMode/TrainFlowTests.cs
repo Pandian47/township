@@ -359,6 +359,16 @@ namespace TownBuilder.Tests
             Assert.IsFalse(rails.HasTile(new Vector3Int(column, portal - 1, 0)), "no rail under the mountain");
             Assert.IsFalse(rails.HasTile(new Vector3Int(column, 2, 0)), "and none beyond it");
             Assert.IsTrue(rails.HasTile(new Vector3Int(column, portal, 0)), "the track starts at the mountain");
+
+            // v0.45.9: two more tracks beside it (away from the station), also from the mountain to the map edge.
+            foreach (int extra in new[] { 8, 7 })
+            {
+                Assert.IsTrue(rails.HasTile(new Vector3Int(extra, portal, 0)), $"track {extra} starts at the mountain");
+                Assert.IsTrue(rails.HasTile(new Vector3Int(extra, 35, 0)), $"track {extra} runs to the map edge");
+                Assert.IsFalse(rails.HasTile(new Vector3Int(extra, portal - 1, 0)), $"track {extra}: nothing under or beyond the mountain");
+                Assert.IsFalse(scene.Town.CanPlace(new GridCoord(extra, portal + 4), new GridCoord(1, 1)) == PlacementResult.Valid,
+                    $"nothing can be built on track {extra}");
+            }
         }
 
         [UnityTest]

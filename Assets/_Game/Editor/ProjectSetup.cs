@@ -122,6 +122,15 @@ namespace TownBuilder.EditorTools
         public const int RailColumn = 9;
 
         /// <summary>
+        /// v0.45.9: two more tracks beside the train's track, on the side away from the station (a three-track railway).
+        /// They run from the mountain's far edge to the map edge like the main track; the train keeps using <see cref="RailColumn"/>.
+        /// </summary>
+        public static readonly int[] ExtraRailColumns = { 8, 7 };
+
+        /// <summary>Every track column: the train's first, then the extra ones.</summary>
+        public static int[] RailColumns => new[] { RailColumn }.Concat(ExtraRailColumns).ToArray();
+
+        /// <summary>
         /// The mountain where the railway ends (3x3, fixed like the station). The track starts at its far edge: trains come out of the
         /// mountain and are hidden inside it again when sent off.
         /// </summary>
