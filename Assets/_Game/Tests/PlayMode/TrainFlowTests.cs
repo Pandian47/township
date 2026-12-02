@@ -167,7 +167,15 @@ namespace TownBuilder.Tests
             Assert.AreEqual(0f, mover.CurrentSpeed, 0.001f);
             Assert.AreEqual(TrainPhase.Collecting, train.Train.Phase);
             Assert.AreEqual(count, train.Train.PendingCollectCount);
-            for (int i = 0; i < count; i++) Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(i), "closed wagons: the rewards are inside");
+            for (int i = 0; i < count; i++) Assert.AreEqual(TrainSprites.WagonLook.Loaded, mover.LookOfWagon(i), "the rewards are inside");
+            // v0.45.20: it comes back with open yellow wagons, each showing what it brings (its material, or a coin).
+            for (int i = 0; i < count; i++)
+            {
+                Assert.IsTrue(mover.WagonIsReturning(i), $"wagon {i}: the open returning wagon");
+                var expected = train.RewardIconFor(i);
+                Assert.NotNull(mover.CargoOfWagon(i), $"wagon {i}: its reward shows inside");
+                if (expected != null) Assert.AreEqual(expected, mover.CargoOfWagon(i), $"wagon {i}: its material");
+            }
 
             // 5. Collect the rewards one wagon at a time; each is paid once.
             long before = scene.Wallet.Coins;
@@ -175,8 +183,11 @@ namespace TownBuilder.Tests
             Assert.AreEqual(before + train.Train.Crates[0].RewardCoins, scene.Wallet.Coins);
             Assert.AreEqual(CrateCollectResult.NothingToCollect, train.Collect(0), "no second payment");
             Assert.AreEqual(before + train.Train.Crates[0].RewardCoins, scene.Wallet.Coins);
-            yield return Until(() => mover.IsCapRising(0), "the lid to lift off the collected wagon");
+            yield return null;
             Assert.AreEqual(TrainSprites.WagonLook.Empty, mover.LookOfWagon(0));
+            Assert.IsNull(mover.CargoOfWagon(0), "collected: the wagon is empty");
+            Assert.IsTrue(mover.WagonIsReturning(0), "still the open yellow wagon");
+            Assert.NotNull(mover.CargoOfWagon(1), "the others still carry theirs");
             Assert.AreEqual(TrainPhase.Collecting, train.Train.Phase, "the train waits while rewards remain");
             Assert.IsTrue(mover.IsStandingAtPlatform);
             for (int i = 1; i < count; i++) Assert.AreEqual(CrateCollectResult.Collected, train.Collect(i));

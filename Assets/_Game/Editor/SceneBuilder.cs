@@ -517,7 +517,18 @@ namespace TownBuilder.EditorTools
                 ("wagonEmpty", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonEmptyPath)),
                 ("wagonAvailable", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonAvailablePath)),
                 ("wagonLoaded", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonLoadedPath)),
-                ("wagonCap", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonCapPath)));
+                ("wagonCap", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.WagonCapPath)),
+                ("wagonReturn", AssetDatabase.LoadAssetAtPath<Sprite>(TrainReturnArt.ArtPath)),
+                ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)));
+            {
+                // Preview cargo: the building materials the train brings back.
+                var cargoContent = LoadContent();
+                var icons = new List<Object>();
+                foreach (var id in new[] { "axe", "saw", "shovel" })
+                    if (cargoContent.TryGetItem(id, out var item) && item.Icon != null) icons.Add(item.Icon);
+                icons.Add(AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath));
+                WireArray(mover, "previewCargo", icons.ToArray());
+            }
             SetInt(mover, "railColumn", ProjectSetup.RailColumn);
             SetFloat(mover, "portalY", ProjectSetup.MountainPortalY);
             SetFloat(mover, "mapEndY", MapSize);

@@ -464,6 +464,10 @@ namespace TownBuilder.EditorTools
                 done.Add(AppIconTools.SourceFileName + " -> AppIcon.png (1024x1024)");
             }
 
+            // v0.45.20: the open yellow wagon the train comes back with.
+            if ((only == null || only.Contains("train_return")) && TrainReturnArt.ImportFromSource(folder))
+                done.Add(TrainReturnArt.SourceFileName + " -> PH_Vehicle_wagon_return.png");
+
             // Loading screen (v0.45.0): a full scene, kept as drawn.
             if ((only == null || only.Contains("loading_screen")) && LoadingScreenArt.ImportFromSource(folder))
                 done.Add(LoadingScreenArt.SourceFileName + " -> UI_LoadingScreen.png");

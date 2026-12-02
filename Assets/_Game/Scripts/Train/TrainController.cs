@@ -133,6 +133,16 @@ namespace TownBuilder
             return id != null && buildings != null && buildings.TryGetView(id, out view);
         }
 
+        /// <summary>
+        /// v0.45.20: the picture of what a crate brings back (its building material's icon), or null when it only pays coins and XP.
+        /// </summary>
+        public Sprite RewardIconFor(int index)
+        {
+            if (_train == null || _content == null || index < 0 || index >= _train.Crates.Count) return null;
+            var id = _train.Crates[index].MaterialId;
+            return id != null && _content.TryGetItem(id, out var item) ? item.Icon : null;
+        }
+
         public long FullTrainBonus => TrainCrateGenerator.FullTrainBonus(_train.Crates, _content.TrainFullBonusFraction);
 
         // ------------------------------------------------------------------ Commands

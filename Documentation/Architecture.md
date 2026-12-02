@@ -642,6 +642,17 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zt. The train comes back with open wagons (v0.45.20)
+
+* `Sources/train_return.png` (an open yellow wagon) through `TrainReturnArt` (255 px per unit, pivot (0.5, 0.256): same width
+  and ground point as the other wagons) to `Art/Vehicles/PH_Vehicle_wagon_return.png`, wired as `TrainMover.wagonReturn`.
+* While the train is coming back, waiting to be collected and driving off into the mountain, every wagon is the open yellow
+  one; each shows what its crate brings inside (`TrainController.RewardIconFor`: its building material's icon, or `coinIcon`
+  for coins and XP only) until it is collected. Loading still uses the closed wagons and lids. Previews use `previewCargo`.
+  The open wagons are smaller, so they sit closer together: `returnWagonSpacing` 0.8 cells. The closed wagons moved closer too:
+  `wagonSpacing` 0.92 to 0.82, with `EngineLeadPull` 0.3 to 0.2 so the engine keeps its small gap.
+  Test: `TrainFlowTests.FullCycle_...` (open wagons, item per crate, gone once collected).
+
 ## 6g6zs. Bigger map towards the top and right (v0.45.18)
 
 * `SceneBuilder.MapSizeX` 48 (was 36; `MapSize` 36 along Y): 12 more cells along grid X, which moves the top-right edge out.

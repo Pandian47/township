@@ -42,6 +42,12 @@ namespace TownBuilder
         [SerializeField] private Sprite wagonLoaded;
         [Tooltip("The green lid on its own: it drops onto the box when a crate is loaded and lifts off when its reward is collected.")]
         [SerializeField] private Sprite wagonCap;
+        [Tooltip("v0.45.20: the open yellow wagon the train comes back with; each one shows the reward it brings inside.")]
+        [SerializeField] private Sprite wagonReturn;
+        [Tooltip("Shown inside a returning wagon whose crate pays only coins and XP.")]
+        [SerializeField] private Sprite coinIcon;
+        [Tooltip("Editor previews: what the returning wagons carry.")]
+        [SerializeField] private Sprite[] previewCargo = new Sprite[0];
 
         [Header("Railway (grid cells)")]
         [SerializeField] private int railColumn = 9;
@@ -61,7 +67,9 @@ namespace TownBuilder
         [SerializeField] private float acceleration = 1.2f;
         [SerializeField] private float deceleration = 1.5f;
         [Tooltip("Distance between two wagons (cells, for the wagon pictures).")]
-        [SerializeField] private float wagonSpacing = 0.92f;
+        [SerializeField] private float wagonSpacing = 0.82f; // v0.45.20: closer (was 0.92)
+        [Tooltip("v0.45.20: spacing between the open yellow wagons of the returning train (they are smaller than the closed ones).")]
+        [SerializeField] private float returnWagonSpacing = 0.8f;
         [Tooltip("Seconds the train stays inside the mountain before the next one may come out.")]
         [SerializeField] private float tunnelWaitDuration = 2f;
         [Tooltip("Sideways position of the locomotive's pivot in cells from the rail column's edge.")]
@@ -89,7 +97,7 @@ namespace TownBuilder
         public const float OwnEngineBackAcross = 0.93f;
         // v0.45.13: along the track, how far the engine and the first wagon are pulled together (cells): leading the train
         // away its picture starts short of its slot (a gap behind it); coming back it reaches past its slot (it overlapped).
-        public const float EngineLeadPull = 0.3f;
+        public const float EngineLeadPull = 0.2f; // v0.45.20: with the closer wagons (spacing 0.82)
         public const float EngineBackPush = 0.55f;
         private const float LocomotiveShare = 0.4f;       // part of the train picture (from the left) that is the locomotive
         private const int PreviewWagons = 5;
@@ -107,6 +115,8 @@ namespace TownBuilder
         {
             public SpriteRenderer Body;
             public SpriteRenderer Cap;
+            public SpriteRenderer Cargo;
+            public bool Returning;
             public TrainSprites.WagonLook Look = (TrainSprites.WagonLook)(-1);
             public float CapAge = -1f;   // >= 0 while the lid is falling onto the box (or lifting off it)
             public bool CapRising;
@@ -408,7 +418,8 @@ namespace TownBuilder
 
         private bool UsesPictures => wagonEmpty != null && wagonAvailable != null && wagonLoaded != null && wagonCap != null;
 
-        private float Pitch => UsesPictures ? wagonSpacing : DrawnPitch;
+        private float Pitch => !UsesPictures ? DrawnPitch
+            : IsReturningTrain(train != null && train.Train != null ? train.Train.Phase : TrainPhase.Turnaround) ? returnWagonSpacing : wagonSpacing;
 
         private float CurrentWagonScale => UsesPictures ? PictureWagonScale : WagonScale;
 
@@ -491,6 +502,7 @@ namespace TownBuilder
                 int order = OrderNear(w.Body.transform.position);
                 w.Body.sortingOrder = order;
                 w.Cap.sortingOrder = order + 2;
+                if (w.Cargo != null) w.Cargo.sortingOrder = order + 1;
             }
         }
 
@@ -499,7 +511,12 @@ namespace TownBuilder
             if (_renderer == null) return;
             _renderer.enabled = visible;
             foreach (var w in _wagons) w.Body.enabled = visible;
-            if (!visible) foreach (var w in _wagons) EndCap(w);
+            if (!visible)
+                foreach (var w in _wagons)
+                {
+                    EndCap(w);
+                    if (w.Cargo != null) w.Cargo.enabled = false;
+                }
         }
 
         /// <summary>Makes the wagon list match the crates and gives every wagon the look of its crate.</summary>
@@ -515,10 +532,30 @@ namespace TownBuilder
             }
 
             var phase = train != null && train.Train != null ? train.Train.Phase : TrainPhase.Turnaround;
+            bool returning = IsReturningTrain(phase);
             for (int k = 0; k < n; k++)
             {
                 var w = _wagons[k];
                 var look = LookFor(k);
+                if (returning)
+                {
+                    // v0.45.20: open yellow wagons, each with the reward it brings inside until it is collected.
+                    if (!w.Returning || look != w.Look) EndCap(w);
+                    w.Returning = true;
+                    w.Look = look;
+                    w.Body.sprite = wagonReturn;
+                    var cargo = look == TrainSprites.WagonLook.Loaded || look == TrainSprites.WagonLook.Available ? CargoFor(k) : null;
+                    SetCargo(w, cargo);
+                    continue;
+                }
+
+                if (w.Returning)
+                {
+                    w.Returning = false;
+                    w.Look = (TrainSprites.WagonLook)(-1);
+                    SetCargo(w, null);
+                }
+
                 if (look == w.Look) continue;
 
                 var before = w.Look;
@@ -543,6 +580,50 @@ namespace TownBuilder
                 }
             }
         }
+
+        /// <summary>v0.45.20: the train coming back (on its way, at the platform until collected, and driving off into the mountain).</summary>
+        private bool IsReturningTrain(TrainPhase phase)
+        {
+            if (wagonReturn == null || !UsesPictures) return false;
+            if (_preview != null) return _facing < 0f;
+            if (_visual == Visual.Returning) return true;
+            if (_visual == Visual.Standing) return phase == TrainPhase.Collecting;
+            return _frozen != null && (_visual == Visual.DepartingToMountain || _visual == Visual.InsideTunnel);
+        }
+
+        private Sprite CargoFor(int index)
+        {
+            if (_preview != null) return previewCargo != null && previewCargo.Length > 0 ? previewCargo[index % previewCargo.Length] : coinIcon;
+            var icon = train != null ? train.RewardIconFor(index) : null;
+            return icon != null ? icon : coinIcon;
+        }
+
+        /// <summary>Puts <paramref name="icon"/> inside the open wagon's box (about half its width), or empties it.</summary>
+        private void SetCargo(Wagon w, Sprite icon)
+        {
+            if (w.Cargo == null) return;
+            w.Cargo.enabled = icon != null && w.Body.enabled;
+            if (icon == null || w.Cargo.sprite == icon) return;
+            w.Cargo.sprite = icon;
+            float width = Mathf.Max(0.01f, icon.bounds.size.x);
+            float s = CargoWidth / width;
+            w.Cargo.transform.localScale = new Vector3(s, s, 1f);
+            // Its middle on the middle of the box's opening (whatever the icon's own pivot).
+            var mid = icon.bounds.center * s;
+            w.Cargo.transform.localPosition = new Vector3(-mid.x, CargoMiddle - mid.y, 0f);
+        }
+
+        // Inside the yellow wagon (its own units, before the wagon's scale): the middle of the box's opening above the wagon's
+        // ground point, and how wide the item is drawn.
+        private const float CargoMiddle = 0.3f;
+        private const float CargoWidth = 0.55f;
+
+        /// <summary>True when a wagon shows the open returning wagon (tests).</summary>
+        public bool WagonIsReturning(int index) => index >= 0 && index < _wagons.Count && _wagons[index].Returning;
+
+        /// <summary>The item shown inside a wagon, or null (tests).</summary>
+        public Sprite CargoOfWagon(int index) =>
+            index >= 0 && index < _wagons.Count && _wagons[index].Cargo != null && _wagons[index].Cargo.enabled ? _wagons[index].Cargo.sprite : null;
 
         private TrainSprites.WagonLook LookFor(int index)
         {
@@ -689,7 +770,16 @@ namespace TownBuilder
             cap.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
             cap.sortingOrder = 2;
             cap.enabled = false;
-            return new Wagon { Body = body, Cap = cap };
+
+            var cargoGo = new GameObject("Cargo");
+            cargoGo.transform.SetParent(go.transform, false);
+            var cargo = cargoGo.AddComponent<SpriteRenderer>();
+            cargo.sortingLayerName = SortingLayers.Objects;
+            cargo.spriteSortPoint = SpriteSortPoint.Pivot;
+            cargo.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            cargo.sortingOrder = 1;
+            cargo.enabled = false;
+            return new Wagon { Body = body, Cap = cap, Cargo = cargo };
         }
 
         private static Sprite _maskSprite;
