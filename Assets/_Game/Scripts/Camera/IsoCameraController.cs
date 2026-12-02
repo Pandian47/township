@@ -1,3 +1,4 @@
+using TownBuilder.Domain;
 using UnityEngine;
 
 namespace TownBuilder
@@ -25,6 +26,12 @@ namespace TownBuilder
         [SerializeField] private float maxInertiaSpeed = 40f;
         [Tooltip("Extra world units the view may extend past the map edge.")]
         [SerializeField] private float boundsPadding = 1.5f;
+        [Tooltip("v0.45.17: keep the whole view inside the map's diamond (no sea beyond the land shows).")]
+        [SerializeField] private bool stayInsideMap = true;
+        [Tooltip("How far inside the map's edge the view stays, in cells, so the jagged edge of the land never shows.")]
+        [SerializeField, Min(0f)] private float mapInset = 0.5f;
+        [Tooltip("Widest zoom as a share of the view that just fills the map. Below 1 there is always room to pan to the top, left, right and bottom.")]
+        [SerializeField, Range(0.3f, 1f)] private float widestZoomShare = 0.6f;
 
         private Rect _worldBounds;
         private bool _hasBounds;
@@ -63,6 +70,18 @@ namespace TownBuilder
             pointerInput.ZoomRequested -= OnZoomRequested;
             pointerInput.PinchPanned -= OnPinchPanned;
         }
+
+        /// <summary>The map the view is kept on (tests).</summary>
+        public DiamondView Map => _map;
+
+        /// <summary>The largest zoom-out allowed now (tests).</summary>
+        public float MaxSizeNow => EffectiveMaxSize();
+
+        /// <summary>The view centre the camera is heading for (tests).</summary>
+        public Vector2 TargetPosition => _targetPosition;
+
+        /// <summary>Pans the camera's target by a world offset, as a drag would (tests).</summary>
+        public void PanBy(Vector2 worldDelta) => _targetPosition = ClampPosition(_targetPosition + worldDelta, _targetSize);
 
         public void SetWorldBounds(Rect worldBounds)
         {
@@ -172,9 +191,33 @@ namespace TownBuilder
             return new Rect(b.xMin - boundsPadding, b.yMin - boundsPadding, b.width + boundsPadding * 2f, b.height + boundsPadding * 2f);
         }
 
+        private DiamondView _map;
+        private bool _hasMap;
+
+        /// <summary>
+        /// v0.45.18: the map as a grid (world position of cell (0, 0), one cell's steps along grid X and Y, and the grid rectangle),
+        /// so the view stays on land of any shape. Call before <see cref="SnapTo"/>.
+        /// </summary>
+        public void SetMapGrid(Vector2 origin, Vector2 axisX, Vector2 axisY, RectInt cells)
+        {
+            _map = new DiamondView(origin.x, origin.y, axisX.x, axisX.y, axisY.x, axisY.y,
+                cells.xMin + mapInset, cells.yMin + mapInset, cells.xMax - mapInset, cells.yMax - mapInset);
+            _hasMap = cells.width > 0 && cells.height > 0;
+            _targetSize = Mathf.Clamp(_targetSize, minOrthographicSize, EffectiveMaxSize());
+            _targetPosition = ClampPosition(_targetPosition, _targetSize);
+        }
+
+        private bool UsesMap => stayInsideMap && _hasMap;
+
         private float EffectiveMaxSize()
         {
             if (!_hasBounds) return maxOrthographicSize;
+            if (UsesMap)
+            {
+                float fitMap = widestZoomShare * (float)_map.MaxHalfHeight(Mathf.Max(0.1f, targetCamera.aspect));
+                return Mathf.Max(minOrthographicSize, Mathf.Min(maxOrthographicSize, fitMap));
+            }
+
             var padded = PaddedBounds();
             float aspect = Mathf.Max(0.1f, targetCamera.aspect);
             float fit = Mathf.Min(padded.height * 0.5f, padded.width * 0.5f / aspect);
@@ -184,6 +227,12 @@ namespace TownBuilder
         private Vector2 ClampPosition(Vector2 position, float orthographicSize)
         {
             if (!_hasBounds) return position;
+            if (UsesMap)
+            {
+                var (x, y) = _map.Clamp(position.x, position.y, orthographicSize * targetCamera.aspect, orthographicSize);
+                return new Vector2((float)x, (float)y);
+            }
+
             var padded = PaddedBounds();
             float halfHeight = orthographicSize;
             float halfWidth = orthographicSize * targetCamera.aspect;

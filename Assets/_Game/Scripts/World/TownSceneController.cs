@@ -242,7 +242,15 @@ namespace TownBuilder
             if (streetLife != null) streetLife.Initialize(_town, content);
 
             cameraController.SetWorldBounds(grid.WorldBounds());
-            cameraController.SnapTo(grid.WorldBounds().center, startOrthographicSize);
+            var gb = grid.Bounds;
+            cameraController.SetMapGrid((Vector2)grid.FootprintAnchorWorld(new GridCoord(0, 0)), grid.AxisX, grid.AxisY,
+                new RectInt(gb.MinX, gb.MinY, gb.Width, gb.Height));
+            // v0.45.18: start over the town (the start land), not the middle of the (now longer) map.
+            int ps = Mathf.Max(1, content.LandPlotSize);
+            var townMiddle = new Vector2((content.LandStartMin.x + content.LandStartMax.x + 1) * ps * 0.5f,
+                (content.LandStartMin.y + content.LandStartMax.y + 1) * ps * 0.5f);
+            cameraController.SnapTo((Vector2)grid.FootprintAnchorWorld(new GridCoord(0, 0)) + grid.AxisX * townMiddle.x + grid.AxisY * townMiddle.y,
+                startOrthographicSize);
 
             _wallet.Changed += ScheduleSave; // e.g. coins from a rewarded ad
 

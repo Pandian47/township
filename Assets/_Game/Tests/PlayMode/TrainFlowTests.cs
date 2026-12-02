@@ -364,7 +364,7 @@ namespace TownBuilder.Tests
             foreach (int extra in new[] { 8, 7 })
             {
                 Assert.IsTrue(rails.HasTile(new Vector3Int(extra, portal, 0)), $"track {extra} starts at the mountain");
-                Assert.IsTrue(rails.HasTile(new Vector3Int(extra, 35, 0)), $"track {extra} runs to the map edge");
+                Assert.IsTrue(rails.HasTile(new Vector3Int(extra, 47, 0)), $"track {extra} runs to the map edge");
                 Assert.IsFalse(rails.HasTile(new Vector3Int(extra, portal - 1, 0)), $"track {extra}: nothing under or beyond the mountain");
                 Assert.IsFalse(scene.Town.CanPlace(new GridCoord(extra, portal + 4), new GridCoord(1, 1)) == PlacementResult.Valid,
                     $"nothing can be built on track {extra}");

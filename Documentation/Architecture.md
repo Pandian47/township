@@ -642,6 +642,25 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zs. Bigger map towards the top and right (v0.45.18)
+
+* `SceneBuilder.MapSizeX` 48 (was 36; `MapSize` 36 along Y): 12 more cells along grid X, which moves the top-right edge out.
+  Existing cells keep their coordinates, so saves are unchanged; the new land is locked forest with plots for sale.
+  v0.45.19: `MapSize` (grid Y) 36 to 48 too, so the top corner moves out: the map is 48 x 48. The railway and the train's
+  exit follow the new map edge.
+* `DiamondView` now works in grid space (any grid rectangle, not just a symmetric diamond): `IsoCameraController.SetMapGrid`
+  (from `TownSceneController`) gives it the grid; `mapInset` is in cells (0.5). The game starts centred over the start land.
+  Tests: `DiamondViewTests` (incl. the longer map), `CameraInsideMapTests`.
+
+## 6g6zr. Camera stays on the land (v0.45.17)
+
+* The map is a diamond on screen; the camera used to stay inside its bounding rectangle, so the corners and a wide zoom showed
+  the sea. `Domain/Grid/DiamondView` keeps the whole view inside the diamond (all four view corners): `MaxHalfHeight` caps the
+  zoom-out, `Clamp` moves the view centre to the nearest allowed point (it slides along the edges). `IsoCameraController`
+  uses it when `stayInsideMap` is on (default), with the diamond shrunk by `mapInset` (0.35 world units) so the jagged land
+  edge never shows. The widest zoom is `widestZoomShare` (0.6) of the view that just fills the diamond, so there is
+  always room to pan to the top, left, right and bottom. Tests: `DiamondViewTests`, `CameraInsideMapTests`.
+
 ## 6g6zq. Mountain v2 with a road bridge (v0.45.16)
 
 * `Sources/rail_mountain_v2.png` (on a magenta panel: `KeyMagenta`) replaces the mountain picture. Its road arch is an open

@@ -23,7 +23,11 @@ namespace TownBuilder.EditorTools
         public static string MainMenuPath => $"{ScenesFolder}/{SceneNames.MainMenu}.unity";
         public static string TownPath => $"{ScenesFolder}/{SceneNames.Town}.unity";
 
-        public const int MapSize = 36;
+        /// <summary>Map length along grid Y (v0.45.19: 48, was 36: more land at the top).</summary>
+        public const int MapSize = 48;
+
+        /// <summary>v0.45.18: map length along grid X (48, was 36). With MapSize the map is 48 x 48 cells.</summary>
+        public const int MapSizeX = 48;
 
         private static readonly Color Green = new Color(0.30f, 0.69f, 0.31f);
         private static readonly Color Red = new Color(0.86f, 0.33f, 0.29f);
@@ -736,7 +740,7 @@ namespace TownBuilder.EditorTools
 
             var lakeCenter = new Vector2(27f, 8f);
             var starterContent = LoadContent();
-            for (int x = 0; x < MapSize; x++)
+            for (int x = 0; x < MapSizeX; x++)
             {
                 for (int y = 0; y < MapSize; y++)
                 {

@@ -13,7 +13,7 @@ namespace TownBuilder.Tests
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);
             Assert.NotNull(content);
             int roads = 0;
-            for (int x = 0; x < SceneBuilder.MapSize; x++)
+            for (int x = 0; x < SceneBuilder.MapSizeX; x++)
             for (int y = 0; y < SceneBuilder.MapSize; y++)
             {
                 if (!SceneBuilder.IsStarterRoad(x, y, content)) continue;
