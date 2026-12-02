@@ -134,7 +134,7 @@ namespace TownBuilder.EditorTools
         /// The mountain where the railway ends (3x3, fixed like the station). The track starts at its far edge: trains come out of the
         /// mountain and are hidden inside it again when sent off.
         /// </summary>
-        public static readonly Vector2Int MountainOrigin = new Vector2Int(6, 10); // v0.45.14: two cells towards the tracks, so the three tracks run into its three arches (was 8)
+        public static readonly Vector2Int MountainOrigin = new Vector2Int(7, 10); // v0.45.16: the v2 picture: its rail arches on the three tracks and its road bridge over the road (cell 6 of the tunnel row)
 
         /// <summary>v0.45.14: where the starter road turns from the main street down to the tunnel row (no longer tied to the mountain).</summary>
         public const int RoadTurnColumn = 11;

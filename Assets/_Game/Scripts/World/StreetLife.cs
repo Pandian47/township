@@ -360,13 +360,8 @@ namespace TownBuilder
             {
                 // The holder (a sorting group) sorts by its own position: move it down to the sorting height, and the picture
                 // back up by the same amount, so it is drawn exactly where the walker stands.
-                // v0.45.15: inside a building's footprint (the mountain's tunnel): hidden until they come out the other side.
-                var g = GridPoint(a.Feet);
-                bool inside = false;
-                foreach (var f in _footprints)
-                    if (IsoDepth.Inside(g.x, g.y, f.Footprint)) { inside = true; break; }
-                if (a.Renderer.enabled == inside) a.Renderer.enabled = !inside;
-
+                // v0.45.16: inside a building's footprint (under the mountain's bridge, in its tunnel) they are sorted behind
+                // the picture (see IsoDepth.SortUp): seen through the bridge's opening, hidden by the rock.
                 float lift = SortLiftAt(a.Feet);
                 var drop = new Vector3(0f, lift, 0f);
                 a.Renderer.transform.parent.position = a.Feet - drop;
@@ -419,10 +414,10 @@ namespace TownBuilder
             return new Vector2((d.x * ay.y - d.y * ay.x) / det, (ax.x * d.y - ax.y * d.x) / det);
         }
 
-        /// <summary>Every walker and vehicle: where they stand (grid) and whether they are shown (tests).</summary>
-        public IEnumerable<(Vector2 grid, bool shown)> AgentVisibility()
+        /// <summary>Every walker and vehicle: where they stand (grid) and whether they are lifted in front of buildings (tests).</summary>
+        public IEnumerable<(Vector2 grid, bool lifted)> AgentLift()
         {
-            foreach (var a in _agents) yield return (GridPoint(a.Feet), a.Renderer.enabled);
+            foreach (var a in _agents) yield return (GridPoint(a.Feet), a.Feet.y - a.Renderer.transform.parent.position.y > 0.0005f);
         }
 
         /// <summary>Every walker and vehicle: where they stand and how far below that they are sorted (in thousandths of a unit; tests).</summary>

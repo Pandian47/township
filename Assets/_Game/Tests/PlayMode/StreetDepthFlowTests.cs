@@ -86,7 +86,7 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator Tunnel_JoinsTheRoad_AndHidesWhoeverIsInsideTheMountain()
+        public IEnumerator Tunnel_JoinsTheRoad_AndWhoeverIsInsideIsSortedBehindTheMountain()
         {
             SceneManager.LoadScene(SceneNames.Town);
             float end = Time.realtimeSinceStartup + 5f;
@@ -104,13 +104,15 @@ namespace TownBuilder.Tests
             for (int x = mountain.Origin.X - 1; x <= mountain.Origin.X + 3; x++)
                 Assert.IsTrue(street.IsWalkable(new GridCoord(x, row)), $"the road runs through the tunnel at {x},{row}");
 
-            // Let them walk a while: whoever is inside the mountain is hidden, everyone else is shown.
+            // Let them walk a while: inside the mountain nobody is lifted in front of it (the normal sort puts them behind its
+            // picture: seen through the bridge's opening, hidden by the rock).
             var rect = new GridRect(mountain.Origin.X, mountain.Origin.Y, mountain.Size.X, mountain.Size.Y);
             for (int step = 0; step < 300; step++)
             {
                 street.Step(0.1f);
-                foreach (var (pos, shown) in street.AgentVisibility())
-                    Assert.AreEqual(!IsoDepth.Inside(pos.x, pos.y, rect), shown, $"walker at {pos}: hidden only inside the mountain");
+                foreach (var (pos, lifted) in street.AgentLift())
+                    if (IsoDepth.Inside(pos.x, pos.y, rect))
+                        Assert.IsFalse(lifted, $"walker at {pos}: inside the mountain, sorted behind it");
             }
 
             yield return null;

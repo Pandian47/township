@@ -378,9 +378,12 @@ namespace TownBuilder.EditorTools
             var rail = CreateTilemap("RailTilemap", gridGo.transform, 2);
             // v0.45.9: the extra tracks' last piece reaches into the mountain picture; drawn only (not blocking: the mountain stands there).
             var railEnds = CreateTilemap("RailEndsTilemap", gridGo.transform, 2);
+            // v0.45.16: the road on under the mountain's bridge (drawn only, under the real road; the rock hides the rest).
+            var tunnelRoad = CreateTilemap("TunnelRoadTilemap", gridGo.transform, 1);
             PaintStarterMap(ground, road, water, art);
             PaintRailway(rail, road, water);
             PaintRailEnds(railEnds);
+            PaintTunnelRoad(tunnelRoad);
 
             var isoGrid = gridGo.AddComponent<IsoGrid>();
             Wire(isoGrid, ("grid", grid), ("groundTilemap", ground));
@@ -640,6 +643,25 @@ namespace TownBuilder.EditorTools
             railEnds.RefreshAllTiles();
             railEnds.CompressBounds();
             EditorUtility.SetDirty(railEnds);
+        }
+
+        /// <summary>
+        /// v0.45.16: road pieces on the tunnel row under the mountain, so the road runs on under the mountain picture's bridge
+        /// (seen through its opening; the rock covers the rest) instead of ending at its foot. Drawn only, under the real road
+        /// (the cell beyond each side joins them up and is covered by the real road); the mountain stands on these cells.
+        /// </summary>
+        private static void PaintTunnelRoad(Tilemap tunnelRoad)
+        {
+            TileBase tile = AssetDatabase.LoadAssetAtPath<JoinedRoadTile>(RoadTileBuilder.TilePath(TownBuilder.Domain.Terrain.Road));
+            if (tile == null) return;
+            var m = ProjectSetup.MountainOrigin;
+            int row = m.y + ProjectSetup.MountainSize / 2;
+            var cells = new List<Vector3Int>();
+            for (int x = m.x - 1; x <= m.x + ProjectSetup.MountainSize; x++) cells.Add(new Vector3Int(x, row, 0));
+            tunnelRoad.SetTiles(cells.ToArray(), Enumerable.Repeat(tile, cells.Count).ToArray());
+            tunnelRoad.RefreshAllTiles();
+            tunnelRoad.CompressBounds();
+            EditorUtility.SetDirty(tunnelRoad);
         }
 
         private static void PaintRailway(Tilemap rail, Tilemap road, Tilemap water)

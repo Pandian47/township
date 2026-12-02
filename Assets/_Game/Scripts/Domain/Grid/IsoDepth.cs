@@ -66,7 +66,9 @@ namespace TownBuilder.Domain
             double up = x + y;
             foreach (var s in shapes)
             {
-                if (!MayOverlap(x, y, s) || Behind(x, y, s.Footprint)) continue;
+                // v0.45.16: inside a footprint (under the mountain's bridge, in its tunnel) is not "in front": the normal sort
+                // puts them behind the picture, seen through its open parts and hidden by the rest.
+                if (!MayOverlap(x, y, s) || Behind(x, y, s.Footprint) || Inside(x, y, s.Footprint)) continue;
                 up = Math.Min(up, s.Footprint.MinX + s.Footprint.MinY - 0.05);
             }
 

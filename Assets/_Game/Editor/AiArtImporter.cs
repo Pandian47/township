@@ -128,7 +128,7 @@ namespace TownBuilder.EditorTools
             new Spec("train", Art + "/Vehicles/PH_Vehicle_train.png", Kind.Flat, 384, 1, 5),
             // v0.42.0: the mountain at the end of the railway, a 3 x 3 landmark. The picture is wider than its footprint (road stubs
             // run out of its tunnel on both sides), so it is measured at 430 px wide to get the rock itself onto the footprint.
-            new Spec("rail_mountain", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3, PurgeMagenta = true, NudgeCells = new Vector2(0f, -0.6f) }, // tunnel arch on the road's row;
+            new Spec("rail_mountain_v2", Art + "/Buildings/Community/PH_Building_rail_mountain.png", Kind.Flat, 430, 3, 3) { Detail = 3, KeyMagenta = true, PurgeMagenta = true, NudgeCells = new Vector2(-0.17f, -0.64f) }, // v0.45.16 (measured): v2 picture (big road arch) on a magenta panel; rail arches on the tracks, road arch on the road's row; // tunnel arch on the road's row;
             // v0.42.0: the locomotive on its own (the wagons are drawn per crate). 1 x 2 cells; the pivot is its rear corner.
             // v0.43.1 pictures, named by the side of the engine they show:
             // * going away (up-left, towards the mountain), seen from behind: train_engine_back.png → the engine sprite;

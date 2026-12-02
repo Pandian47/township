@@ -642,6 +642,15 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zq. Mountain v2 with a road bridge (v0.45.16)
+
+* `Sources/rail_mountain_v2.png` (on a magenta panel: `KeyMagenta`) replaces the mountain picture. Its road arch is an open
+  bridge. Measured placement: `MountainOrigin` (7, 10) and `NudgeCells` (-0.17, -0.64) put its three rail arches on the
+  tracks (columns 7, 8, 9) and the bridge over the tunnel row. `SceneBuilder.PaintTunnelRoad` draws the road on under the
+  mountain (`TunnelRoadTilemap`, drawn only, under the real road), seen through the bridge; the rock hides the rest.
+* Walkers inside a footprint are no longer hidden or lifted in front (`IsoDepth.SortUp` skips it): the normal sort puts them
+  behind the picture, so they are seen under the bridge and hidden by the rock.
+
 ## 6g6zp. Through the tunnel (v0.45.15)
 
 * No road is drawn under the mountain (it stands there), so the street network was split and nobody went through the
