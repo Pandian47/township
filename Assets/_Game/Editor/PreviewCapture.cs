@@ -538,6 +538,105 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>
+        /// Command line (v0.45.26): the rendered walker (catwalk boy) next to the family, into &lt;-previewOut&gt;/Walker:
+        /// Close (camera fixed where he starts, 24 fps: feet against the road), Follow (camera on him, 12 fps, 20 s, includes
+        /// corners and any dead-end turn) and Together.png (the family and him side by side, for size).
+        /// </summary>
+        public static void CaptureWalkerFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                var scene = EditorSceneManager.OpenScene(SceneBuilder.TownPath, OpenSceneMode.Single);
+                var grid = UnityEngine.Object.FindAnyObjectByType<IsoGrid>();
+                grid.Build();
+                var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
+                var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+                if (canvas != null) canvas.gameObject.SetActive(false);
+                var street = UnityEngine.Object.FindAnyObjectByType<StreetLife>();
+                street.PreviewPopulate(0, 2, 11);
+                if (street.Walkers == 0) throw new InvalidOperationException("No rendered walker: import the rendered walkers and rebuild the scenes.");
+                // v0.45.28: -walkerId texting films the texting boy (default: the first walker, the catwalk boy).
+                int wi = Array.IndexOf(args, "-walkerId");
+                string walkerId = wi >= 0 && wi + 1 < args.Length ? args[wi + 1] : street.WalkerStates().First().id;
+                Func<(string id, Sprite sprite, bool flipX, Vector3 feet, bool turning, int turns, float speed, TownBuilder.Domain.StrollState state, int stops)> me =
+                    () => street.WalkerStates().First(x => x.id == walkerId);
+                var dir = Path.Combine(folder, wi >= 0 ? "Walker_" + walkerId : "Walker");
+                Directory.CreateDirectory(Path.Combine(dir, "Close"));
+                Directory.CreateDirectory(Path.Combine(dir, "Follow"));
+
+                // Together: put the camera between the family and the walker if they are near, else two shots.
+                var w = me().feet;
+                var f = street.FamilyPosition() ?? w;
+                cam.orthographicSize = 0.6f;
+                cam.transform.position = new Vector3(w.x, w.y + 0.25f, -10f);
+                Render(cam, Path.Combine(dir, "Walker_Close.png"), 960, 540);
+                cam.transform.position = new Vector3(f.x, f.y + 0.25f, -10f);
+                Render(cam, Path.Combine(dir, "Family_Close.png"), 960, 540);
+
+                cam.orthographicSize = 0.5f;
+                var home = me().feet;
+                for (int k = 0; k < 36; k++)
+                {
+                    cam.transform.position = new Vector3(home.x, home.y + 0.2f, -10f);
+                    Render(cam, Path.Combine(dir, "Close", $"frame_{k:000}.png"), 960, 540);
+                    street.Step(1f / 24f);
+                }
+
+                cam.orthographicSize = 1.2f;
+                int turns = me().turns;
+                for (int k = 0; k < 240; k++)
+                {
+                    var p = me().feet;
+                    cam.transform.position = new Vector3(p.x, p.y + 0.4f, -10f);
+                    if (k % 2 == 0) Render(cam, Path.Combine(dir, "Follow", $"frame_{k / 2:000}.png"), 960, 540);
+                    street.Step(1f / 12f);
+                }
+
+                var s = me();
+                Debug.Log($"[Preview] Walker {s.id}: speed {s.speed:0.###} cells/s, turns {s.turns - turns} in 20 s, stops {s.stops}");
+
+                // v0.45.27: a stop: walk up to it, then a fixed camera through stop, idle and start, back into the walk (12 fps).
+                var stopDir = Path.Combine(dir, "Stop");
+                Directory.CreateDirectory(stopDir);
+                int stops = s.stops;
+                for (int k = 0; k < 12 * 60 && me().stops == stops; k++) street.Step(1f / 12f);
+                var at = me();
+                if (at.stops > stops)
+                {
+                    cam.orthographicSize = 0.5f;
+                    cam.transform.position = new Vector3(at.feet.x, at.feet.y + 0.2f, -10f);
+                    int frame = 0;
+                    var log = new System.Text.StringBuilder();
+                    for (int k = 0; k < 12 * 12; k++)
+                    {
+                        var st = me();
+                        log.Append($"{frame}:{st.state} ");
+                        Render(cam, Path.Combine(stopDir, $"frame_{frame++:000}.png"), 960, 540);
+                        if (st.state == TownBuilder.Domain.StrollState.Walking && k > 12) break;
+                        street.Step(1f / 12f);
+                    }
+
+                    for (int k = 0; k < 12; k++)
+                    {
+                        Render(cam, Path.Combine(stopDir, $"frame_{frame++:000}.png"), 960, 540);
+                        street.Step(1f / 12f);
+                    }
+
+                    Debug.Log("[Preview] Stop states " + log);
+                }
+                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         private static void CaptureDogFrames(Camera cam, string folder)
         {
             // v0.43.1: the dog runs along the street. Close: a fixed camera where it starts (paws against the cobbles: no sliding),

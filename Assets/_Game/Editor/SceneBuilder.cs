@@ -463,8 +463,52 @@ namespace TownBuilder.EditorTools
             // v0.44.7: the animated family (sprite sheets through the character importer).
             Wire(streetLife, ("familyFront", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyFront.AnimationPath)),
                 ("familyBack", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyBack.AnimationPath)));
-            SetFloat(streetLife, "familyScale", 0.75f); // owner: a bit smaller, closer to the townsfolk
-            WireArray(streetLife, "peopleSprites", Enumerable.Range(1, PlaceholderArtGenerator.PersonVariants)
+            SetFloat(streetLife, "familyScale", 0.65f); // owner: a bit smaller, closer to the townsfolk (v0.45.25: 0.75 -> 0.65)
+            // v0.45.26: the catwalk boy (a Mixamo character rendered to sprites, see RenderedWalkerImporter). Left out until imported.
+            // v0.45.28: + the texting boy (C07), the same way. Each walker type is left out until its sheets are imported.
+            {
+                var so = new SerializedObject(streetLife);
+                var walkers = so.FindProperty("walkerTypes");
+                walkers.arraySize = 0;
+                foreach (var (spec, count, activity) in new[]
+                         {
+                             (RenderedWalkerImporter.Catwalk, CatwalkWalkers, (id: "idle", clip: "idle", enter: "stop", exit: "start")),
+                             (RenderedWalkerImporter.Texting, TextingWalkers, (id: "texting", clip: "texting", enter: "texting_in", exit: "texting_out")),
+                         })
+                {
+                    var front = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(spec.AnimationPath("front"));
+                    var back = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(spec.AnimationPath("back"));
+                    if (front == null) continue;
+                    walkers.arraySize++;
+                    var e = walkers.GetArrayElementAtIndex(walkers.arraySize - 1);
+                    e.FindPropertyRelative("id").stringValue = spec.Id;
+                    e.FindPropertyRelative("front").objectReferenceValue = front;
+                    e.FindPropertyRelative("back").objectReferenceValue = back;
+                    e.FindPropertyRelative("count").intValue = count;
+                    e.FindPropertyRelative("scale").floatValue = 0.85f; // boys: a little shorter than the family's man
+                    e.FindPropertyRelative("animationSpeed").floatValue = 1f;
+                    e.FindPropertyRelative("walkFrameAfterTurn").intValue = 8; // (only used with a turn clip: the catwalk boy)
+                    // v0.45.27: walk 8-20 s, stop 3-8 s (the activity's loop, between its "into" and "out of" clips), repeat.
+                    e.FindPropertyRelative("walkSeconds").vector2Value = new Vector2(8f, 20f);
+                    var acts = e.FindPropertyRelative("activities");
+                    bool has = front.TryGetClip(activity.clip, out _);
+                    acts.arraySize = has ? 1 : 0;
+                    if (has)
+                    {
+                        var act = acts.GetArrayElementAtIndex(0);
+                        act.FindPropertyRelative("id").stringValue = activity.id;
+                        act.FindPropertyRelative("clip").stringValue = activity.clip;
+                        act.FindPropertyRelative("enterClip").stringValue = activity.enter;
+                        act.FindPropertyRelative("exitClip").stringValue = activity.exit;
+                        act.FindPropertyRelative("seconds").vector2Value = new Vector2(3f, 8f);
+                        act.FindPropertyRelative("weight").floatValue = 1f;
+                        act.FindPropertyRelative("fps").floatValue = 8f; // rendered every 3rd frame of the 24 fps clip
+                    }
+                }
+
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            WireArray(streetLife, "peopleSprites", TownsfolkVariants
                 .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var mover = Go("TrainMover", world.transform).AddComponent<TrainMover>();
             Wire(mover, ("grid", isoGrid), ("train", train),
@@ -529,7 +573,7 @@ namespace TownBuilder.EditorTools
                 ("grainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.GrainPath)),
                 ("dustSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.SmokePuffPath)),
                 ("sackSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarrySackPath)));
-            WireArray(life, "workerSprites", Enumerable.Range(1, PlaceholderArtGenerator.PersonVariants)
+            WireArray(life, "workerSprites", TownsfolkVariants
                 .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var effectsGo = Go("TownEffects", systems.transform);
             var effects = effectsGo.AddComponent<TownEffects>();
@@ -803,6 +847,15 @@ namespace TownBuilder.EditorTools
         // v0.43.0: the animated dog. v0.43.1: it runs along the starter street (road row y = 16) in front of the Town Hall, up to
         // DogRunCells each way from DogCell, sitting down and turning round at each end. Change these, or the Dog object's StreetDog
         // and SpriteSheetAnimator in the Inspector, to move or tune it.
+        // v0.45.25: which PH_Person variants walk the streets and work the factories. The owner removed all four (farmer,
+        // girl, boy, old man): only the animated family walks the roads now. Add a number (1-4) here to bring a variant back.
+        private static readonly int[] TownsfolkVariants = { };
+
+        /// <summary>v0.45.26: how many catwalk boys walk the roads (StreetLife > Walker Types > Count in the Inspector).</summary>
+        public const int CatwalkWalkers = 1;
+        /// <summary>v0.45.28: how many texting boys (C07) walk the roads.</summary>
+        public const int TextingWalkers = 1;
+
         public static readonly Vector2Int DogCell = new Vector2Int(19, 16);
         public const float DogSideOffsetCells = -0.42f;
         public const int DogRunCells = 8;

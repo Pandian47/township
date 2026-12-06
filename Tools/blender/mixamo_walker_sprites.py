@@ -1,0 +1,594 @@
+"""
+Mixamo walker -> Greenly street-walker sprite sheets (v0.45.26).
+
+Renders a rigged Mixamo character into the two sheets the road walkers use (the same front/back pair as the family):
+  <id>_front.png  walking towards the viewer, to the lower LEFT of the screen (the game mirrors it for the lower right)
+  <id>_back.png   walking away, to the upper LEFT (mirrored for the upper right)
+plus <id>_front.json / <id>_back.json describing the grid, the pivot and the clips. Import them in Unity with
+Greenly > Art > Import Rendered Walkers... (TownBuilder.EditorTools.RenderedWalkerImporter).
+
+Projection: orthographic, the camera 30 degrees above the ground and 45 degrees round, so the ground is the game's
+2:1 diamond (a straight road runs at +/-63.4 degrees from vertical on screen, the same as the road tiles). Transparent
+background, no ground shadow, light from the upper left of the screen (fixed to the camera, the same for every view).
+
+Root motion: the walk is rendered from a camera that glides along the walk at the cycle's average speed, so the
+planted foot stays on one pixel while the picture's pivot (the ground under the character) moves at the speed written
+into the JSON (stridePixelsPerFrame). The game moves the walker at exactly that speed: no sliding, no double movement.
+
+Clips
+  walk  one straight, seamless cycle (looped)
+  turn  the 180-degree turn (played once, only when a walker turns back at a dead end)
+  stop  walk -> standing (0.25 s), from the walk frame in the JSON's stopWalkFrame      } only with --idle <fbx>
+  idle  the standing idle, looped (8 fps)                                              } (a Mixamo clip for the same
+  start standing -> walk (0.25 s), back into the walk at stopWalkFrame                 }  skeleton, With or Without Skin)
+
+Where the walk comes from
+  * --walk <fbx>: a straight Mixamo walk for the same character (In Place on or off). The script finds one full
+    cycle (left step + right step) in it automatically.
+  * otherwise a STAND-IN cycle is built from the turn clip's only full step (frames 10-24) and its mirror image.
+    "Catwalk Walk Turn 180 Tight" has no complete walk cycle of its own (it starts from standing, takes 1.5 steps,
+    turns, takes 1.5 steps back and stops), so the stand-in is a placeholder until a real walk is downloaded.
+
+Walk-only characters (v0.45.28, the texting boy C07): without --turn the character (mesh and skeleton) comes from
+--walk, and the sheets have no "turn" clip (the game then just walks back at a dead end).
+
+Named activities (v0.45.28): --activity texting names the standing clip "texting" and its transitions "texting_in" /
+"texting_out" (the default, idle, keeps "idle" / "stop" / "start"). --idle-seconds N keeps only a seamless loop of at
+most N seconds from the start of a long standing clip (the pose that loops back best), so the sheet stays <= 2048 px.
+
+Run (Blender closed or open, it does not matter; the FBX is only read, never changed):
+  blender -b --factory-startup --python mixamo_walker_sprites.py -- [--turn "<turn fbx>"] [--walk "<walk fbx>"]
+          [--idle "<idle fbx>"] [--activity idle] [--idle-seconds N] --out "<folder>" [--id catwalk] [--log "<file>"]
+"""
+
+import json
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+
+# ---------------------------------------------------------------------------------------------------------------- args
+def parse_args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    opts = {"--id": "catwalk", "--walk": None, "--turn": None, "--idle": None, "--out": None, "--log": None,
+            "--activity": "idle", "--idle-seconds": None}
+    i = 0
+    while i < len(argv):
+        if argv[i] in opts and i + 1 < len(argv):
+            opts[argv[i]] = argv[i + 1]
+            i += 2
+        else:
+            i += 1
+    if not (opts["--turn"] or opts["--walk"]) or not opts["--out"]:
+        raise SystemExit("Pass --turn <fbx> and/or --walk <fbx>, and --out <folder>")
+    return opts
+
+
+OPTS = parse_args()
+if OPTS["--log"]:
+    fd = os.open(OPTS["--log"], os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
+    os.dup2(fd, 1)
+    os.dup2(fd, 2)
+    sys.stdout = os.fdopen(1, "w", buffering=1)
+    sys.stderr = os.fdopen(2, "w", buffering=1)
+
+# ------------------------------------------------------------------------------------------------------------ settings
+PX_PER_M = 66.0          # final sheet pixels per metre (the character is ~2.1 m in Mixamo units -> ~120 px tall)
+SUPER = 4                # rendered this many times larger, then box-averaged down (clean edges)
+CELL_W, CELL_H = 112, 184
+PIVOT_X, PIVOT_Y = 56, 24  # the ground point under the character, in cell pixels from the bottom left
+COLUMNS = 16             # 16 x 112 = 1792 px wide: the sheets stay under 2048 px (Android limit) with the idle in them
+STEP = 2                 # render every 2nd source frame (24 fps source -> 12 fps sheets)
+IDLE_STEP = 3            # the idle barely moves: every 3rd frame (8 fps) keeps the sheet small
+BLEND_FRAMES = 3         # walk <-> idle transitions: 3 in-between frames at 12 fps = 0.25 s
+ELEVATION = 30.0         # degrees above the ground: 2:1 diamond
+OUTLINE_M = 0.018        # dark outline (inverted hull), metres
+TURN_FIRST, TURN_LAST = 24, 61       # the 180-degree turn in "Catwalk Walk Turn 180 Tight" (yaw -168 -> 0)
+STANDIN_FIRST, STANDIN_LAST = 10, 24  # its only full step (right foot), mirrored for the left
+
+
+def log(*a):
+    print("[walker]", *a)
+
+
+# ---------------------------------------------------------------------------------------------------------- the scene
+def import_fbx(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    arm = next(o for o in new if o.type == "ARMATURE")
+    return arm, new
+
+
+def setup_scene():
+    sc = bpy.context.scene
+    try:
+        sc.render.engine = "BLENDER_EEVEE_NEXT"
+    except TypeError:
+        sc.render.engine = "BLENDER_EEVEE"
+    sc.render.film_transparent = True
+    sc.render.resolution_x = CELL_W * SUPER
+    sc.render.resolution_y = CELL_H * SUPER
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    try:
+        sc.view_settings.view_transform = "Standard"
+    except TypeError:
+        pass
+    sc.view_settings.look = "None"
+    try:
+        sc.eevee.taa_render_samples = 32
+    except AttributeError:
+        pass
+    world = bpy.data.worlds.new("GL_World")
+    world.use_nodes = True
+    bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs[0].default_value = (0.92, 0.94, 1.0, 1.0)
+    bg.inputs[1].default_value = 1.15
+    sc.world = world
+
+    cam_data = bpy.data.cameras.new("GL_Cam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = CELL_H / PX_PER_M  # the taller side
+    cam_data.sensor_fit = "VERTICAL"
+    cam_data.shift_x = (PIVOT_X - CELL_W / 2) / -CELL_H  # pivot pixel -> image centre offset (fraction of the taller side)
+    cam_data.shift_y = (CELL_H / 2 - PIVOT_Y) / CELL_H
+    cam_data.clip_start = 0.01
+    cam_data.clip_end = 100
+    cam = bpy.data.objects.new("GL_Cam", cam_data)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+
+    sun_data = bpy.data.lights.new("GL_Sun", "SUN")
+    sun_data.energy = 2.6
+    sun_data.angle = math.radians(25)
+    sun = bpy.data.objects.new("GL_Sun", sun_data)
+    sc.collection.objects.link(sun)
+    return cam, sun
+
+
+def add_outline(meshes):
+    mat = bpy.data.materials.new("GL_Outline")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (0.13, 0.09, 0.07, 1.0)
+    nt.links.new(em.outputs[0], out.inputs[0])
+    mat.use_backface_culling = True
+    for o in meshes:
+        if o.type != "MESH":
+            continue
+        o.data.materials.append(mat)
+        mod = o.modifiers.new("GL_Outline", "SOLIDIFY")
+        mod.thickness = OUTLINE_M / max(o.matrix_world.to_scale().x, 1e-6)
+        mod.offset = 1.0
+        mod.use_flip_normals = True
+        mod.use_rim = False
+        mod.material_offset = len(o.data.materials) - 1  # added last: it thickens the already deformed mesh
+
+
+def fix_materials():
+    """Mixamo materials: texture colour, a little soft, no shine (cartoon look)."""
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name.startswith("GL_"):
+            continue
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            continue
+        for name, val in (("Roughness", 0.85), ("Metallic", 0.0), ("Specular IOR Level", 0.15)):
+            if name in bsdf.inputs:
+                try:
+                    bsdf.inputs[name].default_value = val
+                except TypeError:
+                    pass
+        # normal maps make the tiny sprite noisy
+        for link in list(m.node_tree.links):
+            if link.to_node == bsdf and link.to_socket.name == "Normal":
+                m.node_tree.links.remove(link)
+
+
+# -------------------------------------------------------------------------------------------------------- the poses
+def pose_bones_in_order(arm):
+    out = []
+
+    def walk(b):
+        out.append(arm.pose.bones[b.name])
+        for c in b.children:
+            walk(c)
+
+    for b in arm.data.bones:
+        if b.parent is None:
+            walk(b)
+    return out
+
+
+def capture(arm, frame):
+    """Armature-space matrices of every bone at a source frame."""
+    bpy.context.scene.frame_set(frame)
+    return {pb.name: pb.matrix.copy() for pb in arm.pose.bones}
+
+
+def flip_name(n):
+    if "Left" in n:
+        return n.replace("Left", "Right")
+    if "Right" in n:
+        return n.replace("Right", "Left")
+    return n
+
+
+def mirrored(arm, pose, forward_arm):
+    """The mirror image of a pose (left and right swapped), moved forward by forward_arm (armature space)."""
+    S = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))  # armature X = world X = the character's left-right
+    T = Matrix.Translation(forward_arm)
+    res = {}
+    for pb in arm.pose.bones:
+        src = flip_name(pb.name)
+        rest_src = arm.data.bones[src].matrix_local
+        delta = pose[src] @ rest_src.inverted()          # rest -> pose, armature space
+        res[pb.name] = T @ (S @ delta @ S) @ pb.bone.matrix_local
+    return res
+
+
+def apply_pose(arm, pose, order):
+    for pb in order:
+        m = pose[pb.name]
+        if pb.parent is None:
+            basis = pb.bone.matrix_local.inverted() @ m
+        else:
+            rest_rel = pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local
+            basis = rest_rel.inverted() @ pose[pb.parent.name].inverted() @ m
+        pb.matrix_basis = basis
+    bpy.context.view_layer.update()
+
+
+def blend(order, A, B, t):
+    """A pose between A and B (t 0..1): each bone's rotation relative to its parent slerped, so limbs swing, never shrink."""
+    out = {}
+    for pb in order:
+        n = pb.name
+        if pb.parent is None:
+            ra, rb = A[n], B[n]
+        else:
+            p = pb.parent.name
+            ra, rb = A[p].inverted() @ A[n], B[p].inverted() @ B[n]
+        la, qa, sa = ra.decompose()
+        lb, qb, sb = rb.decompose()
+        if qa.dot(qb) < 0:
+            qb.negate()
+        m = Matrix.LocRotScale(la.lerp(lb, t), qa.slerp(qb, t), sa.lerp(sb, t))
+        out[n] = m if pb.parent is None else out[pb.parent.name] @ m
+    return out
+
+
+def shifted(pose, t_arm):
+    """The whole pose moved by an armature-space translation."""
+    T = Matrix.Translation(t_arm)
+    return {k: T @ m for k, m in pose.items()}
+
+
+def lowest_z(meshes):
+    dg = bpy.context.evaluated_depsgraph_get()
+    z = 1e9
+    for o in meshes:
+        e = o.evaluated_get(dg)
+        me = e.to_mesh()
+        mw = o.matrix_world
+        for v in me.vertices:
+            z = min(z, (mw @ v.co).z)
+        e.to_mesh_clear()
+    return z
+
+
+def smooth(t):
+    return t * t * (3 - 2 * t)
+
+
+def world_point(arm, pose, bone):
+    return arm.matrix_world @ pose[bone].to_translation()
+
+
+def find_bone(arm, suffix):
+    return next(b.name for b in arm.pose.bones if b.name.lower().endswith(suffix))
+
+
+def find_cycle(arm, frames):
+    """(a, b): one full walk cycle in a straight walk (pose at b ~ pose at a), using leg and arm rotations."""
+    keys = [find_bone(arm, s) for s in ("leftupleg", "rightupleg", "leftleg", "rightleg", "leftarm", "rightarm", "leftfoot", "rightfoot")]
+    hips = find_bone(arm, "hips")
+    sig = {}
+    for f in frames:
+        p = capture(arm, f)
+        h = p[hips].to_3x3().inverted()
+        sig[f] = np.concatenate([np.array((h @ p[k].to_3x3()).to_quaternion()[:]) * (1 if (h @ p[k].to_3x3()).to_quaternion().w >= 0 else -1) for k in keys])
+    best = None
+    lo, hi = frames[0], frames[-1]
+    for a in frames:
+        for b in frames:
+            if b - a < 16 or b - a > 48:
+                continue
+            d = float(np.linalg.norm(sig[a] - sig[b]))
+            # prefer cycles away from the clip's start and end (starting and stopping steps)
+            d += 0.002 * (max(0, lo + 6 - a) + max(0, b - (hi - 6)))
+            if best is None or d < best[0]:
+                best = (d, a, b)
+    log(f"walk cycle: frames {best[1]}-{best[2]} (difference {best[0]:.3f})")
+    return best[1], best[2]
+
+
+# ------------------------------------------------------------------------------------------------------------ render
+def place_camera(cam, sun, target, view_yaw_deg):
+    """Ortho camera ELEVATION degrees above the ground, turned view_yaw_deg about Z, looking at target (pivot)."""
+    rot = Matrix.Rotation(math.radians(view_yaw_deg), 4, "Z") @ Matrix.Rotation(math.radians(90 - ELEVATION), 4, "X")
+    forward = (rot.to_3x3() @ Vector((0, 0, -1))).normalized()
+    cam.matrix_world = Matrix.Translation(Vector(target) - forward * 20.0) @ rot
+    # light from the upper left of the screen, a little in front of the character
+    sun_rot = rot @ Matrix.Rotation(math.radians(-35), 4, "Y") @ Matrix.Rotation(math.radians(-30), 4, "X")
+    sun.matrix_world = sun_rot
+
+
+def render_to_cell(path):
+    bpy.context.scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path, check_existing=False)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    bpy.data.images.remove(img)
+    os.remove(path)
+    a = px[..., 3:4]
+    pre = np.concatenate([px[..., :3] * a, a], axis=2)
+    small = pre.reshape(CELL_H, SUPER, CELL_W, SUPER, 4).mean(axis=(1, 3))
+    alpha = small[..., 3:4]
+    rgb = np.where(alpha > 1e-4, small[..., :3] / np.maximum(alpha, 1e-4), 0.0)
+    cell = np.concatenate([np.clip(rgb, 0, 1), alpha], axis=2)
+    edge = max(cell[0, :, 3].max(), cell[-1, :, 3].max(), cell[:, 0, 3].max(), cell[:, -1, 3].max())
+    if edge > 0.05:
+        log(f"WARNING: {os.path.basename(path)} touches the cell edge (alpha {edge:.2f}): the character is clipped")
+    return cell  # rows bottom-up (Blender order)
+
+
+def write_sheet(cells, out_png):
+    rows = (len(cells) + COLUMNS - 1) // COLUMNS
+    W, H = COLUMNS * CELL_W, rows * CELL_H
+    if H > 2048:
+        log(f"WARNING: {os.path.basename(out_png)} is {H} px tall, over Android's 2048 px: shorten the clip (--idle-seconds)")
+    sheet = np.zeros((H, W, 4), dtype=np.float32)
+    for i, c in enumerate(cells):
+        col, row = i % COLUMNS, i // COLUMNS
+        y0 = H - (row + 1) * CELL_H  # row 0 at the top of the picture (Blender rows run bottom-up)
+        sheet[y0:y0 + CELL_H, col * CELL_W:(col + 1) * CELL_W] = c
+    img = bpy.data.images.new(os.path.basename(out_png), W, H, alpha=True)
+    img.alpha_mode = "STRAIGHT"
+    img.pixels = sheet.ravel()
+    img.filepath_raw = out_png
+    img.file_format = "PNG"
+    img.save()
+    return rows
+
+
+def main():
+    out = OPTS["--out"]
+    os.makedirs(out, exist_ok=True)
+    tmp = os.path.join(out, "_tmp")
+    os.makedirs(tmp, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    cam, sun = setup_scene()
+    has_turn = OPTS["--turn"] is not None
+    arm, objs = import_fbx(OPTS["--turn"] if has_turn else OPTS["--walk"])
+    meshes = [o for o in objs if o.type == "MESH"]
+    fix_materials()
+    add_outline(meshes)
+    order = pose_bones_in_order(arm)
+    hips = find_bone(arm, "hips")
+    lfoot, rfoot = find_bone(arm, "leftfoot"), find_bone(arm, "rightfoot")
+    turn_action = arm.animation_data.action if has_turn else None
+    sc = bpy.context.scene
+    sc.render.fps = 24
+
+    # ---- the walk cycle: a list of armature-space poses, one per source frame
+    standin = OPTS["--walk"] is None
+    if standin:
+        first = [capture(arm, f) for f in range(STANDIN_FIRST, STANDIN_LAST + 1)]
+        h0 = world_point(arm, first[0], hips)
+        h1 = world_point(arm, first[-1], hips)
+        step_world = Vector((0.0, h1.y - h0.y, 0.0))  # straight down the road, no sideways drift
+        step_arm = arm.matrix_world.inverted().to_3x3() @ step_world
+        second = [mirrored(arm, p, step_arm) for p in first[:-1]]
+        cycle = first[:-1] + second
+        travel = 2 * step_world
+        log(f"STAND-IN walk: frames {STANDIN_FIRST}-{STANDIN_LAST} + mirror, {len(cycle)} frames, {travel.length:.3f} m per cycle")
+    else:
+        if has_turn:
+            warm, wobjs = import_fbx(OPTS["--walk"])
+            walk_action = warm.animation_data.action
+            for o in wobjs:
+                bpy.data.objects.remove(o, do_unlink=True)
+            arm.animation_data.action = walk_action
+            try:
+                arm.animation_data.action_slot = walk_action.slots[0]
+            except (AttributeError, IndexError):
+                pass
+        else:
+            walk_action = arm.animation_data.action
+        f0, f1 = int(walk_action.frame_range[0]), int(walk_action.frame_range[1])
+        a, b = find_cycle(arm, list(range(f0, f1 + 1)))
+        cycle = [capture(arm, f) for f in range(a, b)]
+        end = capture(arm, b)
+        travel = world_point(arm, end, hips) - world_point(arm, cycle[0], hips)
+        travel.z = 0
+        if travel.length < 0.15:  # In Place: the planted foot's backwards speed is the walking speed
+            speeds = []
+            for p, q in zip(cycle, cycle[1:] + [end]):
+                for foot in (lfoot, rfoot):
+                    if world_point(arm, p, foot).z < 0.2:
+                        d = world_point(arm, q, foot) - world_point(arm, p, foot)
+                        speeds.append(-d.y)
+            # speeds hold -(planted foot's Y movement): the body moves the opposite way to the planted foot.
+            # (v0.45.28: the sign was wrong, the character walked backwards; Mixamo characters face -Y, so v < 0.)
+            v = float(np.median(speeds)) if speeds else -0.02
+            travel = Vector((0.0, v * len(cycle), 0.0))
+            log(f"In Place walk: planted-foot speed {abs(v):.4f} m/frame")
+            # v0.45.28: move the in-place poses along the walk, so the gliding camera keeps the character in its cell
+            # (and the planted foot stays on one ground point).
+            to_arm = arm.matrix_world.inverted().to_3x3()
+            cycle = [shifted(p, to_arm @ (travel * (k / len(cycle)))) for k, p in enumerate(cycle)]
+            end = shifted(end, to_arm @ travel)
+        if has_turn:
+            arm.animation_data.action = turn_action
+            try:
+                arm.animation_data.action_slot = turn_action.slots[0]
+            except (AttributeError, IndexError):
+                pass
+
+    # The walk must head down -Y (the front camera sees that as the lower left). Turn the views if it doesn't.
+    heading = math.degrees(math.atan2(travel.x, travel.y))  # -Y -> 180
+    yaw_fix = heading - 180.0
+    log(f"walk heading {heading:.1f} deg, {travel.length:.3f} m per {len(cycle)}-frame cycle")
+
+    # ---- the turn (source frames, smoothed hips as the track so it turns on the spot)
+    turn = [capture(arm, f) for f in range(TURN_FIRST, TURN_LAST + 1)] if has_turn else []
+    turn_hips = [world_point(arm, p, hips) for p in turn]
+
+    arm.animation_data.action = None  # from here on, poses are set by hand
+    start_hip = world_point(arm, cycle[0], hips)
+    n = len(cycle)
+    px_per_frame = travel.length / n * PX_PER_M * math.hypot(math.cos(math.radians(45)), math.cos(math.radians(45)) * math.sin(math.radians(ELEVATION)))
+
+    def track(i):
+        t = start_hip + travel * (i / n)
+        t.z = 0.0
+        return t
+
+    # ---- the standing idle (v0.45.27): a Mixamo clip "Without Skin" for the same skeleton, played on this character.
+    idle = None
+    stop_sheet = 0
+    if OPTS["--idle"]:
+        iarm, iobjs = import_fbx(OPTS["--idle"])
+        missing = [b.name for b in arm.data.bones if b.name not in iarm.data.bones]
+        if missing:
+            raise SystemExit(f"The idle's skeleton is not this character's: missing {missing[:5]}")
+        ia = iarm.animation_data.action
+        i0, i1 = int(ia.frame_range[0]), int(ia.frame_range[1])
+        if OPTS["--idle-seconds"]:
+            # A long clip: keep a seamless loop from its start, ending on the pose closest to the first one.
+            longest = int(float(OPTS["--idle-seconds"]) * 24)
+            hb = find_bone(iarm, "hips")
+            keys = [b.name for b in iarm.pose.bones if any(b.name.lower().endswith(k) for k in
+                    ("spine2", "neck", "head", "leftarm", "rightarm", "leftforearm", "rightforearm", "lefthand", "righthand"))]
+
+            def sig(p):
+                h = p[hb].to_3x3().inverted()
+                return np.concatenate([np.array((h @ p[k].to_3x3()).to_quaternion()[:]) *
+                                       (1 if (h @ p[k].to_3x3()).to_quaternion().w >= 0 else -1) for k in keys])
+            s0 = sig(capture(iarm, i0))
+            cands = range(i0 + max(48, longest // 2), min(i1, i0 + longest) + 1)
+            i1 = min(cands, key=lambda f: float(np.linalg.norm(sig(capture(iarm, f)) - s0)))
+            log(f"{OPTS['--activity']}: loop trimmed to frames {i0}-{i1} ({(i1 - i0) / 24:.1f} s)")
+        idle_raw = [capture(iarm, f) for f in range(i0, i1)]  # the last frame repeats the first: left out
+        for o in iobjs:
+            bpy.data.objects.remove(o, do_unlink=True)
+        # Where to stop: the sheet walk frame whose feet are closest together (the swinging foot passing the planted one).
+        best = None
+        for k, i in enumerate(range(0, n, STEP)):
+            d = (world_point(arm, cycle[i], lfoot) - world_point(arm, cycle[i], rfoot)).to_2d().length
+            if best is None or d < best[0]:
+                best = (d, k, i)
+        stop_sheet, stop_i = best[1], best[2]
+        # Stand the idle where the walk stops: its feet's midpoint on the walk's ground point, its lowest point on the ground.
+        p0 = idle_raw[0]
+        mid = (world_point(arm, p0, lfoot) + world_point(arm, p0, rfoot)) * 0.5
+        apply_pose(arm, p0, order)
+        ground = lowest_z(meshes)
+        apply_pose(arm, cycle[stop_i], order)
+        walk_ground = lowest_z(meshes)
+        delta = track(stop_i) - Vector((mid.x, mid.y, 0.0)) + Vector((0.0, 0.0, walk_ground - ground))
+        idle = [shifted(p, arm.matrix_world.inverted().to_3x3() @ delta) for p in idle_raw]
+        log(f"idle: {len(idle_raw)} frames ({len(idle_raw) / 24:.1f} s), stops on walk frame {stop_sheet}, "
+            f"lifted {walk_ground - ground:+.3f} m to the walk's ground")
+
+    for view, base_yaw in (("front", 45.0), ("back", 135.0)):
+        cells, clips = [], []
+        # walk
+        idx = list(range(0, n, STEP))
+        for k, i in enumerate(idx):
+            apply_pose(arm, cycle[i], order)
+            target = start_hip + travel * (i / n)
+            target.z = 0.0
+            place_camera(cam, sun, target, base_yaw + yaw_fix)
+            cells.append(render_to_cell(os.path.join(tmp, f"{view}_walk_{k:02d}.png")))
+        clips.append({"name": "walk", "first": 0, "count": len(idx), "loop": True})
+        # turn
+        t0 = len(cells)
+        for k, i in enumerate(range(0, len(turn), STEP)):  # (none for a walk-only character)
+            apply_pose(arm, turn[i], order)
+            lo, hi = max(0, i - 4), min(len(turn), i + 5)
+            c = sum((turn_hips[j] for j in range(lo, hi)), Vector()) / (hi - lo)
+            c.z = 0.0
+            place_camera(cam, sun, c, base_yaw)
+            cells.append(render_to_cell(os.path.join(tmp, f"{view}_turn_{k:02d}.png")))
+        if turn:
+            clips.append({"name": "turn", "first": t0, "count": len(cells) - t0, "loop": False})
+        if idle is not None:
+            act = OPTS["--activity"]
+            loop_name = act
+            enter_name, exit_name = ("stop", "start") if act == "idle" else (f"{act}_in", f"{act}_out")
+            # stop: walk frame -> idle, in place (the game stops moving on the stop frame)
+            here = track(stop_i)
+            place_camera(cam, sun, here, base_yaw + yaw_fix)
+            s0 = len(cells)
+            for k in range(BLEND_FRAMES):
+                apply_pose(arm, blend(order, cycle[stop_i], idle[0], smooth((k + 1) / (BLEND_FRAMES + 1))), order)
+                cells.append(render_to_cell(os.path.join(tmp, f"{view}_stop_{k:02d}.png")))
+            clips.append({"name": enter_name, "first": s0, "count": len(cells) - s0, "loop": False})
+            s0 = len(cells)
+            for k, i in enumerate(range(0, len(idle), IDLE_STEP)):
+                apply_pose(arm, idle[i], order)
+                cells.append(render_to_cell(os.path.join(tmp, f"{view}_idle_{k:02d}.png")))
+            clips.append({"name": loop_name, "first": s0, "count": len(cells) - s0, "loop": True})
+            s0 = len(cells)
+            for k in range(BLEND_FRAMES):
+                apply_pose(arm, blend(order, idle[0], cycle[stop_i], smooth((k + 1) / (BLEND_FRAMES + 1))), order)
+                cells.append(render_to_cell(os.path.join(tmp, f"{view}_start_{k:02d}.png")))
+            clips.append({"name": exit_name, "first": s0, "count": len(cells) - s0, "loop": False})
+
+        png = os.path.join(out, f"{OPTS['--id']}_{view}.png")
+        rows = write_sheet(cells, png)
+        meta = {
+            "id": f"{OPTS['--id']}_{view}",
+            "cellWidth": CELL_W, "cellHeight": CELL_H, "columns": COLUMNS, "rows": rows, "frames": len(cells),
+            "pivotX": PIVOT_X, "pivotY": PIVOT_Y, "pixelsPerMetre": PX_PER_M,
+            "framesPerSecond": 24.0 / STEP,
+            "stridePixelsPerFrame": px_per_frame * STEP,
+            "facesLeft": True,
+            "standIn": standin,
+            "stopWalkFrame": stop_sheet if idle is not None else -1,
+            "idleFramesPerSecond": 24.0 / IDLE_STEP,
+            "clips": clips,
+        }
+        with open(os.path.join(out, f"{OPTS['--id']}_{view}.json"), "w") as f:
+            json.dump(meta, f, indent=2)
+        log(f"{view}: {len(cells)} frames -> {png}")
+
+    log(f"stride {px_per_frame * STEP:.3f} px per sheet frame at {24.0 / STEP:.0f} fps")
+    try:
+        os.rmdir(tmp)
+    except OSError:
+        pass
+
+
+try:
+    main()
+    log("done")
+except Exception:
+    import traceback
+    traceback.print_exc()
+sys.stdout.flush()
+sys.stderr.flush()
+os._exit(0)

@@ -59,6 +59,60 @@ namespace TownBuilder
         [SerializeField] private bool familyFrontFacesLeft = true;
         [Tooltip("True when the back pictures walk towards the upper left (mirrored for the upper right).")]
         [SerializeField] private bool familyBackFacesLeft = true;
+        /// <summary>
+        /// v0.45.26: a walker rendered from a 3D character (Tools/blender/mixamo_walker_sprites.py, imported with
+        /// Greenly > Art > Import Rendered Walkers). Front and back sheets with a looping "walk" and a one-off "turn" (180 degrees).
+        /// The walking speed comes from the stride measured in the render, so the feet stay planted on the road.
+        /// </summary>
+        [System.Serializable]
+        public sealed class WalkerType
+        {
+            public string id;
+            [Tooltip("Walking towards the viewer, to the lower left (mirrored for the lower right). Clips: walk, turn.")]
+            public CharacterAnimation front;
+            [Tooltip("Walking away, to the upper left (mirrored for the upper right). Clips: walk, turn.")]
+            public CharacterAnimation back;
+            [Tooltip("How many of them walk the roads.")]
+            [Min(0)] public int count = 1;
+            [Tooltip("Size on screen (1 = as rendered).")]
+            [Min(0.1f)] public float scale = 1f;
+            [Tooltip("Plays the walk faster or slower; the walking speed follows, so the feet never slide.")]
+            [Min(0.1f)] public float animationSpeed = 1f;
+            [Tooltip("Walk frame to carry on from after the turn (the turn ends in the middle of a step).")]
+            [Min(0)] public int walkFrameAfterTurn = 8;
+            [Tooltip("v0.45.27: seconds of walking between stops (a random time between X and Y each time).")]
+            public Vector2 walkSeconds = new Vector2(8f, 20f);
+            [Tooltip("v0.45.27: what they stop to do (one picked at random by weight). Empty = they never stop.")]
+            public WalkerActivity[] activities = new WalkerActivity[0];
+            [Tooltip("v0.45.28: the road cell the first one starts on. (-1, -1) or a cell that is not road = a random road cell.")]
+            public Vector2Int spawnCell = new Vector2Int(-1, -1);
+        }
+
+        /// <summary>
+        /// v0.45.27: something a rendered walker stops to do: a looping clip between an "into" and an "out of" transition
+        /// clip, all in the walker's front and back sheets. Today only "idle" (Standing Idle). More (thinking, looking
+        /// around, waving, talking, stretching...) are new entries with their own clips: render them, add a row here.
+        /// </summary>
+        [System.Serializable]
+        public sealed class WalkerActivity
+        {
+            public string id = "idle";
+            [Tooltip("The looping clip played while doing it.")]
+            public string clip = "idle";
+            [Tooltip("Transition from the walk into it (played once, standing still).")]
+            public string enterClip = "stop";
+            [Tooltip("Transition from it back into the walk (played once, standing still).")]
+            public string exitClip = "start";
+            [Tooltip("How long it lasts, in seconds (a random time between X and Y each time).")]
+            public Vector2 seconds = new Vector2(3f, 8f);
+            [Tooltip("How often it is picked compared with the other activities.")]
+            [Min(0f)] public float weight = 1f;
+            [Tooltip("Frames per second of the looping clip (the transitions play at the walk's rate).")]
+            [Min(1f)] public float fps = 8f;
+        }
+
+        [Header("Animated walkers (v0.45.26)")]
+        [SerializeField] private WalkerType[] walkerTypes = new WalkerType[0];
         [Tooltip("v0.45.6: other walkers (the street dog) that get the same drawing order in front of buildings.")]
         [SerializeField] private SpriteRenderer[] alsoSort = new SpriteRenderer[0];
         [SerializeField] private int basePeople = 3;
@@ -87,7 +141,31 @@ namespace TownBuilder
             public float Side; // +1 / -1: which side of the road a person walks on
             public Vector3 Feet;     // v0.45.6: where they stand (the holder moves to their sorting point)
             public Vector3 ArtLocal; // the picture's offset from the feet
+            // v0.45.26: rendered walkers.
+            public WalkerType Walker;
+            public float Speed;            // cells per second (from the measured stride)
+            public float Fps;
+            public CharacterAnimation Shown; // the sheet on screen now (front or back)
+            public float TurnLeft;         // seconds of the 180-degree turn still to play (0 = walking)
+            public float TurnClock;
+            public CharacterAnimation TurnSheet;
+            public bool TurnFlip;
+            public int Turns;
+            public Vector2 SideOffset;     // the pavement offset shown now (glides round corners)
+            public bool SideReady;
+            public float SideGlide;        // how far SideOffset may move this step (world units)
+            // v0.45.27: walking and stopping.
+            public StrollSchedule Schedule;
+            public WalkerActivity Doing;       // the activity's clips while stopped
+            public CharacterAnimation StopSheet; // sheet and mirroring kept while stopped (they keep facing the same way)
+            public bool StopFlip;
         }
+
+        /// <summary>v0.45.27: a walker stops only this far (world units) from any other pedestrian (never blocks them).</summary>
+        private const float StopClearance = 0.4f;
+
+        /// <summary>v0.45.26: how fast a walker's pavement offset glides round a corner (world units per second).</summary>
+        private const float CornerGlideSpeed = 0.6f;
 
         private readonly List<GridCoord> _roadCells = new List<GridCoord>();
         private readonly HashSet<GridCoord> _road = new HashSet<GridCoord>();
@@ -99,7 +177,19 @@ namespace TownBuilder
         private readonly List<DepthShape> _footprints = new List<DepthShape>();
         private readonly Dictionary<string, float> _artHeights = new Dictionary<string, float>();
 
-        public int People => _agents.FindAll(a => !a.IsCar && !a.IsFamily).Count;
+        public int People => _agents.FindAll(a => !a.IsCar && !a.IsFamily && a.Walker == null).Count;
+
+        /// <summary>v0.45.26: rendered walkers (the catwalk boy) on the roads.</summary>
+        public int Walkers => _agents.FindAll(a => a.Walker != null).Count;
+
+        /// <summary>v0.45.26: each rendered walker: its type, picture, where it stands, whether it is turning, how often it turned (tests, previews).</summary>
+        public IEnumerable<(string id, Sprite sprite, bool flipX, Vector3 feet, bool turning, int turns, float speed, StrollState state, int stops)> WalkerStates()
+        {
+            foreach (var a in _agents)
+                if (a.Walker != null)
+                    yield return (a.Walker.id, a.Renderer.sprite, a.Renderer.flipX, a.Feet, a.TurnLeft > 0f, a.Turns, a.Speed,
+                        a.Schedule != null ? a.Schedule.State : StrollState.Walking, a.Schedule != null ? a.Schedule.Stops : 0);
+        }
 
         /// <summary>v0.44.7: animated families walking the streets.</summary>
         public int Families => _agents.FindAll(a => a.IsFamily).Count;
@@ -152,6 +242,7 @@ namespace TownBuilder
             BuildGraph();
             for (int i = 0; i < cars; i++) Spawn(true);
             for (int i = 0; i < families; i++) SpawnFamily();
+            SpawnWalkers();
             Census();
         }
 
@@ -274,6 +365,185 @@ namespace TownBuilder
             return true;
         }
 
+        /// <summary>v0.45.26: every rendered walker type, Count of each, started away from the other animated walkers.</summary>
+        private void SpawnWalkers()
+        {
+            if (walkerTypes == null) return;
+            foreach (var w in walkerTypes)
+                if (w != null)
+                    for (int i = 0; i < w.count; i++)
+                        SpawnWalker(w);
+        }
+
+        private bool SpawnWalker(WalkerType w)
+        {
+            if (w.front == null || w.front.Frames.Count == 0 || !w.front.TryGetClip("walk", out var walk) || _roadCells.Count == 0) return false;
+            // Natural spacing: a start cell at least 5 cells from the family and the other walkers (best of a few tries).
+            GridCoord start = _roadCells[_random.Next(_roadCells.Count)];
+            for (int tries = 0; tries < 12 && TooClose(start); tries++) start = _roadCells[_random.Next(_roadCells.Count)];
+            // v0.45.28: a fixed start cell for the first of this type, when it is on the road.
+            var fixedCell = new GridCoord(w.spawnCell.x, w.spawnCell.y);
+            if (_road.Contains(fixedCell) && !_agents.Exists(o => o.Walker == w)) start = fixedCell;
+            var next = Neighbours(start);
+            if (next.Count == 0) return false;
+            var holder = new GameObject("Walker_" + w.id);
+            holder.transform.SetParent(transform, false);
+            AddSortingGroup(holder);
+            var art = new GameObject("Sprite");
+            art.transform.SetParent(holder.transform, false);
+            art.transform.localScale = new Vector3(w.scale, w.scale, 1f);
+            var sr = art.AddComponent<SpriteRenderer>();
+            sr.sprite = w.front.Frames[walk.firstFrame];
+            sr.sortingLayerName = SortingLayers.Objects;
+            sr.spriteSortPoint = SpriteSortPoint.Pivot;
+            float fps = Mathf.Max(1f, w.front.FramesPerSecond * w.animationSpeed);
+            float axis = grid.AxisX.magnitude;
+            // The render's stride (sheet pixels per frame) at this size and frame rate, in cells per second: the feet stay planted.
+            float worldPerSecond = w.front.RunStrideWorld * w.scale * fps;
+            var agent = new Agent
+            {
+                Walker = w, Renderer = sr, From = start, To = next[_random.Next(next.Count)], Fps = fps,
+                Speed = axis > 1e-5f && worldPerSecond > 0f ? worldPerSecond / axis : walkSpeed * 0.3f,
+                T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f,
+                Clock = (float)_random.NextDouble() * walk.frameCount / fps, // not in step with anyone else
+            };
+            agent.Schedule = BuildSchedule(w, fps);
+            _agents.Add(agent);
+            Place(agent);
+            AnimateWalker(agent, 0f);
+            return true;
+        }
+
+        /// <summary>
+        /// v0.45.27: the walker's walk/stop timing, with only the activities its sheets have clips for. Its own random
+        /// generator (seeded from the street's), so every walker draws independent durations.
+        /// </summary>
+        private StrollSchedule BuildSchedule(WalkerType w, float fps)
+        {
+            var list = new List<StrollActivity>();
+            if (w.activities != null)
+                foreach (var act in w.activities)
+                {
+                    if (act == null || !w.front.TryGetClip(act.clip, out _)) continue;
+                    float enter = w.front.TryGetClip(act.enterClip, out var e) ? e.frameCount / fps : 0f;
+                    float exit = w.front.TryGetClip(act.exitClip, out var x) ? x.frameCount / fps : 0f;
+                    list.Add(new StrollActivity(act.id, act.seconds.x, act.seconds.y, act.weight, enter, exit));
+                }
+
+            return new StrollSchedule(w.walkSeconds.x, w.walkSeconds.y, list, new System.Random(_random.Next()));
+        }
+
+        private WalkerActivity FindActivity(WalkerType w, string id)
+        {
+            if (w.activities != null)
+                foreach (var act in w.activities)
+                    if (act != null && act.id == id) return act;
+            return null;
+        }
+
+        /// <summary>The walk frame on screen now (0-based within the walk clip), or -1.</summary>
+        private static int WalkFrame(Agent a)
+        {
+            if (!a.Walker.front.TryGetClip("walk", out var clip) || clip.frameCount <= 0) return -1;
+            return (int)(a.Clock * a.Fps) % clip.frameCount;
+        }
+
+        /// <summary>
+        /// v0.45.27: a good place and moment to stop: on the stop frame of the walk (feet passing, where the stop clip begins),
+        /// not on or next to a crossing, and not within <see cref="StopClearance"/> of another pedestrian.
+        /// </summary>
+        private bool CanStopNow(Agent a)
+        {
+            int stop = a.Walker.front.StopFrame;
+            if (stop >= 0 && a.Walker.front.TryGetClip("walk", out var clip) && WalkFrame(a) != stop - clip.firstFrame) return false;
+            if (Neighbours(a.From).Count > 2 || Neighbours(a.To).Count > 2) return false;
+            foreach (var o in _agents)
+                if (o != a && !o.IsCar && (o.Feet - a.Feet).sqrMagnitude < StopClearance * StopClearance) return false;
+            return true;
+        }
+
+        private bool TooClose(GridCoord cell)
+        {
+            foreach (var a in _agents)
+                if ((a.IsFamily || a.Walker != null) && Mathf.Abs(a.To.X - cell.X) + Mathf.Abs(a.To.Y - cell.Y) < 5)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// v0.45.26: the walk loops without restarting at each road cell (one clock); front or back sheet and mirroring by the
+        /// direction of travel, like the family. While turning back at a dead end the turn clip plays once, from the sheet and
+        /// mirroring of the direction they were walking.
+        /// </summary>
+        private void AnimateWalker(Agent a, float dt)
+        {
+            var w = a.Walker;
+            if (a.Schedule != null && !a.Schedule.Moves)
+            {
+                ShowActivity(a);
+                return;
+            }
+
+            if (a.TurnLeft > 0f)
+            {
+                if (a.TurnSheet != null && a.TurnSheet.TryGetClip("turn", out var turn) && turn.frameCount > 0)
+                {
+                    int k = Mathf.Min(turn.frameCount - 1, (int)(a.TurnClock * a.Fps));
+                    int f = turn.firstFrame + k;
+                    if (f >= 0 && f < a.TurnSheet.Frames.Count && a.Renderer.sprite != a.TurnSheet.Frames[f]) a.Renderer.sprite = a.TurnSheet.Frames[f];
+                    a.Renderer.flipX = a.TurnFlip;
+                }
+
+                return;
+            }
+
+            a.Clock += dt;
+            int dx = a.To.X - a.From.X, dy = a.To.Y - a.From.Y;
+            bool towardViewer = dx < 0 || dy < 0;
+            var anim = towardViewer || w.back == null ? w.front : w.back;
+            if (!anim.TryGetClip("walk", out var clip) || clip.frameCount <= 0) return;
+            int frame = clip.firstFrame + (int)(a.Clock * a.Fps) % clip.frameCount;
+            var sprite = frame >= 0 && frame < anim.Frames.Count ? anim.Frames[frame] : null;
+            if (sprite != null && a.Renderer.sprite != sprite) a.Renderer.sprite = sprite;
+            a.Shown = anim;
+            // The renders walk to the left; mirror them when the street goes to the right on screen.
+            float screenDx = grid.CellCenterWorld(a.To).x - grid.CellCenterWorld(a.From).x;
+            if (Mathf.Abs(screenDx) > 0.001f) a.Renderer.flipX = screenDx > 0f;
+        }
+
+        /// <summary>
+        /// v0.45.27: stopped: the "into" transition, the activity's loop, then the "out of" transition, from the sheet and
+        /// mirroring they had when they stopped (same facing throughout; the transitions start and end on the walk's stop frame).
+        /// </summary>
+        private void ShowActivity(Agent a)
+        {
+            var s = a.Schedule;
+            var act = a.Doing;
+            var sheet = a.StopSheet != null ? a.StopSheet : a.Walker.front;
+            if (act == null) return;
+            string name = s.State == StrollState.Stopping ? act.enterClip : s.State == StrollState.Starting ? act.exitClip : act.clip;
+            if (!sheet.TryGetClip(name, out var clip) || clip.frameCount <= 0) return;
+            int k = s.State == StrollState.Activity
+                ? (int)(s.TimeInState * act.fps) % clip.frameCount
+                : Mathf.Min(clip.frameCount - 1, (int)(s.TimeInState * a.Fps));
+            int f = clip.firstFrame + k;
+            if (f >= 0 && f < sheet.Frames.Count && a.Renderer.sprite != sheet.Frames[f]) a.Renderer.sprite = sheet.Frames[f];
+            a.Renderer.flipX = a.StopFlip;
+        }
+
+        /// <summary>v0.45.26: a rendered walker reaching a dead end turns round on the spot, on the same side of the road.</summary>
+        private void BeginTurn(Agent a)
+        {
+            var sheet = a.Shown != null ? a.Shown : a.Walker.front;
+            a.Turns++;
+            if (!sheet.TryGetClip("turn", out var turn) || turn.frameCount <= 0) { a.Side = -a.Side; return; } // no turn clip: just walk back
+            a.TurnSheet = sheet;
+            a.TurnFlip = a.Renderer.flipX;
+            a.TurnClock = 0f;
+            a.TurnLeft = turn.frameCount / a.Fps;
+            a.Side = -a.Side; // the road's right-hand side flips with the direction: stay on the same pavement
+        }
+
         /// <summary>Walk frames while moving, talk frames while stopped for a chat; front or back by the direction of travel.</summary>
         private void Animate(Agent a, float dt)
         {
@@ -325,21 +595,73 @@ namespace TownBuilder
                     Animate(a, dt);
                     continue;
                 }
-                a.T += dt * (a.IsCar ? driveSpeed : a.IsFamily ? familyWalkSpeed : walkSpeed);
+
+                if (a.Walker != null && a.TurnLeft > 0f)
+                {
+                    // v0.45.26: turning round on the spot (the turn clip), then on with the walk mid-step.
+                    a.TurnLeft -= dt;
+                    a.TurnClock += dt;
+                    if (a.TurnLeft <= 0f)
+                    {
+                        a.TurnLeft = 0f;
+                        a.Clock = a.Walker.walkFrameAfterTurn / a.Fps;
+                    }
+
+                    AnimateWalker(a, 0f);
+                    continue;
+                }
+
+                if (a.Walker != null && a.Schedule != null)
+                {
+                    // v0.45.27: walking and stopping. Stopped, nothing moves: position, facing and the route ahead (From, To, T) are kept.
+                    bool wasMoving = a.Schedule.Moves;
+                    a.Schedule.Tick(dt);
+                    if (!wasMoving && a.Schedule.Moves)
+                    {
+                        // Back into the walk on the frame the "out of" transition ends on (the same frame they stopped on).
+                        int stop = a.Walker.front.StopFrame;
+                        if (stop >= 0 && a.Walker.front.TryGetClip("walk", out var walkClip)) a.Clock = (stop - walkClip.firstFrame + 0.5f) / a.Fps;
+                    }
+                    else if (a.Schedule.WantsToStop && CanStopNow(a))
+                    {
+                        a.StopSheet = a.Shown != null ? a.Shown : a.Walker.front;
+                        a.StopFlip = a.Renderer.flipX;
+                        a.Schedule.Stop();
+                        a.Doing = FindActivity(a.Walker, a.Schedule.Activity.Id);
+                    }
+
+                    if (!a.Schedule.Moves)
+                    {
+                        AnimateWalker(a, 0f);
+                        continue;
+                    }
+                }
+
+                a.SideGlide = dt * CornerGlideSpeed;
+                a.T += dt * (a.IsCar ? driveSpeed : a.IsFamily ? familyWalkSpeed : a.Walker != null ? a.Speed : walkSpeed);
                 while (a.T >= 1f)
                 {
                     a.T -= 1f;
                     var options = Neighbours(a.To);
                     if (options.Count > 1) options.Remove(a.From); // no U-turn unless it's a dead end
                     var next = options.Count > 0 ? options[_random.Next(options.Count)] : a.From;
+                    if (a.Walker != null && next == a.From)
+                    {
+                        // v0.45.26: a dead end: stand at the cell's centre and play the 180-degree turn.
+                        a.T = 0f;
+                        BeginTurn(a); // uses the sheet and mirroring still on screen (the old direction)
+                    }
+
                     a.From = a.To;
                     a.To = next;
+                    if (a.Walker != null) continue; // rendered walkers keep walking (no chat clip)
                     if (!a.IsCar && _random.NextDouble() < (a.IsFamily ? 0.12 : 0.08))
                         a.Pause = a.IsFamily ? 2.5f + (float)_random.NextDouble() * 2.5f : 1f + (float)_random.NextDouble() * 2f; // stop for a chat
                 }
 
                 Place(a);
-                Animate(a, dt);
+                if (a.Walker != null) AnimateWalker(a, a.TurnLeft > 0f ? 0f : dt);
+                else Animate(a, dt);
             }
 
             SortAgainstBuildings();
@@ -434,7 +756,16 @@ namespace TownBuilder
             // Right-hand side of the direction of travel (in grid space), turned into a world offset.
             Vector2 right = (dx != 0 ? grid.AxisY * -dx : grid.AxisX * dy);
             float offset = a.IsCar ? laneOffset : sidewalkOffset * a.Side;
-            Vector2 p = Vector2.Lerp(from, to, a.T) + right * offset;
+            Vector2 side = right * offset;
+            if (a.Walker != null)
+            {
+                // v0.45.26: round a corner smoothly (the pavement side glides to the new street instead of jumping across).
+                a.SideOffset = a.SideReady ? Vector2.MoveTowards(a.SideOffset, side, a.SideGlide) : side;
+                a.SideReady = true;
+                side = a.SideOffset;
+            }
+
+            Vector2 p = Vector2.Lerp(from, to, a.T) + side;
             a.Feet = new Vector3(p.x, p.y, 0f);
             a.ArtLocal = Vector3.zero;
             a.Renderer.transform.parent.position = a.Feet;
@@ -454,7 +785,7 @@ namespace TownBuilder
                 if (alongY) centre = new Vector2(-centre.x, centre.y);
                 a.ArtLocal = new Vector3(-centre.x, -centre.y, 0f);
             }
-            else if (!a.IsFamily)
+            else if (!a.IsFamily && a.Walker == null)
             {
                 // Face the direction of travel: screen-left (−X or +Y moves left on screen) flips the sprite.
                 float screenDx = (to - from).x;
@@ -478,6 +809,14 @@ namespace TownBuilder
             for (int i = 0; i < previewCars; i++) Spawn(true);
             for (int i = 0; i < people; i++) Spawn(false);
             for (int i = 0; i < families; i++) SpawnFamily();
+            SpawnWalkers();
+        }
+
+        /// <summary>v0.45.26: the world point of the first rendered walker (previews), or null.</summary>
+        public Vector3? WalkerPosition()
+        {
+            foreach (var a in _agents) if (a.Walker != null) return a.Feet;
+            return null;
         }
     }
 }
