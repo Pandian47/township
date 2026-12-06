@@ -138,18 +138,34 @@ MonoBehaviour:
     firstFrame: 0
     frameCount: 18
     loop: 1
+    rootX: []
+    rootY: []
+    enterWalkFrame: -1
+    exitWalkFrame: -1
   - name: texting_in
     firstFrame: 18
     frameCount: 3
     loop: 0
+    rootX: []
+    rootY: []
+    enterWalkFrame: -1
+    exitWalkFrame: -1
   - name: texting
     firstFrame: 21
     frameCount: 95
     loop: 1
+    rootX: []
+    rootY: []
+    enterWalkFrame: -1
+    exitWalkFrame: -1
   - name: texting_out
     firstFrame: 116
     frameCount: 3
     loop: 0
+    rootX: []
+    rootY: []
+    enterWalkFrame: -1
+    exitWalkFrame: -1
   framesPerSecond: 12
   runStridePixels: 2.897571
   stopFrame: 0

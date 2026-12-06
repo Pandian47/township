@@ -36,9 +36,26 @@ Named activities (v0.45.28): --activity texting names the standing clip "texting
 "texting_out" (the default, idle, keeps "idle" / "stop" / "start"). --idle-seconds N keeps only a seamless loop of at
 most N seconds from the start of a long standing clip (the pose that loops back best), so the sheet stays <= 2048 px.
 
+Root-motion clips (v0.45.32, the catwalk boy's turns and dead-end stop):
+  --mesh "<fbx>"                the character (mesh and skeleton, e.g. Ty.fbx With Skin); the clips can then all be
+                                "Without Skin" downloads for the same skeleton
+  --walk-frames A-B             find the walk cycle only in these source frames of --walk; it starts on frame A (the
+                                straight lead-in of a Mixamo "Walk Forward Turn" clip is the character's own walk, and
+                                its frame 1 is the pose every clip of the set starts on)
+  --clip name="<fbx>"           (repeatable) render the whole clip once (12 fps) with its ROOT MOTION: the camera follows
+                                the smoothed hips, and the JSON clip carries rootX / rootY, the pivot's screen offset of
+                                every frame from the first one (sheet pixels, y up). The game moves the walker by exactly
+                                that, so the planted foot stays on one ground point through the turn. Each clip also gets
+                                enterWalkFrame (the walk frame its first frame continues) and exitWalkFrame (the walk frame
+                                that follows its last frame).
+  The catwalk set: turn_left = "Catwalk Walk Forward Turn 90L", turn_right = "...Turn 90R", walk_stop = "Catwalk Walk Stop",
+  turn_back = "Catwalk Walk Start Turn 180 Left" (played after walk_stop at a dead end).
+  The sheet gets up to 18 columns when 16 would make it taller than 2048 px.
+
 Run (Blender closed or open, it does not matter; the FBX is only read, never changed):
   blender -b --factory-startup --python mixamo_walker_sprites.py -- [--turn "<turn fbx>"] [--walk "<walk fbx>"]
           [--idle "<idle fbx>"] [--activity idle] [--idle-seconds N] --out "<folder>" [--id catwalk] [--log "<file>"]
+          [--mesh "<fbx>"] [--walk-frames A-B] [--clip name="<fbx>" ...]
 """
 
 import json
@@ -55,10 +72,14 @@ from mathutils import Matrix, Vector
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     opts = {"--id": "catwalk", "--walk": None, "--turn": None, "--idle": None, "--out": None, "--log": None,
-            "--activity": "idle", "--idle-seconds": None}
+            "--activity": "idle", "--idle-seconds": None, "--mesh": None, "--walk-frames": None, "--walk-step": None, "--clip": []}
     i = 0
     while i < len(argv):
-        if argv[i] in opts and i + 1 < len(argv):
+        if argv[i] == "--clip" and i + 1 < len(argv):
+            name, _, path = argv[i + 1].partition("=")
+            opts["--clip"].append((name.strip(), path.strip().strip('"')))
+            i += 2
+        elif argv[i] in opts and i + 1 < len(argv):
             opts[argv[i]] = argv[i + 1]
             i += 2
         else:
@@ -82,6 +103,8 @@ SUPER = 4                # rendered this many times larger, then box-averaged do
 CELL_W, CELL_H = 112, 184
 PIVOT_X, PIVOT_Y = 56, 24  # the ground point under the character, in cell pixels from the bottom left
 COLUMNS = 16             # 16 x 112 = 1792 px wide: the sheets stay under 2048 px (Android limit) with the idle in them
+MAX_COLUMNS = 18         # v0.45.32: 18 x 112 = 2016 px, used only when 16 columns would be taller than 2048 px
+ROOT_SMOOTH = 4          # root-motion clips: the camera follows the hips averaged over +/- this many source frames
 STEP = 2                 # render every 2nd source frame (24 fps source -> 12 fps sheets)
 IDLE_STEP = 3            # the idle barely moves: every 3rd frame (8 fps) keeps the sheet small
 BLEND_FRAMES = 3         # walk <-> idle transitions: 3 in-between frames at 12 fps = 0.25 s
@@ -299,18 +322,39 @@ def find_bone(arm, suffix):
     return next(b.name for b in arm.pose.bones if b.name.lower().endswith(suffix))
 
 
-def find_cycle(arm, frames):
-    """(a, b): one full walk cycle in a straight walk (pose at b ~ pose at a), using leg and arm rotations."""
-    keys = [find_bone(arm, s) for s in ("leftupleg", "rightupleg", "leftleg", "rightleg", "leftarm", "rightarm", "leftfoot", "rightfoot")]
+SIG_KEYS = ("leftupleg", "rightupleg", "leftleg", "rightleg", "leftarm", "rightarm", "leftfoot", "rightfoot")
+
+
+def pose_sig(arm, p):
+    """A pose's leg and arm rotations relative to the hips (compares walk phases, whatever the heading)."""
     hips = find_bone(arm, "hips")
-    sig = {}
-    for f in frames:
-        p = capture(arm, f)
-        h = p[hips].to_3x3().inverted()
-        sig[f] = np.concatenate([np.array((h @ p[k].to_3x3()).to_quaternion()[:]) * (1 if (h @ p[k].to_3x3()).to_quaternion().w >= 0 else -1) for k in keys])
+    h = p[hips].to_3x3().inverted()
+    out = []
+    for s in SIG_KEYS:
+        q = (h @ p[find_bone(arm, s)].to_3x3()).to_quaternion()
+        out.append(np.array(q[:]) * (1 if q.w >= 0 else -1))
+    return np.concatenate(out)
+
+
+def pose_distance(arm, p, q):
+    """v0.45.32: how different two walk phases are: 1 - |cos| of each limb's rotation relative to the hips, summed
+    (immune to a quaternion's sign, which pose_sig's w >= 0 rule is not when w is near 0)."""
+    hp = p[find_bone(arm, "hips")].to_3x3().inverted()
+    hq = q[find_bone(arm, "hips")].to_3x3().inverted()
+    total = 0.0
+    for s in SIG_KEYS + ("spine", "head"):
+        b = find_bone(arm, s)
+        total += 1.0 - abs((hp @ p[b].to_3x3()).to_quaternion().dot((hq @ q[b].to_3x3()).to_quaternion()))
+    return total
+
+
+def find_cycle(arm, frames, anchor=None):
+    """(a, b): one full walk cycle in a straight walk (pose at b ~ pose at a), using leg and arm rotations.
+    v0.45.32: with anchor, the cycle starts on that frame (only b is searched)."""
+    sig = {f: pose_sig(arm, capture(arm, f)) for f in frames}
     best = None
     lo, hi = frames[0], frames[-1]
-    for a in frames:
+    for a in ([anchor] if anchor is not None else frames):
         for b in frames:
             if b - a < 16 or b - a > 48:
                 continue
@@ -354,14 +398,23 @@ def render_to_cell(path):
     return cell  # rows bottom-up (Blender order)
 
 
+def sheet_columns(frames):
+    """v0.45.32: 16 columns, or up to MAX_COLUMNS when 16 would make the sheet taller than 2048 px."""
+    for cols in range(COLUMNS, MAX_COLUMNS + 1):
+        if (frames + cols - 1) // cols * CELL_H <= 2048:
+            return cols
+    return MAX_COLUMNS
+
+
 def write_sheet(cells, out_png):
-    rows = (len(cells) + COLUMNS - 1) // COLUMNS
-    W, H = COLUMNS * CELL_W, rows * CELL_H
+    cols = sheet_columns(len(cells))
+    rows = (len(cells) + cols - 1) // cols
+    W, H = cols * CELL_W, rows * CELL_H
     if H > 2048:
         log(f"WARNING: {os.path.basename(out_png)} is {H} px tall, over Android's 2048 px: shorten the clip (--idle-seconds)")
     sheet = np.zeros((H, W, 4), dtype=np.float32)
     for i, c in enumerate(cells):
-        col, row = i % COLUMNS, i // COLUMNS
+        col, row = i % cols, i // cols
         y0 = H - (row + 1) * CELL_H  # row 0 at the top of the picture (Blender rows run bottom-up)
         sheet[y0:y0 + CELL_H, col * CELL_W:(col + 1) * CELL_W] = c
     img = bpy.data.images.new(os.path.basename(out_png), W, H, alpha=True)
@@ -370,7 +423,7 @@ def write_sheet(cells, out_png):
     img.filepath_raw = out_png
     img.file_format = "PNG"
     img.save()
-    return rows
+    return rows, cols
 
 
 def main():
@@ -381,7 +434,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam, sun = setup_scene()
     has_turn = OPTS["--turn"] is not None
-    arm, objs = import_fbx(OPTS["--turn"] if has_turn else OPTS["--walk"])
+    char_fbx = OPTS["--mesh"] or (OPTS["--turn"] if has_turn else OPTS["--walk"])
+    arm, objs = import_fbx(char_fbx)
     meshes = [o for o in objs if o.type == "MESH"]
     fix_materials()
     add_outline(meshes)
@@ -394,8 +448,24 @@ def main():
 
     # ---- the walk cycle: a list of armature-space poses, one per source frame
     standin = OPTS["--walk"] is None
-    if standin:
-        first = [capture(arm, f) for f in range(STANDIN_FIRST, STANDIN_LAST + 1)]
+    step_frames = (STANDIN_FIRST, STANDIN_LAST)
+    if OPTS["--walk-step"]:
+        # v0.45.32: one straight step of the --walk clip (frames A-B, B the mirror image of A) and its mirror image: a
+        # seamless cycle that starts on frame A's pose. The catwalk set's clips have no straight full cycle, but every
+        # one starts with the same straight step.
+        w0, _, w1 = OPTS["--walk-step"].partition("-")
+        step_frames = (int(w0), int(w1))
+        warm, wobjs = import_fbx(OPTS["--walk"])
+        walk_action = warm.animation_data.action
+        for o in wobjs:
+            bpy.data.objects.remove(o, do_unlink=True)
+        arm.animation_data.action = walk_action
+        try:
+            arm.animation_data.action_slot = walk_action.slots[0]
+        except (AttributeError, IndexError):
+            pass
+    if standin or OPTS["--walk-step"]:
+        first = [capture(arm, f) for f in range(step_frames[0], step_frames[1] + 1)]
         h0 = world_point(arm, first[0], hips)
         h1 = world_point(arm, first[-1], hips)
         step_world = Vector((0.0, h1.y - h0.y, 0.0))  # straight down the road, no sideways drift
@@ -403,9 +473,9 @@ def main():
         second = [mirrored(arm, p, step_arm) for p in first[:-1]]
         cycle = first[:-1] + second
         travel = 2 * step_world
-        log(f"STAND-IN walk: frames {STANDIN_FIRST}-{STANDIN_LAST} + mirror, {len(cycle)} frames, {travel.length:.3f} m per cycle")
+        log(f"{'STAND-IN' if standin else 'mirrored-step'} walk: frames {step_frames[0]}-{step_frames[1]} + mirror, {len(cycle)} frames, {travel.length:.3f} m per cycle")
     else:
-        if has_turn:
+        if char_fbx != OPTS["--walk"]:  # the walk is another file (with --turn or --mesh): play its action on this character
             warm, wobjs = import_fbx(OPTS["--walk"])
             walk_action = warm.animation_data.action
             for o in wobjs:
@@ -418,7 +488,12 @@ def main():
         else:
             walk_action = arm.animation_data.action
         f0, f1 = int(walk_action.frame_range[0]), int(walk_action.frame_range[1])
-        a, b = find_cycle(arm, list(range(f0, f1 + 1)))
+        anchor = None
+        if OPTS["--walk-frames"]:  # v0.45.32: only this part of the clip, starting on its first frame
+            w0, _, w1 = OPTS["--walk-frames"].partition("-")
+            f0, f1 = max(f0, int(w0)), min(f1, int(w1))
+            anchor = f0
+        a, b = find_cycle(arm, list(range(f0, f1 + 1)), anchor)
         cycle = [capture(arm, f) for f in range(a, b)]
         end = capture(arm, b)
         travel = world_point(arm, end, hips) - world_point(arm, cycle[0], hips)
@@ -513,6 +588,42 @@ def main():
         log(f"idle: {len(idle_raw)} frames ({len(idle_raw) / 24:.1f} s), stops on walk frame {stop_sheet}, "
             f"lifted {walk_ground - ground:+.3f} m to the walk's ground")
 
+    # ---- v0.45.32: root-motion clips ("Without Skin" Mixamo clips for the same skeleton), each played whole
+    walk_idx = list(range(0, n, STEP))
+
+    def nearest_walk_frame(pose):
+        return int(np.argmin([pose_distance(arm, pose, cycle[i]) for i in walk_idx]))
+
+    root_clips = []
+    for cname, cpath in OPTS["--clip"]:
+        carm, cobjs = import_fbx(cpath)
+        missing = [b.name for b in arm.data.bones if b.name not in carm.data.bones]
+        if missing:
+            raise SystemExit(f"{cname}: the clip's skeleton is not this character's: missing {missing[:5]}")
+        ca = carm.animation_data.action
+        c0, c1 = int(ca.frame_range[0]), int(ca.frame_range[1])
+        poses = [capture(carm, f) for f in range(c0, c1 + 1)]
+        for o in cobjs:
+            bpy.data.objects.remove(o, do_unlink=True)
+        hips_track = [world_point(arm, p, hips) for p in poses]
+        smoothed = []
+        for i in range(len(poses)):
+            lo, hi = max(0, i - ROOT_SMOOTH), min(len(poses), i + ROOT_SMOOTH + 1)
+            c = sum((hips_track[j] for j in range(lo, hi)), Vector()) / (hi - lo)
+            c.z = 0.0
+            smoothed.append(c)
+        h0 = hips_track[0].copy()
+        h0.z = 0.0
+        # the camera target of each source frame: the first frame's hips, then the smoothed hips' movement from there
+        targets = [h0 + (c - smoothed[0]) for c in smoothed]
+        sheet_idx = list(range(0, len(poses), STEP))
+        enter = nearest_walk_frame(poses[0])
+        exit_ = (nearest_walk_frame(poses[sheet_idx[-1]]) + 1) % len(walk_idx)
+        move = targets[sheet_idx[-1]] - targets[0]
+        log(f"{cname}: frames {c0}-{c1} ({len(sheet_idx)} sheet frames), moves ({move.x:+.2f}, {move.y:+.2f}) m, "
+            f"enters on walk frame {enter}, walk frame {exit_} follows")
+        root_clips.append((cname, poses, targets, sheet_idx, enter, exit_))
+
     for view, base_yaw in (("front", 45.0), ("back", 135.0)):
         cells, clips = [], []
         # walk
@@ -557,12 +668,26 @@ def main():
                 apply_pose(arm, blend(order, idle[0], cycle[stop_i], smooth((k + 1) / (BLEND_FRAMES + 1))), order)
                 cells.append(render_to_cell(os.path.join(tmp, f"{view}_start_{k:02d}.png")))
             clips.append({"name": exit_name, "first": s0, "count": len(cells) - s0, "loop": False})
+        # v0.45.32: root-motion clips. rootX / rootY: the pivot's screen offset from the first frame, sheet pixels, y up.
+        for cname, poses, targets, sheet_idx, enter, exit_ in root_clips:
+            s0 = len(cells)
+            rx, ry = [], []
+            for k, i in enumerate(sheet_idx):
+                apply_pose(arm, poses[i], order)
+                place_camera(cam, sun, targets[i], base_yaw + yaw_fix)
+                m3 = cam.matrix_world.to_3x3()
+                d = targets[i] - targets[0]
+                rx.append(round(d.dot(m3 @ Vector((1.0, 0.0, 0.0))) * PX_PER_M, 3))
+                ry.append(round(d.dot(m3 @ Vector((0.0, 1.0, 0.0))) * PX_PER_M, 3))
+                cells.append(render_to_cell(os.path.join(tmp, f"{view}_{cname}_{k:02d}.png")))
+            clips.append({"name": cname, "first": s0, "count": len(cells) - s0, "loop": False,
+                          "rootX": rx, "rootY": ry, "enterWalkFrame": enter, "exitWalkFrame": exit_})
 
         png = os.path.join(out, f"{OPTS['--id']}_{view}.png")
-        rows = write_sheet(cells, png)
+        rows, cols = write_sheet(cells, png)
         meta = {
             "id": f"{OPTS['--id']}_{view}",
-            "cellWidth": CELL_W, "cellHeight": CELL_H, "columns": COLUMNS, "rows": rows, "frames": len(cells),
+            "cellWidth": CELL_W, "cellHeight": CELL_H, "columns": cols, "rows": rows, "frames": len(cells),
             "pivotX": PIVOT_X, "pivotY": PIVOT_Y, "pixelsPerMetre": PX_PER_M,
             "framesPerSecond": 24.0 / STEP,
             "stridePixelsPerFrame": px_per_frame * STEP,

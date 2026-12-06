@@ -108,7 +108,8 @@ namespace TownBuilder.Tests
             string view = id.EndsWith("front") ? "front" : "back";
             var anim = AssetDatabase.LoadAssetAtPath<TownBuilder.CharacterAnimation>(RenderedWalkerImporter.Catwalk.AnimationPath(view));
             Assert.NotNull(anim, "import the rendered walkers");
-            foreach (var clip in new[] { "walk", "turn", "stop", "idle", "start" })
+            // v0.45.32: the old 180-degree "turn" gave way to the root-motion clips (see WalkManeuverTests).
+            foreach (var clip in new[] { "walk", "stop", "idle", "start", "turn_left", "turn_right", "walk_stop", "turn_back" })
                 Assert.IsTrue(anim.TryGetClip(clip, out var c) && c.frameCount > 0 && c.firstFrame + c.frameCount <= anim.Frames.Count, clip);
             anim.TryGetClip("walk", out var walk);
             Assert.That(anim.StopFrame, Is.InRange(walk.firstFrame, walk.firstFrame + walk.frameCount - 1), "the walk frame the stop starts from");

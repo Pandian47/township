@@ -13,7 +13,8 @@ namespace TownBuilder.EditorTools
     /// Unlike <see cref="CharacterSheetImporter"/> (hand-drawn sheets of uneven frames), these are already a clean grid:
     /// every cell has the same size and the same ground point, written in the JSON next to the picture. This copies the
     /// picture into the project, slices it on that grid with that pivot and writes a <see cref="CharacterAnimation"/>
-    /// (clips "walk" and "turn", and with an idle "stop", "idle" and "start"; the measured stride, the frame rate and, as
+    /// (clips "walk" and "turn", and with an idle "stop", "idle" and "start"; v0.45.32: root-motion clips such as "turn_left",
+    /// "turn_right", "walk_stop" and "turn_back" with their per-frame root offsets; the measured stride, the frame rate and, as
     /// <see cref="CharacterAnimation.StopFrame"/>, the walk frame where the stop clip begins).
     ///
     /// Menu: Greenly > Art > Import Rendered Walkers... (pick the Sources folder).
@@ -69,6 +70,10 @@ namespace TownBuilder.EditorTools
             public int first;
             public int count;
             public bool loop;
+            public float[] rootX = new float[0]; // v0.45.32: root motion, sheet pixels from the first frame (y up)
+            public float[] rootY = new float[0];
+            public int enterWalkFrame = -1;
+            public int exitWalkFrame = -1;
         }
 
         [Serializable]
@@ -139,6 +144,8 @@ namespace TownBuilder.EditorTools
             asset.EditorSet($"{spec.Id}_{view}", sprites, meta.clips.Select(c => new CharacterAnimation.Clip
             {
                 name = c.name, firstFrame = c.first, frameCount = c.count, loop = c.loop,
+                rootX = c.rootX ?? new float[0], rootY = c.rootY ?? new float[0],
+                enterWalkFrame = c.enterWalkFrame, exitWalkFrame = c.exitWalkFrame,
             }).ToList(), meta.framesPerSecond, meta.stridePixelsPerFrame, meta.stopWalkFrame);
             if (created) AssetDatabase.CreateAsset(asset, spec.AnimationPath(view));
             EditorUtility.SetDirty(asset);

@@ -42,6 +42,8 @@ namespace TownBuilder
         /// v0.45.26: a walker rendered from a 3D character (Tools/blender/mixamo_walker_sprites.py, imported with
         /// Greenly > Art > Import Rendered Walkers). Front and back sheets with a looping "walk" and a one-off "turn" (180 degrees).
         /// The walking speed comes from the stride measured in the render, so the feet stay planted on the road.
+        /// v0.45.32: sheets with the root-motion clips "turn_left", "turn_right", "walk_stop" and "turn_back" (the catwalk boy)
+        /// turn with them at junctions, bends and dead ends instead (see WalkManeuver); "turn" is then not needed.
         /// </summary>
         [System.Serializable]
         public sealed class WalkerType
@@ -136,7 +138,46 @@ namespace TownBuilder
             public WalkerActivity Doing;       // the activity's clips while stopped
             public CharacterAnimation StopSheet; // sheet and mirroring kept while stopped (they keep facing the same way)
             public bool StopFlip;
+            // v0.45.32: root-motion turns (walkers whose sheets have turn_left, turn_right, walk_stop and turn_back).
+            public bool Maneuvers;
+            public readonly List<GridCoord> Route = new List<GridCoord>(); // the next cells after To (two ahead)
+            public float ClockRate = 1f;      // walk playback rate (lines the walk up with the next clip's first frame)
+            public string Move;               // the root-motion clip playing now (null = walking)
+            public CharacterAnimation MoveSheet;
+            public bool MoveFlip;
+            public float MoveClock;
+            public Vector3 MoveOrigin;        // where the feet were when the clip started
+            public WalkTurn MoveTurn;
+            public bool SkipTurnAtTo;         // the clip at To could not start cleanly: round the corner the old way
         }
+
+        /// <summary>v0.45.32: the clips a walker needs (in both sheets) to turn with root motion.</summary>
+        private static readonly string[] ManeuverClips = { "turn_left", "turn_right", "walk_stop", "turn_back" };
+
+        /// <summary>v0.45.32: a walker is kept from stopping (activity) this close (cells) to a turn's start point.</summary>
+        private const float StopClearOfTurnCells = 1.25f;
+
+        private readonly Dictionary<string, int> _movesPlayed = new Dictionary<string, int>();
+
+        /// <summary>v0.45.32: a walker's route state in words (test failure messages).</summary>
+        public string DescribeWalker(string id)
+        {
+            foreach (var a in _agents)
+                if (a.Walker != null && a.Walker.id == id)
+                    return $"from {a.From} to {a.To} T {a.T:0.###} side {a.Side} move {a.Move ?? "-"} ({a.MoveClock * a.Fps:0.#} frames, origin {GridPoint(a.MoveOrigin)}) " +
+                           $"route {string.Join(" ", a.Route)} skip {a.SkipTurnAtTo} sideOffset {GridVector(a.SideOffset)} " +
+                           $"neighbours of To {string.Join(" ", Neighbours(a.To))}";
+            return id + ": none";
+        }
+
+        /// <summary>v0.45.32: corners rounded the old way because the walk could not be lined up with the turn clip (tests).</summary>
+        public int TurnsSkipped { get; private set; }
+
+        /// <summary>v0.45.32: the worst walk-frame mismatch seen when a clip started (0 = always on the clip's first frame; tests).</summary>
+        public float WorstEntryError { get; private set; }
+
+        /// <summary>v0.45.32: how often each root-motion clip was started (tests, previews).</summary>
+        public int MovesPlayed(string clip) => _movesPlayed.TryGetValue(clip, out var n) ? n : 0;
 
         /// <summary>v0.45.27: a walker stops only this far (world units) from any other pedestrian (never blocks them).</summary>
         private const float StopClearance = 0.4f;
@@ -161,7 +202,7 @@ namespace TownBuilder
         {
             foreach (var a in _agents)
                 if (a.Walker != null)
-                    yield return (a.Walker.id, a.Renderer.sprite, a.Renderer.flipX, a.Feet, a.TurnLeft > 0f, a.Turns, a.Speed,
+                    yield return (a.Walker.id, a.Renderer.sprite, a.Renderer.flipX, a.Feet, a.TurnLeft > 0f || a.Move != null, a.Turns, a.Speed,
                         a.Schedule != null ? a.Schedule.State : StrollState.Walking, a.Schedule != null ? a.Schedule.Stops : 0);
         }
 
@@ -229,10 +270,20 @@ namespace TownBuilder
             {
                 bool lost = !_road.Contains(a.From) || !_road.Contains(a.To);
                 a.Renderer.enabled = _roadCells.Count > 0;
+                if (a.Maneuvers && (lost || a.Route.Exists(c => !_road.Contains(c))))
+                {
+                    // v0.45.32: the road ahead changed: drop the planned route (and any turn in progress).
+                    a.Move = null;
+                    a.Route.Clear();
+                    a.SkipTurnAtTo = false;
+                }
+
+                if (a.Maneuvers && !lost && _roadCells.Count > 0) EnsureRoute(a);
                 if (!lost || _roadCells.Count == 0) continue;
                 var c = _roadCells[_random.Next(_roadCells.Count)];
                 a.From = a.To = c;
                 a.T = 0f;
+                if (a.Maneuvers) EnsureRoute(a);
             }
         }
 
@@ -333,6 +384,8 @@ namespace TownBuilder
                 Clock = (float)_random.NextDouble() * walk.frameCount / fps, // not in step with anyone else
             };
             agent.Schedule = BuildSchedule(w, fps);
+            agent.Maneuvers = HasManeuvers(w);
+            if (agent.Maneuvers) EnsureRoute(agent);
             _agents.Add(agent);
             Place(agent);
             AnimateWalker(agent, 0f);
@@ -382,6 +435,7 @@ namespace TownBuilder
             int stop = a.Walker.front.StopFrame;
             if (stop >= 0 && a.Walker.front.TryGetClip("walk", out var clip) && WalkFrame(a) != stop - clip.firstFrame) return false;
             if (Neighbours(a.From).Count > 2 || Neighbours(a.To).Count > 2) return false;
+            if (a.Maneuvers && NextManeuver(a, out _, out _) < StopClearOfTurnCells) return false; // v0.45.32
             foreach (var o in _agents)
                 if (o != a && !o.IsCar && (o.Feet - a.Feet).sqrMagnitude < StopClearance * StopClearance) return false;
             return true;
@@ -422,7 +476,7 @@ namespace TownBuilder
                 return;
             }
 
-            a.Clock += dt;
+            a.Clock += dt * a.ClockRate; // v0.45.32: rate 1 except while lining up with a turn
             int dx = a.To.X - a.From.X, dy = a.To.Y - a.From.Y;
             bool towardViewer = dx < 0 || dy < 0;
             var anim = towardViewer || w.back == null ? w.front : w.back;
@@ -480,6 +534,12 @@ namespace TownBuilder
         {
             foreach (var a in _agents)
             {
+                if (a.Walker != null && a.Move != null)
+                {
+                    StepMove(a, dt); // v0.45.32: a root-motion clip moves them
+                    continue;
+                }
+
                 if (a.Walker != null && a.TurnLeft > 0f)
                 {
                     // v0.45.26: turning round on the spot (the turn clip), then on with the walk mid-step.
@@ -522,6 +582,12 @@ namespace TownBuilder
                 }
 
                 a.SideGlide = dt * CornerGlideSpeed;
+                if (a.Maneuvers)
+                {
+                    WalkWithManeuvers(a, dt);
+                    continue;
+                }
+
                 a.T += dt * (a.IsCar ? driveSpeed : a.Speed);
                 while (a.T >= 1f)
                 {
@@ -645,7 +711,9 @@ namespace TownBuilder
                 side = a.SideOffset;
             }
 
-            Vector2 p = Vector2.Lerp(from, to, a.T) + side;
+            // v0.45.32: unclamped: a walker may be a little past a cell's centre (waiting for a turn's start point) or, after
+            // a turn, a little before the new street's first centre.
+            Vector2 p = Vector2.LerpUnclamped(from, to, a.T) + side;
             a.Feet = new Vector3(p.x, p.y, 0f);
             a.ArtLocal = Vector3.zero;
             a.Renderer.transform.parent.position = a.Feet;
@@ -667,6 +735,268 @@ namespace TownBuilder
             }
 
             a.Renderer.transform.localPosition = a.ArtLocal;
+        }
+
+        // ------------------------------------------------------------------------------------------------------------
+        // v0.45.32: root-motion turns. At a junction or bend the walker plays Turn 90 Left/Right, at a dead end Walk Stop
+        // then Start Turn 180 Left. Each clip moves the walker by exactly what the render measured (no foot sliding); it
+        // starts at the one point from which it ends on the new street's pavement line (WalkManeuver.StartT), and the walk
+        // is lined up with the clip's first frame on the way there by playing it a few percent faster or slower.
+
+        private static bool HasManeuvers(WalkerType w)
+        {
+            if (w.front == null || w.back == null) return false;
+            foreach (var n in ManeuverClips)
+                if (!w.front.TryGetClip(n, out var f) || !f.HasRootMotion || !w.back.TryGetClip(n, out var b) || !b.HasRootMotion)
+                    return false;
+            return true;
+        }
+
+        /// <summary>The next cell after <paramref name="cur"/> coming from <paramref name="prev"/> (no U-turn unless a dead end).</summary>
+        private GridCoord PickNext(GridCoord prev, GridCoord cur)
+        {
+            var options = Neighbours(cur);
+            if (options.Count > 1) options.Remove(prev);
+            return options.Count > 0 ? options[_random.Next(options.Count)] : prev;
+        }
+
+        /// <summary>Keeps two cells of route planned beyond To, so every turn is known well before its start point.</summary>
+        private void EnsureRoute(Agent a)
+        {
+            while (a.Route.Count < 2)
+            {
+                int n = a.Route.Count;
+                var prev = n == 0 ? a.From : n == 1 ? a.To : a.Route[n - 2];
+                var cur = n == 0 ? a.To : a.Route[n - 1];
+                a.Route.Add(PickNext(prev, cur));
+            }
+        }
+
+        /// <summary>The sheet and mirroring a walker shows walking from <paramref name="from"/> to <paramref name="to"/> (as <see cref="AnimateWalker"/>).</summary>
+        private (CharacterAnimation sheet, bool flip) SheetFor(WalkerType w, GridCoord from, GridCoord to)
+        {
+            bool towardViewer = to.X - from.X < 0 || to.Y - from.Y < 0;
+            var sheet = towardViewer || w.back == null ? w.front : w.back;
+            bool flip = grid.CellCenterWorld(to).x - grid.CellCenterWorld(from).x > 0f;
+            return (sheet, flip);
+        }
+
+        /// <summary>
+        /// The clip for a turn, seen in a sheet that may be mirrored: a mirrored left turn is a right turn on screen.
+        /// The renders turn to the walker's own left or right; flipX swaps them.
+        /// </summary>
+        private static string ClipFor(WalkTurn turn, bool flip) =>
+            turn == WalkTurn.Back ? "walk_stop" : (turn == WalkTurn.Left) != flip ? "turn_left" : "turn_right";
+
+        /// <summary>A world vector in grid cells (along the grid's X and Y axes).</summary>
+        private Vector2 GridVector(Vector2 world)
+        {
+            Vector2 ax = grid.AxisX, ay = grid.AxisY;
+            float det = ax.x * ay.y - ax.y * ay.x;
+            if (Mathf.Abs(det) < 1e-6f) return Vector2.zero;
+            return new Vector2((world.x * ay.y - world.y * ay.x) / det, (ax.x * world.y - ax.y * world.x) / det);
+        }
+
+        private Vector2 WorldVector(Vector2 cells) => grid.AxisX * cells.x + grid.AxisY * cells.y;
+
+        /// <summary>A clip's root offset <paramref name="frames"/> frames in, in world units (mirrored with the picture).</summary>
+        private static Vector2 RootWorld(Agent a, CharacterAnimation sheet, CharacterAnimation.Clip clip, bool flip, float frames)
+        {
+            var r = clip.RootAt(frames);
+            var s = clip.firstFrame < sheet.Frames.Count ? sheet.Frames[clip.firstFrame] : null;
+            float ppu = s != null && s.pixelsPerUnit > 0f ? s.pixelsPerUnit : 100f;
+            return new Vector2(flip ? -r.x : r.x, r.y) * (a.Walker.scale / ppu);
+        }
+
+        /// <summary>
+        /// Where (T along from-to) the clip for the turn at <paramref name="to"/> starts, or +infinity when they go straight
+        /// on. Also gives the turn, the clip and the sheet and mirroring it plays in.
+        /// </summary>
+        private float TurnStart(Agent a, GridCoord from, GridCoord to, GridCoord next, out WalkTurn turn, out CharacterAnimation.Clip clip,
+            out CharacterAnimation sheet, out bool flip)
+        {
+            turn = WalkManeuver.Classify(from, to, next);
+            (sheet, flip) = SheetFor(a.Walker, from, to);
+            clip = null;
+            if (turn == WalkTurn.Straight || !sheet.TryGetClip(ClipFor(turn, flip), out clip)) return float.PositiveInfinity;
+            int dx = to.X - from.X, dy = to.Y - from.Y;
+            var move = GridVector(RootWorld(a, sheet, clip, flip, clip.frameCount));
+            float forward = move.x * dx + move.y * dy;
+            return (float)WalkManeuver.StartT(turn, dx, dy, sidewalkOffset * a.Side, forward);
+        }
+
+        /// <summary>The turn at To still to come (+infinity when none, or when it is being skipped).</summary>
+        private float PendingStart(Agent a, out WalkTurn turn, out CharacterAnimation.Clip clip, out CharacterAnimation sheet, out bool flip)
+        {
+            if (a.Route.Count == 0 || a.SkipTurnAtTo)
+            {
+                turn = WalkTurn.Straight;
+                clip = null;
+                sheet = null;
+                flip = false;
+                return float.PositiveInfinity;
+            }
+
+            return TurnStart(a, a.From, a.To, a.Route[0], out turn, out clip, out sheet, out flip);
+        }
+
+        /// <summary>Cells still to walk to the next turn's start point (+infinity when none is planned) and that clip's entry frame.</summary>
+        private float NextManeuver(Agent a, out int entryFrame, out bool found)
+        {
+            entryFrame = -1;
+            found = false;
+            float start = PendingStart(a, out var turn, out var clip, out _, out _);
+            if (!float.IsInfinity(start))
+            {
+                entryFrame = clip.enterWalkFrame;
+                found = true;
+                return start - a.T;
+            }
+
+            if (turn != WalkTurn.Straight || a.Route.Count < 2) return float.PositiveInfinity; // skipping the one at To
+            start = TurnStart(a, a.To, a.Route[0], a.Route[1], out _, out clip, out _, out _);
+            if (float.IsInfinity(start)) return float.PositiveInfinity;
+            entryFrame = clip.enterWalkFrame;
+            found = true;
+            return 1f - a.T + start;
+        }
+
+        /// <summary>The walk playback rate that reaches the next clip's first frame exactly at its start point.</summary>
+        private float PlanRate(Agent a)
+        {
+            if (!a.Walker.front.TryGetClip("walk", out var walk) || walk.frameCount <= 0) return 1f;
+            float cells = NextManeuver(a, out int entry, out bool found);
+            float strideWorld = a.Walker.front.RunStrideWorld * a.Walker.scale;
+            if (!found || strideWorld <= 0f) return 1f;
+            double framesToGo = cells * grid.AxisX.magnitude / strideWorld;
+            return (float)WalkManeuver.PhaseRate(a.Clock * a.Fps, entry, walk.frameCount, framesToGo);
+        }
+
+        /// <summary>Walking for a walker with root-motion turns: along the route, into a clip at its start point.</summary>
+        private void WalkWithManeuvers(Agent a, float dt)
+        {
+            EnsureRoute(a);
+            float ds = dt * a.Speed;
+            float before = a.T;
+            a.T += ds;
+            while (true)
+            {
+                float start = PendingStart(a, out var turn, out var clip, out var sheet, out bool flip);
+                if (!float.IsInfinity(start) && a.T >= start)
+                {
+                    bool passed = before > start + 1e-4f; // already beyond it when the turn became known (two turns close together)
+                    float frac = ds > 1e-6f ? Mathf.Clamp01((start - before) / ds) : 1f;
+                    double phase = (a.Clock + dt * frac * a.ClockRate) * a.Fps;
+                    int cycle = a.Walker.front.TryGetClip("walk", out var walk) ? walk.frameCount : 0;
+                    bool inStep = WalkManeuver.PhaseError(phase, clip.enterWalkFrame, cycle) <= WalkManeuver.MaxEntryError;
+                    if (turn == WalkTurn.Back || (!passed && inStep))
+                    {
+                        // A dead end always stops and turns back; from where they are if the start point is already behind them.
+                        if (!passed) a.T = start;
+                        WorstEntryError = Mathf.Max(WorstEntryError, (float)WalkManeuver.PhaseError(phase, clip.enterWalkFrame, cycle));
+                        Place(a);
+                        BeginMove(a, turn, ClipFor(turn, flip), sheet, flip, passed ? 0f : dt * (1f - frac));
+                        return;
+                    }
+
+                    a.SkipTurnAtTo = true; // round this corner the old way (the pavement offset glides)
+                    TurnsSkipped++;
+                    continue;
+                }
+
+                if (a.T < 1f || !float.IsInfinity(start)) break; // (waiting for a start point just past the centre)
+                a.T -= 1f;
+                before -= 1f;
+                a.From = a.To;
+                a.To = a.Route[0];
+                a.Route.RemoveAt(0);
+                a.SkipTurnAtTo = false;
+                EnsureRoute(a);
+            }
+
+            a.ClockRate = PlanRate(a);
+            Place(a);
+            AnimateWalker(a, dt);
+        }
+
+        private void BeginMove(Agent a, WalkTurn turn, string clipName, CharacterAnimation sheet, bool flip, float elapsed)
+        {
+            a.Move = clipName;
+            a.MoveSheet = sheet;
+            a.MoveFlip = flip;
+            a.MoveClock = 0f;
+            a.MoveOrigin = a.Feet;
+            a.MoveTurn = turn;
+            a.ClockRate = 1f;
+            a.Turns++;
+            _movesPlayed[clipName] = MovesPlayed(clipName) + 1;
+            StepMove(a, elapsed);
+        }
+
+        /// <summary>Plays the root-motion clip: the picture and the feet both follow the render frame by frame.</summary>
+        private void StepMove(Agent a, float dt)
+        {
+            a.MoveClock += dt;
+            var sheet = a.MoveSheet;
+            if (sheet == null || !sheet.TryGetClip(a.Move, out var clip) || clip.frameCount <= 0)
+            {
+                a.Move = null;
+                return;
+            }
+
+            float frames = a.MoveClock * a.Fps;
+            if (frames >= clip.frameCount)
+            {
+                var end = a.MoveOrigin + (Vector3)RootWorld(a, sheet, clip, a.MoveFlip, clip.frameCount);
+                float over = (frames - clip.frameCount) / a.Fps;
+                if (a.Move == "walk_stop" && sheet.TryGetClip("turn_back", out _))
+                {
+                    // Dead end: standing, then Start Turn 180 Left back into the walk, from where the stop ended.
+                    a.Feet = end;
+                    a.Move = "turn_back";
+                    a.MoveOrigin = end;
+                    a.MoveClock = 0f;
+                    _movesPlayed["turn_back"] = MovesPlayed("turn_back") + 1;
+                    StepMove(a, over);
+                    return;
+                }
+
+                EndMove(a, end, clip.exitWalkFrame, over);
+                return;
+            }
+
+            a.Feet = a.MoveOrigin + (Vector3)RootWorld(a, sheet, clip, a.MoveFlip, frames);
+            a.ArtLocal = Vector3.zero;
+            a.Renderer.transform.parent.position = a.Feet;
+            a.Renderer.transform.localPosition = Vector3.zero;
+            int f = clip.firstFrame + Mathf.Min(clip.frameCount - 1, (int)frames);
+            if (f >= 0 && f < sheet.Frames.Count && a.Renderer.sprite != sheet.Frames[f]) a.Renderer.sprite = sheet.Frames[f];
+            a.Renderer.flipX = a.MoveFlip;
+        }
+
+        /// <summary>The clip is over: on along the new street from exactly where it left them, on the walk frame that follows it.</summary>
+        private void EndMove(Agent a, Vector3 end, int exitWalkFrame, float overSeconds)
+        {
+            var turn = a.MoveTurn;
+            a.Move = null;
+            a.SkipTurnAtTo = false;
+            EnsureRoute(a);
+            if (turn == WalkTurn.Back) a.Side = -a.Side; // the right-hand side flips with the direction: same pavement
+            a.From = a.To;
+            a.To = a.Route[0];
+            a.Route.RemoveAt(0);
+            EnsureRoute(a);
+            Vector2 from = grid.CellCenterWorld(a.From);
+            Vector2 dir = new Vector2(a.To.X - a.From.X, a.To.Y - a.From.Y);
+            var g = GridVector((Vector2)end - from);
+            a.T = Vector2.Dot(g, dir);
+            // Whatever is left across the street is the pavement offset now (a few centimetres from the planned line at most).
+            a.SideOffset = WorldVector(g - dir * a.T);
+            a.SideReady = true;
+            a.Clock = Mathf.Max(0, exitWalkFrame) / a.Fps;
+            a.ClockRate = 1f;
+            a.Feet = end;
+            WalkWithManeuvers(a, overSeconds);
         }
 
         private static void AddSortingGroup(GameObject holder)

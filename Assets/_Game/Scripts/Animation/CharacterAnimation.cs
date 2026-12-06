@@ -21,6 +21,38 @@ namespace TownBuilder
             public int frameCount = 1;
             [Tooltip("Repeats for ever when it is the last clip played.")]
             public bool loop;
+            [Tooltip("v0.45.32: root motion (rendered walkers' turns and stops): the pivot's screen offset of each frame from " +
+                     "the first, in sheet pixels (y up). Empty = the clip plays on the spot.")]
+            public float[] rootX = new float[0];
+            public float[] rootY = new float[0];
+            [Tooltip("v0.45.32: the walk frame this clip's first frame continues (-1 = any).")]
+            public int enterWalkFrame = -1;
+            [Tooltip("v0.45.32: the walk frame that follows this clip's last frame (-1 = the walk's first).")]
+            public int exitWalkFrame = -1;
+
+            /// <summary>v0.45.32: true when the clip carries root motion for every frame.</summary>
+            public bool HasRootMotion => rootX != null && rootY != null && frameCount > 0 && rootX.Length >= frameCount && rootY.Length >= frameCount;
+
+            /// <summary>
+            /// v0.45.32: the root offset (sheet pixels) at <paramref name="frames"/> frames into the clip, between frames
+            /// linearly; past the last frame it carries on at the last frame's speed (the walk takes over from there).
+            /// </summary>
+            public Vector2 RootAt(float frames)
+            {
+                if (!HasRootMotion) return Vector2.zero;
+                int last = frameCount - 1;
+                if (frames <= 0f) return R(0);
+                if (frames >= last)
+                {
+                    var speed = last > 0 ? R(last) - R(last - 1) : Vector2.zero;
+                    return R(last) + speed * (frames - last);
+                }
+
+                int k = Mathf.FloorToInt(frames);
+                return Vector2.Lerp(R(k), R(k + 1), frames - k);
+            }
+
+            private Vector2 R(int i) => new Vector2(rootX[i], rootY[i]);
         }
 
         [SerializeField] private string id;

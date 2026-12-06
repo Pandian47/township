@@ -228,7 +228,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -250,7 +250,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 112
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -272,7 +272,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 224
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -294,7 +294,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 336
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -316,7 +316,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 448
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -338,7 +338,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 560
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -360,7 +360,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 672
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -382,7 +382,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 784
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -404,7 +404,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 896
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -426,7 +426,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1008
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -448,7 +448,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1120
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -470,7 +470,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1232
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -492,7 +492,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1344
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -514,7 +514,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1456
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -536,7 +536,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1568
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -558,7 +558,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1680
-        y: 920
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -579,8 +579,8 @@ TextureImporter:
       name: catwalk_front_16
       rect:
         serializedVersion: 2
-        x: 0
-        y: 736
+        x: 1792
+        y: 1840
         width: 112
         height: 184
       alignment: 9
@@ -601,8 +601,8 @@ TextureImporter:
       name: catwalk_front_17
       rect:
         serializedVersion: 2
-        x: 112
-        y: 736
+        x: 0
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -623,8 +623,8 @@ TextureImporter:
       name: catwalk_front_18
       rect:
         serializedVersion: 2
-        x: 224
-        y: 736
+        x: 112
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -645,8 +645,8 @@ TextureImporter:
       name: catwalk_front_19
       rect:
         serializedVersion: 2
-        x: 336
-        y: 736
+        x: 224
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -667,8 +667,8 @@ TextureImporter:
       name: catwalk_front_20
       rect:
         serializedVersion: 2
-        x: 448
-        y: 736
+        x: 336
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -689,8 +689,8 @@ TextureImporter:
       name: catwalk_front_21
       rect:
         serializedVersion: 2
-        x: 560
-        y: 736
+        x: 448
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -711,8 +711,8 @@ TextureImporter:
       name: catwalk_front_22
       rect:
         serializedVersion: 2
-        x: 672
-        y: 736
+        x: 560
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -733,8 +733,8 @@ TextureImporter:
       name: catwalk_front_23
       rect:
         serializedVersion: 2
-        x: 784
-        y: 736
+        x: 672
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -755,8 +755,8 @@ TextureImporter:
       name: catwalk_front_24
       rect:
         serializedVersion: 2
-        x: 896
-        y: 736
+        x: 784
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -777,8 +777,8 @@ TextureImporter:
       name: catwalk_front_25
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 736
+        x: 896
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -799,8 +799,8 @@ TextureImporter:
       name: catwalk_front_26
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 736
+        x: 1008
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -821,8 +821,8 @@ TextureImporter:
       name: catwalk_front_27
       rect:
         serializedVersion: 2
-        x: 1232
-        y: 736
+        x: 1120
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -843,8 +843,8 @@ TextureImporter:
       name: catwalk_front_28
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 736
+        x: 1232
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -865,8 +865,8 @@ TextureImporter:
       name: catwalk_front_29
       rect:
         serializedVersion: 2
-        x: 1456
-        y: 736
+        x: 1344
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -887,8 +887,8 @@ TextureImporter:
       name: catwalk_front_30
       rect:
         serializedVersion: 2
-        x: 1568
-        y: 736
+        x: 1456
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -909,8 +909,8 @@ TextureImporter:
       name: catwalk_front_31
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 736
+        x: 1568
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -931,8 +931,8 @@ TextureImporter:
       name: catwalk_front_32
       rect:
         serializedVersion: 2
-        x: 0
-        y: 552
+        x: 1680
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -953,8 +953,8 @@ TextureImporter:
       name: catwalk_front_33
       rect:
         serializedVersion: 2
-        x: 112
-        y: 552
+        x: 1792
+        y: 1656
         width: 112
         height: 184
       alignment: 9
@@ -975,8 +975,8 @@ TextureImporter:
       name: catwalk_front_34
       rect:
         serializedVersion: 2
-        x: 224
-        y: 552
+        x: 0
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -997,8 +997,8 @@ TextureImporter:
       name: catwalk_front_35
       rect:
         serializedVersion: 2
-        x: 336
-        y: 552
+        x: 112
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1019,8 +1019,8 @@ TextureImporter:
       name: catwalk_front_36
       rect:
         serializedVersion: 2
-        x: 448
-        y: 552
+        x: 224
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1041,8 +1041,8 @@ TextureImporter:
       name: catwalk_front_37
       rect:
         serializedVersion: 2
-        x: 560
-        y: 552
+        x: 336
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1063,8 +1063,8 @@ TextureImporter:
       name: catwalk_front_38
       rect:
         serializedVersion: 2
-        x: 672
-        y: 552
+        x: 448
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1085,8 +1085,8 @@ TextureImporter:
       name: catwalk_front_39
       rect:
         serializedVersion: 2
-        x: 784
-        y: 552
+        x: 560
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1107,8 +1107,8 @@ TextureImporter:
       name: catwalk_front_40
       rect:
         serializedVersion: 2
-        x: 896
-        y: 552
+        x: 672
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1129,8 +1129,8 @@ TextureImporter:
       name: catwalk_front_41
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 552
+        x: 784
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1151,8 +1151,8 @@ TextureImporter:
       name: catwalk_front_42
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 552
+        x: 896
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1173,8 +1173,8 @@ TextureImporter:
       name: catwalk_front_43
       rect:
         serializedVersion: 2
-        x: 1232
-        y: 552
+        x: 1008
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1195,8 +1195,8 @@ TextureImporter:
       name: catwalk_front_44
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 552
+        x: 1120
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1217,8 +1217,8 @@ TextureImporter:
       name: catwalk_front_45
       rect:
         serializedVersion: 2
-        x: 1456
-        y: 552
+        x: 1232
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1239,8 +1239,8 @@ TextureImporter:
       name: catwalk_front_46
       rect:
         serializedVersion: 2
-        x: 1568
-        y: 552
+        x: 1344
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1261,8 +1261,8 @@ TextureImporter:
       name: catwalk_front_47
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 552
+        x: 1456
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1283,8 +1283,8 @@ TextureImporter:
       name: catwalk_front_48
       rect:
         serializedVersion: 2
-        x: 0
-        y: 368
+        x: 1568
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1305,8 +1305,8 @@ TextureImporter:
       name: catwalk_front_49
       rect:
         serializedVersion: 2
-        x: 112
-        y: 368
+        x: 1680
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1327,8 +1327,8 @@ TextureImporter:
       name: catwalk_front_50
       rect:
         serializedVersion: 2
-        x: 224
-        y: 368
+        x: 1792
+        y: 1472
         width: 112
         height: 184
       alignment: 9
@@ -1349,8 +1349,8 @@ TextureImporter:
       name: catwalk_front_51
       rect:
         serializedVersion: 2
-        x: 336
-        y: 368
+        x: 0
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1371,8 +1371,8 @@ TextureImporter:
       name: catwalk_front_52
       rect:
         serializedVersion: 2
-        x: 448
-        y: 368
+        x: 112
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1393,8 +1393,8 @@ TextureImporter:
       name: catwalk_front_53
       rect:
         serializedVersion: 2
-        x: 560
-        y: 368
+        x: 224
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1415,8 +1415,8 @@ TextureImporter:
       name: catwalk_front_54
       rect:
         serializedVersion: 2
-        x: 672
-        y: 368
+        x: 336
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1437,8 +1437,8 @@ TextureImporter:
       name: catwalk_front_55
       rect:
         serializedVersion: 2
-        x: 784
-        y: 368
+        x: 448
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1459,8 +1459,8 @@ TextureImporter:
       name: catwalk_front_56
       rect:
         serializedVersion: 2
-        x: 896
-        y: 368
+        x: 560
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1481,8 +1481,8 @@ TextureImporter:
       name: catwalk_front_57
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 368
+        x: 672
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1503,8 +1503,8 @@ TextureImporter:
       name: catwalk_front_58
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 368
+        x: 784
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1525,8 +1525,8 @@ TextureImporter:
       name: catwalk_front_59
       rect:
         serializedVersion: 2
-        x: 1232
-        y: 368
+        x: 896
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1547,8 +1547,8 @@ TextureImporter:
       name: catwalk_front_60
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 368
+        x: 1008
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1569,8 +1569,8 @@ TextureImporter:
       name: catwalk_front_61
       rect:
         serializedVersion: 2
-        x: 1456
-        y: 368
+        x: 1120
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1591,8 +1591,8 @@ TextureImporter:
       name: catwalk_front_62
       rect:
         serializedVersion: 2
-        x: 1568
-        y: 368
+        x: 1232
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1613,8 +1613,8 @@ TextureImporter:
       name: catwalk_front_63
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 368
+        x: 1344
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1635,8 +1635,8 @@ TextureImporter:
       name: catwalk_front_64
       rect:
         serializedVersion: 2
-        x: 0
-        y: 184
+        x: 1456
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1657,8 +1657,8 @@ TextureImporter:
       name: catwalk_front_65
       rect:
         serializedVersion: 2
-        x: 112
-        y: 184
+        x: 1568
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1679,8 +1679,8 @@ TextureImporter:
       name: catwalk_front_66
       rect:
         serializedVersion: 2
-        x: 224
-        y: 184
+        x: 1680
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1701,8 +1701,8 @@ TextureImporter:
       name: catwalk_front_67
       rect:
         serializedVersion: 2
-        x: 336
-        y: 184
+        x: 1792
+        y: 1288
         width: 112
         height: 184
       alignment: 9
@@ -1723,8 +1723,8 @@ TextureImporter:
       name: catwalk_front_68
       rect:
         serializedVersion: 2
-        x: 448
-        y: 184
+        x: 0
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1745,8 +1745,8 @@ TextureImporter:
       name: catwalk_front_69
       rect:
         serializedVersion: 2
-        x: 560
-        y: 184
+        x: 112
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1767,8 +1767,8 @@ TextureImporter:
       name: catwalk_front_70
       rect:
         serializedVersion: 2
-        x: 672
-        y: 184
+        x: 224
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1789,8 +1789,8 @@ TextureImporter:
       name: catwalk_front_71
       rect:
         serializedVersion: 2
-        x: 784
-        y: 184
+        x: 336
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1811,8 +1811,8 @@ TextureImporter:
       name: catwalk_front_72
       rect:
         serializedVersion: 2
-        x: 896
-        y: 184
+        x: 448
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1833,8 +1833,8 @@ TextureImporter:
       name: catwalk_front_73
       rect:
         serializedVersion: 2
-        x: 1008
-        y: 184
+        x: 560
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1855,8 +1855,8 @@ TextureImporter:
       name: catwalk_front_74
       rect:
         serializedVersion: 2
-        x: 1120
-        y: 184
+        x: 672
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1877,8 +1877,8 @@ TextureImporter:
       name: catwalk_front_75
       rect:
         serializedVersion: 2
-        x: 1232
-        y: 184
+        x: 784
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1899,8 +1899,8 @@ TextureImporter:
       name: catwalk_front_76
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 184
+        x: 896
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1921,8 +1921,8 @@ TextureImporter:
       name: catwalk_front_77
       rect:
         serializedVersion: 2
-        x: 1456
-        y: 184
+        x: 1008
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1943,8 +1943,8 @@ TextureImporter:
       name: catwalk_front_78
       rect:
         serializedVersion: 2
-        x: 1568
-        y: 184
+        x: 1120
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1965,8 +1965,8 @@ TextureImporter:
       name: catwalk_front_79
       rect:
         serializedVersion: 2
-        x: 1680
-        y: 184
+        x: 1232
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -1987,8 +1987,8 @@ TextureImporter:
       name: catwalk_front_80
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 1344
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -2009,8 +2009,8 @@ TextureImporter:
       name: catwalk_front_81
       rect:
         serializedVersion: 2
-        x: 112
-        y: 0
+        x: 1456
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -2031,8 +2031,8 @@ TextureImporter:
       name: catwalk_front_82
       rect:
         serializedVersion: 2
-        x: 224
-        y: 0
+        x: 1568
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -2053,8 +2053,8 @@ TextureImporter:
       name: catwalk_front_83
       rect:
         serializedVersion: 2
-        x: 336
-        y: 0
+        x: 1680
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -2075,8 +2075,8 @@ TextureImporter:
       name: catwalk_front_84
       rect:
         serializedVersion: 2
-        x: 448
-        y: 0
+        x: 1792
+        y: 1104
         width: 112
         height: 184
       alignment: 9
@@ -2097,8 +2097,8 @@ TextureImporter:
       name: catwalk_front_85
       rect:
         serializedVersion: 2
-        x: 560
-        y: 0
+        x: 0
+        y: 920
         width: 112
         height: 184
       alignment: 9
@@ -2119,8 +2119,8 @@ TextureImporter:
       name: catwalk_front_86
       rect:
         serializedVersion: 2
-        x: 672
-        y: 0
+        x: 112
+        y: 920
         width: 112
         height: 184
       alignment: 9
@@ -2133,6 +2133,2030 @@ TextureImporter:
       bones: []
       spriteID: 226073595da2bd944a71ba2ba3fae107
       internalID: -2136950943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_87
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8731d0715c2dc4143ab5d72fdabd2844
+      internalID: -760173057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_88
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54f0490e2232ca1479438138fbd83fd4
+      internalID: 418724911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_89
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 311a1655803828e4b8f7ecb0697aa0ad
+      internalID: -2137706610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_90
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 839b52fa3540cf94eb26df2b75885eb7
+      internalID: 1006279594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_91
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4109111cfcfc4904b8066d341f60f8fa
+      internalID: -758489723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_92
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d3fbe6d5182390419c961d1e3ada579
+      internalID: 696973230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_93
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ded42c1af712cb14b88f7c0d06cc7888
+      internalID: -1747664495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_94
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74195865be58b6c4b91c01b4d1a0c779
+      internalID: -1214729678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_95
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d278b0b895d7464ebb28c99ca695d23
+      internalID: 1455212565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_96
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f5b787f6cb1a5e439658060f8a3811b
+      internalID: -1270785530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_97
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce617264aa4eef8458a8f45fe7521e71
+      internalID: 1467754721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_98
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf1cbc1bb9df11f4694c8dd89d5d6bd9
+      internalID: 631724035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_99
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c166de5bf5a5834ab7dfaff0c592d90
+      internalID: 1105818996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_100
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb72835acea49e94c8580534b7ba0948
+      internalID: -1094137081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_101
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9c7a608d2dfa654283a55206a127653
+      internalID: 714459301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_102
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e9981aba5dfeea4ab4a1525fa47975d
+      internalID: 1504940170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_103
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63063441a832ec348ada87b62b4ee401
+      internalID: 1773625134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_104
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f63b40d07255987459e976ff758b89cf
+      internalID: -55585798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_105
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3241cb4d2979e5143a5b4657b52a341c
+      internalID: 1129170705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_106
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbd3061db80928045ad7fd86f9f64803
+      internalID: -1804456455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_107
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b8ffe0ead1920b42a342963ea7733d0
+      internalID: -451538005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_108
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 251b7620bd70edf4ead08433c2ccef53
+      internalID: 271502939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_109
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f94489d2bac29634cbe6fc8192fb4a47
+      internalID: -501341635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_110
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a4d749da690414192c10615e18c274
+      internalID: -1390804399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_111
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51c0ca0f852569545beaba1949fc49d3
+      internalID: -759576428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_112
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3f77fa721ce90840b132c02c5dd106a
+      internalID: 604101068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_113
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1f28c67b4aa374cbd78bed4dad8ee9
+      internalID: -437871123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_114
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13e1ee6c4b4303842a8071514f204aca
+      internalID: -1587822881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_115
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a101ab27fb44d94ebd0a8ac7859fe59
+      internalID: 962364398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_116
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fc1c176d6c39184e840b7c8ec764591
+      internalID: -1402907616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_117
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73667c82d38c01e42979a75ce7773f50
+      internalID: -580884990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_118
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fe2a971e815a7f44bfb8f0e732edc49
+      internalID: 814538992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_119
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 747252d39e0edc947bc56cdb04b7a40e
+      internalID: -1634041063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_120
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9b49f2ca00c45d4c805a676196e0e40
+      internalID: -200257471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_121
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c2a16335128c814591785d2b00826a0
+      internalID: 1674176854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_122
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55eb442edc49a4c4794ea9cae5daa93f
+      internalID: 1332414561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_123
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83f508383420f4744a80b2e750eddef2
+      internalID: 712240698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_124
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 477df851c15c36647840a776edeea634
+      internalID: 77717965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_125
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fb02c6620de4b24191517f700f9946a
+      internalID: -316397510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_126
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b865e7d6986bf9b49bcfbafe7fa665a9
+      internalID: 1491382780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_127
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c6a60d4f4e54c44b95832f3480d335e
+      internalID: -2004320294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_128
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50badacfa78ecca47899750e69929506
+      internalID: 1454082446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_129
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f73515aad7b57ab478bdb6c9811b999c
+      internalID: -490095515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_130
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b2787e29903b5044b7e3ec5a197eb73
+      internalID: -948844993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_131
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6b482271dbd963429d5041243b53ef2
+      internalID: -820223829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_132
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9679bbbea6836144887d0dc666c8c1b
+      internalID: -1680213345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_133
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fe62da9bc854843baaaaa2dc9d15a7
+      internalID: 1120311013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_134
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 622aa5dbae9286140869fa0fa2adbd51
+      internalID: 525792782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_135
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0966fb8e0cc73cd48940348f772155b9
+      internalID: 1313438815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_136
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba9e5caf7e75998448f4cbbceaf6b0ad
+      internalID: 1110864146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_137
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6643a3b8f00a211449b19ba4c98fb51f
+      internalID: -1305566087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_138
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbbd5e3aa209eba41bce723b4351a1dc
+      internalID: 1281876455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_139
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b58bf26c61f71e4e8115e8404e98524
+      internalID: -614083154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_140
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3148038898fd9b048a4fdf4ba3c2dddf
+      internalID: 599878604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_141
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2dd43ae45ec6574499374767990e98e
+      internalID: 839321540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_142
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31d3e828c49878c4dbac9ecbbd0f491a
+      internalID: 1127600129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_143
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30e30b9d974a6254c8120ee9ec841cb4
+      internalID: 1196348556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_144
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ccbf1d0393cbdb489b3566ccd5705ab
+      internalID: -966568170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_145
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ae1a2a5cdcd2024a91c9d49da2bf029
+      internalID: 928659435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_146
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 125429ba239359746a12ae9093ec56c5
+      internalID: 319094408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_147
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 132e3cf3f879cbd4faed5ae0d858719f
+      internalID: -603695828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_148
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 659ff68cb50552746a6b704dd55f337e
+      internalID: 1400379366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_149
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6911437203bde2b49b4447462ed580eb
+      internalID: 2055916225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_150
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbd54d3eaf75ca44a9d30134a6a885c
+      internalID: -296556148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_151
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 761f21195a86ed5409441266f04b05c9
+      internalID: -1660718063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_152
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98352222afe51144c9545b964a6f0d36
+      internalID: -464620297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_153
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdc7116ef111d71468cdea5a8f60ecbc
+      internalID: 66050282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_154
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b09b7785322bdc143a21866cd0815f3d
+      internalID: 426541214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_155
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 229663ae33974604ab7075abea189e98
+      internalID: 1783490989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_156
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda6a7db6ae97924abce256602bc5b34
+      internalID: 230202165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_157
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a952614a54469d240a697a84ba8040ef
+      internalID: -1389948380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_158
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e911ad54a694e9458e2c24eed6c9e87
+      internalID: -1407383766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_159
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 081d6f11e739d134ebb9856cbc5775e9
+      internalID: -1990543437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_160
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68cefa9eac13e9c43813b54bce7443e3
+      internalID: 1278924583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_161
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4eee4bc1179149e4eb41e9b2c7af13c7
+      internalID: 1488881135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_162
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 613a0160e6ca1e14f8f90c923bd69cba
+      internalID: -663145728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_163
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5581537c6f41dc4fbd8e4d72263494f
+      internalID: 1666690769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_164
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfce96594c7d8eb4bb238da01d59d871
+      internalID: -1266650869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_165
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6375eec2a0a9ec44aad52a44e9ca9860
+      internalID: -1882114392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_166
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc2eb464ffdb4a43ad7c07c8e3d585a
+      internalID: -2058421988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_167
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31a9e00cc8fa45343b9e821394f97486
+      internalID: 798394965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_168
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b4052d0bfad91d47a55b0aca10fe43a
+      internalID: -468659579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_169
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98ca69d31f0a76242a4c054413cc5c16
+      internalID: -2137491921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_170
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdc6bc955aac20b439c422a088229114
+      internalID: 15517825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_171
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54aa28d94bbfcd844bdfbc50e0133fdc
+      internalID: -360986673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_172
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e7fd6af0158ef049a8ac7e3bf5ee4d2
+      internalID: -1727577086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_173
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41875a90e4cb749439834e73cd2404cc
+      internalID: 1626906689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_174
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8afe7463ba2313448141a0762f95e0f
+      internalID: -1066388477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_175
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aa14cbc2f440e14087483158a3b99b0
+      internalID: 1616693154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_176
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d6164074c3c97948b2059bfc01850af
+      internalID: 44831726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_177
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dab11ce759f1e4e44948e2b36dc42b87
+      internalID: -1838679410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: catwalk_front_178
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cb9097947d71854385dd9b3f08a5082
+      internalID: 1980065221
       vertices: []
       indices: 
       edges: []
@@ -2162,13 +4186,92 @@ TextureImporter:
       catwalk_front_08: 1529044720
       catwalk_front_09: 1415429801
       catwalk_front_10: -171299016
+      catwalk_front_100: -1094137081
+      catwalk_front_101: 714459301
+      catwalk_front_102: 1504940170
+      catwalk_front_103: 1773625134
+      catwalk_front_104: -55585798
+      catwalk_front_105: 1129170705
+      catwalk_front_106: -1804456455
+      catwalk_front_107: -451538005
+      catwalk_front_108: 271502939
+      catwalk_front_109: -501341635
       catwalk_front_11: -1030846763
+      catwalk_front_110: -1390804399
+      catwalk_front_111: -759576428
+      catwalk_front_112: 604101068
+      catwalk_front_113: -437871123
+      catwalk_front_114: -1587822881
+      catwalk_front_115: 962364398
+      catwalk_front_116: -1402907616
+      catwalk_front_117: -580884990
+      catwalk_front_118: 814538992
+      catwalk_front_119: -1634041063
       catwalk_front_12: -1861634531
+      catwalk_front_120: -200257471
+      catwalk_front_121: 1674176854
+      catwalk_front_122: 1332414561
+      catwalk_front_123: 712240698
+      catwalk_front_124: 77717965
+      catwalk_front_125: -316397510
+      catwalk_front_126: 1491382780
+      catwalk_front_127: -2004320294
+      catwalk_front_128: 1454082446
+      catwalk_front_129: -490095515
       catwalk_front_13: 1607380891
+      catwalk_front_130: -948844993
+      catwalk_front_131: -820223829
+      catwalk_front_132: -1680213345
+      catwalk_front_133: 1120311013
+      catwalk_front_134: 525792782
+      catwalk_front_135: 1313438815
+      catwalk_front_136: 1110864146
+      catwalk_front_137: -1305566087
+      catwalk_front_138: 1281876455
+      catwalk_front_139: -614083154
       catwalk_front_14: 1511622240
+      catwalk_front_140: 599878604
+      catwalk_front_141: 839321540
+      catwalk_front_142: 1127600129
+      catwalk_front_143: 1196348556
+      catwalk_front_144: -966568170
+      catwalk_front_145: 928659435
+      catwalk_front_146: 319094408
+      catwalk_front_147: -603695828
+      catwalk_front_148: 1400379366
+      catwalk_front_149: 2055916225
       catwalk_front_15: 946430858
+      catwalk_front_150: -296556148
+      catwalk_front_151: -1660718063
+      catwalk_front_152: -464620297
+      catwalk_front_153: 66050282
+      catwalk_front_154: 426541214
+      catwalk_front_155: 1783490989
+      catwalk_front_156: 230202165
+      catwalk_front_157: -1389948380
+      catwalk_front_158: -1407383766
+      catwalk_front_159: -1990543437
       catwalk_front_16: -2121766109
+      catwalk_front_160: 1278924583
+      catwalk_front_161: 1488881135
+      catwalk_front_162: -663145728
+      catwalk_front_163: 1666690769
+      catwalk_front_164: -1266650869
+      catwalk_front_165: -1882114392
+      catwalk_front_166: -2058421988
+      catwalk_front_167: 798394965
+      catwalk_front_168: -468659579
+      catwalk_front_169: -2137491921
       catwalk_front_17: -422432152
+      catwalk_front_170: 15517825
+      catwalk_front_171: -360986673
+      catwalk_front_172: -1727577086
+      catwalk_front_173: 1626906689
+      catwalk_front_174: -1066388477
+      catwalk_front_175: 1616693154
+      catwalk_front_176: 44831726
+      catwalk_front_177: -1838679410
+      catwalk_front_178: 1980065221
       catwalk_front_18: 1812949991
       catwalk_front_19: 1795007188
       catwalk_front_20: -293581781
@@ -2238,6 +4341,19 @@ TextureImporter:
       catwalk_front_84: -2139436001
       catwalk_front_85: -1068796887
       catwalk_front_86: -2136950943
+      catwalk_front_87: -760173057
+      catwalk_front_88: 418724911
+      catwalk_front_89: -2137706610
+      catwalk_front_90: 1006279594
+      catwalk_front_91: -758489723
+      catwalk_front_92: 696973230
+      catwalk_front_93: -1747664495
+      catwalk_front_94: -1214729678
+      catwalk_front_95: 1455212565
+      catwalk_front_96: -1270785530
+      catwalk_front_97: 1467754721
+      catwalk_front_98: 631724035
+      catwalk_front_99: 1105818996
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

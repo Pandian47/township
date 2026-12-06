@@ -85,7 +85,8 @@ namespace TownBuilder.Tests
             int n = firsts.Count;
             var sprites = Enumerable.Range(0, n).Select(_ => new System.Collections.Generic.HashSet<Sprite>()).ToArray();
             var states = Enumerable.Range(0, n).Select(_ => new System.Collections.Generic.HashSet<StrollState>()).ToArray();
-            var turnSpot = new Vector3?[n];
+            var turnFrames = new int[n];
+            float worstOff = 0f;
             var stopSpot = new Vector3?[n];
             var moved = new float[n];
             var last = firsts.Select(w => w.feet).ToArray();
@@ -97,7 +98,11 @@ namespace TownBuilder.Tests
                 {
                     sprites[i].Add(s.sprite);
                     var g = street.GridPoint(s.feet);
-                    Assert.IsTrue(street.IsWalkable(new GridCoord(Mathf.FloorToInt(g.x), Mathf.FloorToInt(g.y))), $"{s.id} off the road at {g}");
+                    // v0.45.32: a Turn 90 on the inside of a bend may graze the pavement's inner corner (the cell corner
+                    // itself): allowed up to OffRoadTolerance cells past a road cell's edge, and the worst is logged.
+                    float off = OffRoad(street, g);
+                    worstOff = Mathf.Max(worstOff, off);
+                    Assert.LessOrEqual(off, OffRoadTolerance, $"{s.id} off the road at {g}: {street.DescribeWalker(s.id)}");
                     float step = Vector3.Distance(last[i], s.feet);
                     states[i].Add(s.state);
                     // v0.45.27: stopped (into transition, activity, out of transition): not a hair of movement.
@@ -108,16 +113,10 @@ namespace TownBuilder.Tests
                     }
                     else stopSpot[i] = null;
 
-                    if (s.turning)
-                    {
-                        if (turnSpot[i].HasValue) Assert.Less(Vector3.Distance(turnSpot[i].Value, s.feet), 1e-4f, $"{s.id} stands still while turning");
-                        turnSpot[i] = s.feet;
-                    }
-                    else
-                    {
-                        turnSpot[i] = null;
-                        Assert.Less(step, 0.2f, $"{s.id}: no teleporting");
-                    }
+                    // v0.45.32: the catwalk boy's turns carry him along with their root motion (no more turning on the spot);
+                    // nobody ever jumps, turning or not.
+                    Assert.Less(step, 0.2f, $"{s.id}: no teleporting");
+                    if (s.turning) turnFrames[i]++;
 
                     moved[i] += step;
                     last[i] = s.feet;
@@ -137,8 +136,38 @@ namespace TownBuilder.Tests
                 Assert.Greater(moved[i], 3f, $"{id}: walked a fair way");
             }
 
+            // v0.45.32: the catwalk boy turns at junctions and bends with Turn 90 Left/Right, and at dead ends stops then
+            // turns back (Walk Stop is always followed by Start Turn 180 Left).
+            int corners = street.MovesPlayed("turn_left") + street.MovesPlayed("turn_right");
+            Assert.Greater(corners, 0, "the catwalk boy turned at a junction or bend with a turn clip");
+            int stops = street.MovesPlayed("walk_stop"), backs = street.MovesPlayed("turn_back");
+            Assert.That(stops - backs, Is.InRange(0, 1), "every Walk Stop at a dead end goes on into the turn back");
+            Assert.LessOrEqual(street.WorstEntryError, 1f, "every clip starts within a frame of the walk frame it continues (no pop)");
+            Assert.Greater(turnFrames[firsts.FindIndex(w => w.id == "catwalk")], 0, "turning shows");
+            Assert.AreEqual(0, turnFrames[firsts.FindIndex(w => w.id == "texting")], "the texting boy is unchanged: no turn clips");
+            Debug.Log($"[StreetLife] catwalk turns: left {street.MovesPlayed("turn_left")}, right {street.MovesPlayed("turn_right")}, " +
+                      $"dead-end stops {stops}, turn backs {backs}, corners skipped {street.TurnsSkipped}, worst entry {street.WorstEntryError:0.##} frames; furthest past a road cell's edge {worstOff:0.###} cells");
+
             Assert.AreEqual(2, street.Walkers, "never duplicated");
         }
+
+        /// <summary>v0.45.32: how far (cells) a ground point is from the nearest walkable cell (0 on one).</summary>
+        private static float OffRoad(StreetLife street, Vector2 g)
+        {
+            int cx = Mathf.FloorToInt(g.x), cy = Mathf.FloorToInt(g.y);
+            float best = float.MaxValue;
+            for (int x = cx - 1; x <= cx + 1; x++)
+            for (int y = cy - 1; y <= cy + 1; y++)
+            {
+                if (!street.IsWalkable(new GridCoord(x, y))) continue;
+                float dx = Mathf.Max(0f, Mathf.Max(x - g.x, g.x - (x + 1))), dy = Mathf.Max(0f, Mathf.Max(y - g.y, g.y - (y + 1)));
+                best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dy * dy));
+            }
+
+            return best;
+        }
+
+        private const float OffRoadTolerance = 0.06f;
 
         private static IEnumerator LoadTown()
         {
