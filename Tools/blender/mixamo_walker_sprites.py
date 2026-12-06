@@ -52,6 +52,15 @@ Root-motion clips (v0.45.32, the catwalk boy's turns and dead-end stop):
   turn_back = "Catwalk Walk Start Turn 180 Left" (played after walk_stop at a dead end).
   The sheet gets up to 18 columns when 16 would make it taller than 2048 px.
 
+v0.45.33 (the texting boy's turns, C07):
+  --clip-blend N                ease over N source frames from the walk into each clip and back, where a clip starts or
+                                ends mid-walk (his own walk is Happy Walk, the turns are catwalk clips)
+  Sheets with more frames than fit in 2048 px get pages: <id>_<view>.png, <id>_<view>_p2.png ... (JSON "pages",
+  "framesPerPage"). A walk cycle of an odd number of frames is resampled to an even one (Happy Walk: 29 -> 30).
+  The texting set: --mesh Aj.fbx --walk "Happy Walk.fbx" --idle "Texting While Standing.fbx" --activity texting
+  --idle-seconds 12 --clip-blend 6, turn_left / turn_right = "Catwalk Walk Forward Turn 90L/90R", walk_stop =
+  "Catwalk Walk Stop Twist L", turn_back = "Catwalk Twist R To Walk 180".
+
 Run (Blender closed or open, it does not matter; the FBX is only read, never changed):
   blender -b --factory-startup --python mixamo_walker_sprites.py -- [--turn "<turn fbx>"] [--walk "<walk fbx>"]
           [--idle "<idle fbx>"] [--activity idle] [--idle-seconds N] --out "<folder>" [--id catwalk] [--log "<file>"]
@@ -72,7 +81,8 @@ from mathutils import Matrix, Vector
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     opts = {"--id": "catwalk", "--walk": None, "--turn": None, "--idle": None, "--out": None, "--log": None,
-            "--activity": "idle", "--idle-seconds": None, "--mesh": None, "--walk-frames": None, "--walk-step": None, "--clip": []}
+            "--activity": "idle", "--idle-seconds": None, "--mesh": None, "--walk-frames": None, "--walk-step": None, "--clip": [],
+            "--clip-blend": "0"}
     i = 0
     while i < len(argv):
         if argv[i] == "--clip" and i + 1 < len(argv):
@@ -104,6 +114,7 @@ CELL_W, CELL_H = 112, 184
 PIVOT_X, PIVOT_Y = 56, 24  # the ground point under the character, in cell pixels from the bottom left
 COLUMNS = 16             # 16 x 112 = 1792 px wide: the sheets stay under 2048 px (Android limit) with the idle in them
 MAX_COLUMNS = 18         # v0.45.32: 18 x 112 = 2016 px, used only when 16 columns would be taller than 2048 px
+MAX_ROWS = 2048 // CELL_H  # rows per sheet page (Android's 2048 px limit); more frames go on further pages
 ROOT_SMOOTH = 4          # root-motion clips: the camera follows the hips averaged over +/- this many source frames
 STEP = 2                 # render every 2nd source frame (24 fps source -> 12 fps sheets)
 IDLE_STEP = 3            # the idle barely moves: every 3rd frame (8 fps) keeps the sheet small
@@ -291,6 +302,25 @@ def blend(order, A, B, t):
     return out
 
 
+def blend_limbs(order, walk, clip, t):
+    """v0.45.33: the clip's hips (its root motion and heading) with every limb part-way (t: 0 = walk, 1 = clip) from the
+    walk's pose: eases a clip in another walking style into and out of the character's own walk."""
+    out = {}
+    for pb in order:
+        n = pb.name
+        if pb.parent is None:
+            out[n] = clip[n]
+            continue
+        p = pb.parent.name
+        ra, rb = walk[p].inverted() @ walk[n], clip[p].inverted() @ clip[n]
+        la, qa, sa = ra.decompose()
+        lb, qb, sb = rb.decompose()
+        if qa.dot(qb) < 0:
+            qb.negate()
+        out[n] = out[p] @ Matrix.LocRotScale(la.lerp(lb, t), qa.slerp(qb, t), sa.lerp(sb, t))
+    return out
+
+
 def shifted(pose, t_arm):
     """The whole pose moved by an armature-space translation."""
     T = Matrix.Translation(t_arm)
@@ -406,8 +436,24 @@ def sheet_columns(frames):
     return MAX_COLUMNS
 
 
-def write_sheet(cells, out_png):
+def write_pages(cells, out_png):
+    """v0.45.33: one sheet, or (more frames than fit in 2048 px) pages of COLUMNS x MAX_ROWS frames:
+    <id>_<view>.png, <id>_<view>_p2.png, ... Returns (rows of the first page, columns, frames per page, page paths)."""
     cols = sheet_columns(len(cells))
+    if (len(cells) + cols - 1) // cols <= MAX_ROWS:
+        rows, cols = write_sheet(cells, out_png)
+        return rows, cols, len(cells), [out_png]
+    per = COLUMNS * MAX_ROWS
+    paths = []
+    for k in range(0, len(cells), per):
+        path = out_png if k == 0 else out_png[:-4] + f"_p{k // per + 1}.png"
+        write_sheet(cells[k:k + per], path, COLUMNS)
+        paths.append(path)
+    return MAX_ROWS, COLUMNS, per, paths
+
+
+def write_sheet(cells, out_png, cols=None):
+    cols = cols or sheet_columns(len(cells))
     rows = (len(cells) + cols - 1) // cols
     W, H = cols * CELL_W, rows * CELL_H
     if H > 2048:
@@ -533,6 +579,18 @@ def main():
 
     arm.animation_data.action = None  # from here on, poses are set by hand
     start_hip = world_point(arm, cycle[0], hips)
+    if len(cycle) % STEP:
+        # v0.45.33: an odd-length cycle (Happy Walk: 29 frames) is resampled to an even length, so the sheet's every-2nd-frame
+        # walk loops seamlessly. The extra poses are blends of their neighbours; the distance per cycle stays the same.
+        m = len(cycle) + 1
+        ext = cycle + [shifted(cycle[0], arm.matrix_world.inverted().to_3x3() @ travel)]
+        res = []
+        for k in range(m):
+            t = k * len(cycle) / m
+            i = int(t)
+            res.append(blend(order, ext[i], ext[i + 1], t - i))
+        log(f"walk cycle resampled {len(cycle)} -> {m} frames")
+        cycle = res
     n = len(cycle)
     px_per_frame = travel.length / n * PX_PER_M * math.hypot(math.cos(math.radians(45)), math.cos(math.radians(45)) * math.sin(math.radians(ELEVATION)))
 
@@ -622,6 +680,20 @@ def main():
         move = targets[sheet_idx[-1]] - targets[0]
         log(f"{cname}: frames {c0}-{c1} ({len(sheet_idx)} sheet frames), moves ({move.x:+.2f}, {move.y:+.2f}) m, "
             f"enters on walk frame {enter}, walk frame {exit_} follows")
+        nblend = int(OPTS["--clip-blend"])
+        if nblend > 0:
+            # v0.45.33: ease from the walk into the clip, and from the clip back into the walk, over nblend source frames,
+            # where the clip starts or ends mid-walk (another character's walking style: the catwalk turns on the Happy Walk).
+            last = sheet_idx[-1]
+            if pose_distance(arm, poses[0], cycle[enter * STEP]) < 0.2:
+                for k in range(min(nblend, last + 1)):
+                    w = cycle[(enter * STEP + k) % n]
+                    poses[k] = blend_limbs(order, w, poses[k], smooth((k + 1) / (nblend + 1)))
+            if pose_distance(arm, poses[last], cycle[(exit_ * STEP - STEP) % n]) < 0.2:
+                for k in range(nblend):
+                    i = last - k
+                    w = cycle[(exit_ * STEP - STEP - k) % n]
+                    poses[i] = blend_limbs(order, w, poses[i], smooth((k + 1) / (nblend + 1)))
         root_clips.append((cname, poses, targets, sheet_idx, enter, exit_))
 
     for view, base_yaw in (("front", 45.0), ("back", 135.0)):
@@ -684,10 +756,11 @@ def main():
                           "rootX": rx, "rootY": ry, "enterWalkFrame": enter, "exitWalkFrame": exit_})
 
         png = os.path.join(out, f"{OPTS['--id']}_{view}.png")
-        rows, cols = write_sheet(cells, png)
+        rows, cols, per_page, pages = write_pages(cells, png)
         meta = {
             "id": f"{OPTS['--id']}_{view}",
             "cellWidth": CELL_W, "cellHeight": CELL_H, "columns": cols, "rows": rows, "frames": len(cells),
+            "pages": len(pages), "framesPerPage": per_page,
             "pivotX": PIVOT_X, "pivotY": PIVOT_Y, "pixelsPerMetre": PX_PER_M,
             "framesPerSecond": 24.0 / STEP,
             "stridePixelsPerFrame": px_per_frame * STEP,
@@ -699,7 +772,7 @@ def main():
         }
         with open(os.path.join(out, f"{OPTS['--id']}_{view}.json"), "w") as f:
             json.dump(meta, f, indent=2)
-        log(f"{view}: {len(cells)} frames -> {png}")
+        log(f"{view}: {len(cells)} frames -> {', '.join(pages)}")
 
     log(f"stride {px_per_frame * STEP:.3f} px per sheet frame at {24.0 / STEP:.0f} fps")
     try:

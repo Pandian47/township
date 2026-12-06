@@ -1,0 +1,1861 @@
+fileFormatVersion: 2
+guid: 6677990755d496847b3fef57d87e593f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2115382613322290935
+    second: texting_back_sheet_p2_0
+  - first:
+      213: 2266300295259968317
+    second: texting_back_sheet_p2_1
+  - first:
+      213: -2251691426540994770
+    second: texting_back_sheet_p2_2
+  - first:
+      213: -4925767814935212214
+    second: texting_back_sheet_p2_3
+  - first:
+      213: -1517539329868867122
+    second: texting_back_sheet_p2_4
+  - first:
+      213: -5727276817990755014
+    second: texting_back_sheet_p2_5
+  - first:
+      213: 8931272121796192253
+    second: texting_back_sheet_p2_6
+  - first:
+      213: -6499239710025099991
+    second: texting_back_sheet_p2_7
+  - first:
+      213: 7289683788406344707
+    second: texting_back_sheet_p2_8
+  - first:
+      213: 5887104684766320612
+    second: texting_back_sheet_p2_9
+  - first:
+      213: -4153806758908019549
+    second: texting_back_sheet_p2_10
+  - first:
+      213: -8932616887777828990
+    second: texting_back_sheet_p2_11
+  - first:
+      213: -5155763538208896795
+    second: texting_back_sheet_p2_12
+  - first:
+      213: 5991215048593983194
+    second: texting_back_sheet_p2_13
+  - first:
+      213: -1869539685878840512
+    second: texting_back_sheet_p2_14
+  - first:
+      213: -6233114094401134269
+    second: texting_back_sheet_p2_15
+  - first:
+      213: 235780291913433609
+    second: texting_back_sheet_p2_16
+  - first:
+      213: -5822276048999288565
+    second: texting_back_sheet_p2_17
+  - first:
+      213: -4270077248009614595
+    second: texting_back_sheet_p2_18
+  - first:
+      213: -8390431756341851121
+    second: texting_back_sheet_p2_19
+  - first:
+      213: -2861912397286153968
+    second: texting_back_sheet_p2_20
+  - first:
+      213: 2919439930858630710
+    second: texting_back_sheet_p2_21
+  - first:
+      213: -2992509773644595717
+    second: texting_back_sheet_p2_22
+  - first:
+      213: -6946104499251395683
+    second: texting_back_sheet_p2_23
+  - first:
+      213: 3310170799608033279
+    second: texting_back_sheet_p2_24
+  - first:
+      213: 8687157323843412929
+    second: texting_back_sheet_p2_25
+  - first:
+      213: -1672124854293865443
+    second: texting_back_sheet_p2_26
+  - first:
+      213: 6092248174706737567
+    second: texting_back_sheet_p2_27
+  - first:
+      213: 7081059500569251366
+    second: texting_back_sheet_p2_28
+  - first:
+      213: -2590606022972481861
+    second: texting_back_sheet_p2_29
+  - first:
+      213: 9077206313619596246
+    second: texting_back_sheet_p2_30
+  - first:
+      213: -7436133776852594945
+    second: texting_back_sheet_p2_31
+  - first:
+      213: -3836647769949174286
+    second: texting_back_sheet_p2_32
+  - first:
+      213: -3165254122341735004
+    second: texting_back_sheet_p2_33
+  - first:
+      213: 5816562835887687643
+    second: texting_back_sheet_p2_34
+  - first:
+      213: -6253350969663064328
+    second: texting_back_sheet_p2_35
+  - first:
+      213: 831863187061240146
+    second: texting_back_sheet_p2_36
+  - first:
+      213: -3896169934133864655
+    second: texting_back_sheet_p2_37
+  - first:
+      213: -7780859961361946431
+    second: texting_back_sheet_p2_38
+  - first:
+      213: -1733761021061110004
+    second: texting_back_sheet_p2_39
+  - first:
+      213: 4232081151733172141
+    second: texting_back_sheet_p2_40
+  - first:
+      213: -3076945429603870633
+    second: texting_back_sheet_p2_41
+  - first:
+      213: 4629093894986711227
+    second: texting_back_sheet_p2_42
+  - first:
+      213: -8296671959763201638
+    second: texting_back_sheet_p2_43
+  - first:
+      213: -2559745049646780330
+    second: texting_back_sheet_p2_44
+  - first:
+      213: 1811253550745382238
+    second: texting_back_sheet_p2_45
+  - first:
+      213: -4285332390660738678
+    second: texting_back_sheet_p2_46
+  - first:
+      213: -9153545346642379546
+    second: texting_back_sheet_p2_47
+  - first:
+      213: -1570562571575310665
+    second: texting_back_sheet_p2_48
+  - first:
+      213: -377575576880741044
+    second: texting_back_sheet_p2_49
+  - first:
+      213: -2376838221345622428
+    second: texting_back_sheet_p2_50
+  - first:
+      213: -7019482650998635791
+    second: texting_back_sheet_p2_51
+  - first:
+      213: 4587037693662603022
+    second: texting_back_sheet_p2_52
+  - first:
+      213: 4643764321302216809
+    second: texting_back_sheet_p2_53
+  - first:
+      213: 7484062238144284443
+    second: texting_back_sheet_p2_54
+  - first:
+      213: 2242108761084388699
+    second: texting_back_sheet_p2_55
+  - first:
+      213: 350797180725901025
+    second: texting_back_sheet_p2_56
+  - first:
+      213: -4410106465045221822
+    second: texting_back_sheet_p2_57
+  - first:
+      213: -659481703841144998
+    second: texting_back_sheet_p2_58
+  - first:
+      213: 4645955242214089024
+    second: texting_back_sheet_p2_59
+  - first:
+      213: -9153688487704107289
+    second: texting_back_sheet_p2_60
+  - first:
+      213: 92264183497992834
+    second: texting_back_sheet_p2_61
+  - first:
+      213: 5963515352655385249
+    second: texting_back_sheet_p2_62
+  - first:
+      213: -3873235712809433586
+    second: texting_back_sheet_p2_63
+  - first:
+      213: 1541596274120015988
+    second: texting_back_sheet_p2_64
+  - first:
+      213: -6142196902695790832
+    second: texting_back_sheet_p2_65
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 330
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: texting_back_176
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c4428ff98d0c446960ec79b7e951be
+      internalID: 197092280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_177
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dda8c39b96cf19640b90f0590e46ef70
+      internalID: -470114240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_178
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce879e15be2b3b64b8683216864cff46
+      internalID: -152748600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_179
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ad66d98a5bf22b49a09efb8b9351516
+      internalID: -2064589134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_180
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8427f1d5cfc254d4280f691a79bba118
+      internalID: 916685209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_181
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58f4c641df7bd554da51893fec78814e
+      internalID: 400269539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_182
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b1ebc050ce51484b8963624979769e9
+      internalID: 399172678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_183
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ef1c7626053c8d498865405fb006d78
+      internalID: -645675275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_184
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 922b8fc201718d6469e4bc341dcbbfe1
+      internalID: 144171962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_185
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4faab906e6d6047befc482c2bb71fc
+      internalID: -1706705829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_186
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62ada29e899906340ad19e8dbedd07cf
+      internalID: -236569043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_187
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 802933fea02ae5c45bc7a4607bcec111
+      internalID: -1058137804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_188
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35922bd31780b034682d0409c4e997fb
+      internalID: -1158666588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_189
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f67391c8187daac49a0a213cac6b0e77
+      internalID: 36492349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_190
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a9f20a2a825b87409ed14f2dcf15c6e
+      internalID: -1983934905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_191
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0370e7f322bffeb49bb0271f2fccc9aa
+      internalID: 31495429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_192
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a075caa14c192594591591f4a0d7113b
+      internalID: 1696847573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_193
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a1d09a1665ab7418ae51c5b3623458
+      internalID: 753676438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_194
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3be10387425fdea4fa22b8ed71a716e2
+      internalID: 1809560015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_195
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 316eb98e8b135e84daff6bd965f1a215
+      internalID: 355317376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_196
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a3101f3af1275549bdd5589ca194770
+      internalID: 1144207413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_197
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac3da449e2a0c7e469fa1061e13fe2cf
+      internalID: -737895428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_198
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e398743af81c9458ea8922a2001926
+      internalID: 1639952385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_199
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e08fafc77d9dc704d9fe0ce804d6fbcc
+      internalID: 1375070320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_200
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00ee4f250fde0b04f93222eeb6f8239c
+      internalID: 1821626376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_201
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d71c997b64a307d46b00dfb6eaff71ce
+      internalID: 19002575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_202
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2170b5c191c64804990e2b37bcf416a0
+      internalID: -269068995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_203
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0214703e2c8f71049928fd2e41422de3
+      internalID: 2093248659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_204
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2afd3c069b9d2b0478e235e850635d94
+      internalID: 1950631461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_205
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77462d0774c493243b7ed89a8c4642e9
+      internalID: 1336997227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_206
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 732de91f3725e0642856fc64d7f56747
+      internalID: 2032689903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_207
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48940f6341a80c94196ee76ed74fd5a9
+      internalID: 302942976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_208
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0020662ad5c0be34db7ec6ebbf42776f
+      internalID: 1033708879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_209
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52529bfd0f3ebad49a78772fc79ef5e1
+      internalID: -804641640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_210
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c7593f4f57643744a1e61bbc2207751
+      internalID: 1162010198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_211
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 051d99e49f54a4441aa3f300376e06cb
+      internalID: -238404841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_212
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93580d655a5069b49860faae3360f4a8
+      internalID: 1678700038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_213
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 124c8a6bfa78596488dc30bf8509e59d
+      internalID: 542080946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_214
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593359ba3d188ee409c6085a8db370d0
+      internalID: 1393553946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_215
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2baf825d17a3c7a4294c57e723464c5d
+      internalID: -2020122629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_216
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f331380adaf98554fb32e181db8e479b
+      internalID: 1290556120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_217
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdf67021f78519e45a897d6c7b274351
+      internalID: -1486441418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_218
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21e159cc85ccbbb4e80e975617851f2f
+      internalID: -1124762171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_219
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2255a1f55d4d364cb70e269dbf8688d
+      internalID: -965901273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_220
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1a1751afc1f35140adeb0d5ea0679a2
+      internalID: 749933355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_221
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fce267eeb931e74d85748e3df1b1d6e
+      internalID: 1438330792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_222
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 287517e4dc90f5f4c92118dc5c0a80fb
+      internalID: 831832398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_223
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28a4aab29304a97478c035d1b69275c6
+      internalID: -399845589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_224
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8829f6f2eccccd242b891e60fb922756
+      internalID: -2059341549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_225
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 277c1aaa2a0363f47ad4b8367e2b5a3e
+      internalID: -267744956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_226
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 483cf0777d0a9e644a240b257d1d66e1
+      internalID: -1535495792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_227
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbb233dcad7f2664cb792620af601937
+      internalID: -1520801361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_228
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5a87878654936b4589233594f670fe0
+      internalID: -257035136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_229
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0e6f05f69303944d825b52c0ef9044c
+      internalID: -1643892024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_230
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff461f6f04b38074087f8970f45db3d4
+      internalID: -1575879836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_231
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f014f9a5b5cac542834c91010649c46
+      internalID: 1967466265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_232
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a29f6ccb2cdb2234b9dc0fa9c8fee578
+      internalID: -76398669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_233
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e062a87e969ead4fb23bdee99b8c49f
+      internalID: -736354735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_234
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5bbef77644879e4381cc00b5d5a6a9b
+      internalID: -539612353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_235
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6be639a70040e334cb9806f948bb407e
+      internalID: 1603841110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_236
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f93d419808b231240b0dbcb6e494740b
+      internalID: 1275689685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_237
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04dd9a575980e074ba12bb409cece98a
+      internalID: -708548485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_238
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab3d27569295a14ba2ec171b613ca43
+      internalID: -1246737916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_239
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc623175a863f534497908eef3b704a5
+      internalID: -413358776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_240
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217190e56ce3e8f4aa1a0405ccc2db73
+      internalID: 1614146898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: texting_back_241
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3a24984f0068ed4dbe946daafa9ad54
+      internalID: 1507325191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b3f8b7d933a0e2a44a978d7991ed3db1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      texting_back_176: 197092280
+      texting_back_177: -470114240
+      texting_back_178: -152748600
+      texting_back_179: -2064589134
+      texting_back_180: 916685209
+      texting_back_181: 400269539
+      texting_back_182: 399172678
+      texting_back_183: -645675275
+      texting_back_184: 144171962
+      texting_back_185: -1706705829
+      texting_back_186: -236569043
+      texting_back_187: -1058137804
+      texting_back_188: -1158666588
+      texting_back_189: 36492349
+      texting_back_190: -1983934905
+      texting_back_191: 31495429
+      texting_back_192: 1696847573
+      texting_back_193: 753676438
+      texting_back_194: 1809560015
+      texting_back_195: 355317376
+      texting_back_196: 1144207413
+      texting_back_197: -737895428
+      texting_back_198: 1639952385
+      texting_back_199: 1375070320
+      texting_back_200: 1821626376
+      texting_back_201: 19002575
+      texting_back_202: -269068995
+      texting_back_203: 2093248659
+      texting_back_204: 1950631461
+      texting_back_205: 1336997227
+      texting_back_206: 2032689903
+      texting_back_207: 302942976
+      texting_back_208: 1033708879
+      texting_back_209: -804641640
+      texting_back_210: 1162010198
+      texting_back_211: -238404841
+      texting_back_212: 1678700038
+      texting_back_213: 542080946
+      texting_back_214: 1393553946
+      texting_back_215: -2020122629
+      texting_back_216: 1290556120
+      texting_back_217: -1486441418
+      texting_back_218: -1124762171
+      texting_back_219: -965901273
+      texting_back_220: 749933355
+      texting_back_221: 1438330792
+      texting_back_222: 831832398
+      texting_back_223: -399845589
+      texting_back_224: -2059341549
+      texting_back_225: -267744956
+      texting_back_226: -1535495792
+      texting_back_227: -1520801361
+      texting_back_228: -257035136
+      texting_back_229: -1643892024
+      texting_back_230: -1575879836
+      texting_back_231: 1967466265
+      texting_back_232: -76398669
+      texting_back_233: -736354735
+      texting_back_234: -539612353
+      texting_back_235: 1603841110
+      texting_back_236: 1275689685
+      texting_back_237: -708548485
+      texting_back_238: -1246737916
+      texting_back_239: -413358776
+      texting_back_240: 1614146898
+      texting_back_241: 1507325191
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

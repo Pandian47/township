@@ -62,6 +62,27 @@ namespace TownBuilder.Domain
             return 1.0 + cornerAlong - forward;
         }
 
+        /// <summary>
+        /// v0.45.33: where (T along the segment into a junction cell) a walker waits before crossing a road: at the edge of
+        /// the pavement, just before the junction cell's rounded pavement corner (the cell's edge is at 0.5).
+        /// </summary>
+        public const double CrossingWaitT = 0.52;
+
+        /// <summary>
+        /// v0.45.33: whether going through the next cell the walker has to cross a road. On the pavement on side
+        /// <paramref name="sideOffset"/> (positive = right of travel) they cross the street that joins on that side
+        /// (<paramref name="sideArm"/>) when going straight on or turning away from that side, and the street straight ahead
+        /// (<paramref name="aheadArm"/>) when turning away from that side (round the outer corner). Turning towards their side
+        /// (the inner corner) and turning back at a dead end cross nothing.
+        /// </summary>
+        public static bool CrossesRoad(WalkTurn turn, double sideOffset, bool sideArm, bool aheadArm)
+        {
+            if (turn == WalkTurn.Back) return false;
+            if (turn == WalkTurn.Straight) return sideArm;
+            bool awayFromSide = turn == WalkTurn.Left ? sideOffset > 0 : sideOffset < 0;
+            return awayFromSide && (sideArm || aheadArm);
+        }
+
         /// <summary>The right-hand side of a grid direction (the side StreetLife's positive pavement offset is on).</summary>
         public static void Right(int dirX, int dirY, out int rightX, out int rightY)
         {

@@ -76,11 +76,14 @@ namespace TownBuilder.Tests
         }
 
         /// <summary>The rendered clips: every frame has a root offset, they start where the walk is and the turns really turn.</summary>
-        [TestCase("front")]
-        [TestCase("back")]
-        public void CatwalkSheets_HaveRootMotionClips(string view)
+        [TestCase("catwalk", "front")]
+        [TestCase("catwalk", "back")]
+        [TestCase("texting", "front")] // v0.45.33: the texting boy turns the same way
+        [TestCase("texting", "back")]
+        public void WalkerSheets_HaveRootMotionClips(string walker, string view)
         {
-            var anim = AssetDatabase.LoadAssetAtPath<TownBuilder.CharacterAnimation>(RenderedWalkerImporter.Catwalk.AnimationPath(view));
+            var spec = walker == "catwalk" ? RenderedWalkerImporter.Catwalk : RenderedWalkerImporter.Texting;
+            var anim = AssetDatabase.LoadAssetAtPath<TownBuilder.CharacterAnimation>(spec.AnimationPath(view));
             Assert.NotNull(anim, "import the rendered walkers");
             Assert.IsTrue(anim.TryGetClip("walk", out var walk));
             foreach (var name in new[] { "turn_left", "turn_right", "walk_stop", "turn_back" })
@@ -110,8 +113,8 @@ namespace TownBuilder.Tests
             Assert.Greater(UnityEngine.Vector2.Dot(stop.RootAt(stop.frameCount), fwd), 0f, "the stop moves him on");
             Assert.Less(UnityEngine.Vector2.Dot(back.RootAt(back.frameCount), fwd), 0f, "the turn back takes him back");
             Assert.Greater((l - r).magnitude, 20f, "left and right turns end in different places");
-            var tex = anim.Frames[0].texture;
-            Assert.LessOrEqual(System.Math.Max(tex.width, tex.height), 2048, "Android texture limit");
+            foreach (var f in anim.Frames)
+                Assert.LessOrEqual(System.Math.Max(f.texture.width, f.texture.height), 2048, "Android texture limit (every page)");
         }
     }
 }

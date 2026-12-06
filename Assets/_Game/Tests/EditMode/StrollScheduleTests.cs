@@ -120,25 +120,28 @@ namespace TownBuilder.Tests
             foreach (var s in anim.Frames) Assert.NotNull(s);
         }
 
-        /// <summary>v0.45.28: the texting boy (C07): walk, then "texting_in", "texting", "texting_out"; no turn clip.</summary>
+        /// <summary>v0.45.28: the texting boy (C07): walk, then "texting_in", "texting", "texting_out"; v0.45.33: and the turns.</summary>
         [TestCase("front")]
         [TestCase("back")]
         public void TextingSheets_HaveWalkAndTextingClips(string view)
         {
             var anim = AssetDatabase.LoadAssetAtPath<TownBuilder.CharacterAnimation>(RenderedWalkerImporter.Texting.AnimationPath(view));
             Assert.NotNull(anim, "import the rendered walkers");
-            foreach (var clip in new[] { "walk", "texting_in", "texting", "texting_out" })
+            // v0.45.33: and the root-motion turns (see WalkManeuverTests).
+            foreach (var clip in new[] { "walk", "texting_in", "texting", "texting_out", "turn_left", "turn_right", "walk_stop", "turn_back" })
                 Assert.IsTrue(anim.TryGetClip(clip, out var c) && c.frameCount > 0 && c.firstFrame + c.frameCount <= anim.Frames.Count, clip);
-            Assert.IsFalse(anim.TryGetClip("turn", out _), "walk-only: no turn clip");
+            Assert.IsFalse(anim.TryGetClip("turn", out _), "no old 180-degree turn clip");
             anim.TryGetClip("walk", out var walk);
             Assert.That(anim.StopFrame, Is.InRange(walk.firstFrame, walk.firstFrame + walk.frameCount - 1));
             anim.TryGetClip("texting_in", out var into);
             Assert.That(into.frameCount / anim.FramesPerSecond, Is.InRange(0.2f, 0.35f));
             anim.TryGetClip("texting", out var loop);
             Assert.That(loop.frameCount / 8f, Is.InRange(8f, 12.5f), "a texting loop of 8-12 s at 8 fps");
-            var tex = anim.Frames[0].texture;
-            Assert.LessOrEqual(System.Math.Max(tex.width, tex.height), 2048, "Android texture limit");
-            foreach (var s in anim.Frames) Assert.NotNull(s);
+            foreach (var s in anim.Frames)
+            {
+                Assert.NotNull(s);
+                Assert.LessOrEqual(System.Math.Max(s.texture.width, s.texture.height), 2048, "Android texture limit (every page)");
+            }
         }
     }
 }

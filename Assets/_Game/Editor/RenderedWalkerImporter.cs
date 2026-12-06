@@ -34,6 +34,9 @@ namespace TownBuilder.EditorTools
             public float PixelsPerUnit;
 
             public string AtlasPath(string view) => $"{OutputFolder}/{Id}_{view}_sheet.png";
+
+            /// <summary>v0.45.33: page <paramref name="page"/> (0 = the first) of a sheet too big for one 2048 px texture.</summary>
+            public string AtlasPath(string view, int page) => page == 0 ? AtlasPath(view) : $"{OutputFolder}/{Id}_{view}_sheet_p{page + 1}.png";
             public string AnimationPath(string view) => $"{OutputFolder}/{Id}_{view}_animation.asset";
         }
 
@@ -86,6 +89,8 @@ namespace TownBuilder.EditorTools
             public float stridePixelsPerFrame;
             public bool standIn;
             public int stopWalkFrame = -1; // v0.45.27: the walk frame the stop clip starts from (feet passing)
+            public int pages = 1;          // v0.45.33: pictures the frames are spread over (<id>.png, <id>_p2.png, ...)
+            public int framesPerPage;
             public ClipJson[] clips;
         }
 
@@ -133,15 +138,24 @@ namespace TownBuilder.EditorTools
             var meta = JsonUtility.FromJson<SheetJson>(File.ReadAllText(jsonFile));
             if (meta == null || meta.cellWidth <= 0 || meta.frames <= 0) throw new InvalidOperationException($"Bad sheet description: {jsonFile}");
             Directory.CreateDirectory(spec.OutputFolder);
-            string atlas = spec.AtlasPath(view);
-            File.Copy(png, atlas, true);
-            AssetDatabase.ImportAsset(atlas, ImportAssetOptions.ForceUpdate);
-            var sprites = Slice(spec, atlas, meta);
+            int pages = Math.Max(1, meta.pages);
+            int perPage = pages > 1 && meta.framesPerPage > 0 ? meta.framesPerPage : meta.frames;
+            var sprites = new List<Sprite>();
+            for (int page = 0; page < pages; page++)
+            {
+                string source = page == 0 ? png : png.Substring(0, png.Length - 4) + $"_p{page + 1}.png";
+                if (!File.Exists(source)) throw new FileNotFoundException($"Sheet page {page + 1} missing", source);
+                string atlas = spec.AtlasPath(view, page);
+                File.Copy(source, atlas, true);
+                AssetDatabase.ImportAsset(atlas, ImportAssetOptions.ForceUpdate);
+                int first = page * perPage;
+                sprites.AddRange(Slice(spec, atlas, meta, first, Math.Min(perPage, meta.frames - first)));
+            }
 
             var asset = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(spec.AnimationPath(view));
             bool created = asset == null;
             if (created) asset = ScriptableObject.CreateInstance<CharacterAnimation>();
-            asset.EditorSet($"{spec.Id}_{view}", sprites, meta.clips.Select(c => new CharacterAnimation.Clip
+            asset.EditorSet($"{spec.Id}_{view}", sprites.ToArray(), meta.clips.Select(c => new CharacterAnimation.Clip
             {
                 name = c.name, firstFrame = c.first, frameCount = c.count, loop = c.loop,
                 rootX = c.rootX ?? new float[0], rootY = c.rootY ?? new float[0],
@@ -150,11 +164,12 @@ namespace TownBuilder.EditorTools
             if (created) AssetDatabase.CreateAsset(asset, spec.AnimationPath(view));
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
-            return $"{spec.Id}_{view}: {sprites.Length} frames ({string.Join(", ", meta.clips.Select(c => $"{c.name} {c.count}"))}), " +
+            return $"{spec.Id}_{view}: {sprites.Count} frames" + (pages > 1 ? $" on {pages} pages" : "") + $" ({string.Join(", ", meta.clips.Select(c => $"{c.name} {c.count}"))}), " +
                    $"stride {meta.stridePixelsPerFrame:0.###} px/frame at {meta.framesPerSecond:0.#} fps" + (meta.standIn ? " [STAND-IN walk]" : "");
         }
 
-        private static Sprite[] Slice(WalkerSpec spec, string atlas, SheetJson meta)
+        /// <summary>Slices one page: frames <paramref name="first"/> .. first + count - 1 of the sheet, named by their sheet index.</summary>
+        private static Sprite[] Slice(WalkerSpec spec, string atlas, SheetJson meta, int first, int count)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(atlas);
             importer.textureType = TextureImporterType.Sprite;
@@ -179,7 +194,8 @@ namespace TownBuilder.EditorTools
             importer.SetPlatformTextureSettings(android);
             importer.SaveAndReimport();
 
-            int height = meta.rows * meta.cellHeight;
+            int rows = (count + meta.columns - 1) / meta.columns;
+            int height = rows * meta.cellHeight;
             var pivot = new Vector2(meta.pivotX / (float)meta.cellWidth, meta.pivotY / (float)meta.cellHeight);
             var factory = new SpriteDataProviderFactories();
             factory.Init();
@@ -187,9 +203,9 @@ namespace TownBuilder.EditorTools
             provider.InitSpriteEditorDataProvider();
             var existing = provider.GetSpriteRects().ToDictionary(r => r.name, r => r.spriteID);
             var rects = new List<SpriteRect>();
-            for (int i = 0; i < meta.frames; i++)
+            for (int i = 0; i < count; i++)
             {
-                string name = $"{meta.id}_{i:00}";
+                string name = $"{meta.id}_{first + i:00}";
                 int col = i % meta.columns, row = i / meta.columns;
                 rects.Add(new SpriteRect
                 {
@@ -209,7 +225,7 @@ namespace TownBuilder.EditorTools
             importer.SaveAndReimport();
 
             var byName = AssetDatabase.LoadAllAssetsAtPath(atlas).OfType<Sprite>().ToDictionary(s => s.name);
-            return Enumerable.Range(0, meta.frames).Select(i => byName.TryGetValue($"{meta.id}_{i:00}", out var s) ? s : null).ToArray();
+            return Enumerable.Range(first, count).Select(i => byName.TryGetValue($"{meta.id}_{i:00}", out var s) ? s : null).ToArray();
         }
     }
 }

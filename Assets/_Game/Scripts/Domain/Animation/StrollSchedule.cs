@@ -96,6 +96,23 @@ namespace TownBuilder.Domain
             return true;
         }
 
+        /// <summary>
+        /// v0.45.33: stops now for a given activity for <paramref name="minSeconds"/>..<paramref name="maxSeconds"/> (the view
+        /// asks: e.g. standing a moment before crossing a road). False when not walking. Afterwards a new walk time is drawn.
+        /// </summary>
+        public bool StopFor(StrollActivity activity, double minSeconds, double maxSeconds)
+        {
+            if (State != StrollState.Walking || activity == null) return false;
+            Activity = activity;
+            ActivityLeft = Draw(Math.Max(0.0, Math.Min(minSeconds, maxSeconds)), Math.Max(minSeconds, maxSeconds));
+            Stops++;
+            Enter(Activity.EnterSeconds > 0.0 ? StrollState.Stopping : StrollState.Activity);
+            return true;
+        }
+
+        /// <summary>v0.45.33: the activity with this id, or null.</summary>
+        public StrollActivity Find(string id) => _activities.Find(a => a.Id == id);
+
         public void Tick(double dt)
         {
             if (dt <= 0.0) return;

@@ -67,6 +67,11 @@ namespace TownBuilder
             public WalkerActivity[] activities = new WalkerActivity[0];
             [Tooltip("v0.45.28: the road cell the first one starts on. (-1, -1) or a cell that is not road = a random road cell.")]
             public Vector2Int spawnCell = new Vector2Int(-1, -1);
+            [Tooltip("v0.45.33: the activity (one of Activities, by id) they do standing at the kerb before crossing a road. " +
+                     "Empty, or one they do not have = they cross without waiting.")]
+            public string crossingActivity = "idle";
+            [Tooltip("v0.45.33: how long they wait before crossing, in seconds (a random time between X and Y each time).")]
+            public Vector2 crossingWaitSeconds = new Vector2(1f, 2.5f);
         }
 
         /// <summary>
@@ -149,6 +154,7 @@ namespace TownBuilder
             public Vector3 MoveOrigin;        // where the feet were when the clip started
             public WalkTurn MoveTurn;
             public bool SkipTurnAtTo;         // the clip at To could not start cleanly: round the corner the old way
+            public bool WaitedAtTo;           // v0.45.33: already stood at the kerb before crossing at To
         }
 
         /// <summary>v0.45.32: the clips a walker needs (in both sheets) to turn with root motion.</summary>
@@ -178,6 +184,16 @@ namespace TownBuilder
 
         /// <summary>v0.45.32: how often each root-motion clip was started (tests, previews).</summary>
         public int MovesPlayed(string clip) => _movesPlayed.TryGetValue(clip, out var n) ? n : 0;
+
+        /// <summary>v0.45.33: the same for one walker type.</summary>
+        public int MovesPlayed(string walkerId, string clip) => MovesPlayed(walkerId + "/" + clip);
+
+        private void CountMove(Agent a, string clip)
+        {
+            _movesPlayed[clip] = MovesPlayed(clip) + 1;
+            string key = a.Walker.id + "/" + clip;
+            _movesPlayed[key] = MovesPlayed(key) + 1;
+        }
 
         /// <summary>v0.45.27: a walker stops only this far (world units) from any other pedestrian (never blocks them).</summary>
         private const float StopClearance = 0.4f;
@@ -845,6 +861,14 @@ namespace TownBuilder
         {
             entryFrame = -1;
             found = false;
+            if (CrossingPending(a, out _) && a.T <= WalkManeuver.CrossingWaitT && a.Walker.front.TryGetClip("walk", out var walkClip))
+            {
+                // v0.45.33: the kerb wait comes first: arrive there on the walk frame its stop clip starts from.
+                entryFrame = a.Walker.front.StopFrame >= 0 ? a.Walker.front.StopFrame - walkClip.firstFrame : -1;
+                found = true;
+                return (float)WalkManeuver.CrossingWaitT - a.T;
+            }
+
             float start = PendingStart(a, out var turn, out var clip, out _, out _);
             if (!float.IsInfinity(start))
             {
@@ -859,6 +883,26 @@ namespace TownBuilder
             entryFrame = clip.enterWalkFrame;
             found = true;
             return 1f - a.T + start;
+        }
+
+        /// <summary>
+        /// v0.45.33: true when going through To means crossing a road and they still have to stand at the kerb first
+        /// (and have a crossing activity), with that activity.
+        /// </summary>
+        private bool CrossingPending(Agent a, out WalkerActivity activity)
+        {
+            activity = null;
+            var w = a.Walker;
+            if (a.WaitedAtTo || a.Schedule == null || a.Route.Count == 0 || string.IsNullOrEmpty(w.crossingActivity)) return false;
+            activity = FindActivity(w, w.crossingActivity);
+            if (activity == null || a.Schedule.Find(activity.id) == null) return false;
+            int dx = a.To.X - a.From.X, dy = a.To.Y - a.From.Y;
+            var turn = WalkManeuver.Classify(a.From, a.To, a.Route[0]);
+            WalkManeuver.Right(dx, dy, out int rx, out int ry);
+            int s = a.Side >= 0f ? 1 : -1;
+            bool sideArm = IsRoad(new GridCoord(a.To.X + rx * s, a.To.Y + ry * s));
+            bool aheadArm = IsRoad(new GridCoord(a.To.X + dx, a.To.Y + dy));
+            return WalkManeuver.CrossesRoad(turn, sidewalkOffset * a.Side, sideArm, aheadArm);
         }
 
         /// <summary>The walk playback rate that reaches the next clip's first frame exactly at its start point.</summary>
@@ -879,6 +923,28 @@ namespace TownBuilder
             float ds = dt * a.Speed;
             float before = a.T;
             a.T += ds;
+            if (CrossingPending(a, out var waitAct) && a.T >= (float)WalkManeuver.CrossingWaitT)
+            {
+                // v0.45.33: stand at the kerb a moment before crossing (the activity's stop / loop / start clips), then cross.
+                a.WaitedAtTo = true;
+                if (before <= (float)WalkManeuver.CrossingWaitT + 1e-4f)
+                {
+                    a.T = (float)WalkManeuver.CrossingWaitT;
+                    Place(a);
+                    var (sheet, flip) = SheetFor(a.Walker, a.From, a.To);
+                    a.StopSheet = sheet;
+                    a.StopFlip = flip;
+                    a.ClockRate = 1f;
+                    var w = a.Walker;
+                    a.Schedule.StopFor(a.Schedule.Find(waitAct.id), w.crossingWaitSeconds.x, w.crossingWaitSeconds.y);
+                    a.Doing = waitAct;
+                    CountMove(a, "crossing_wait");
+                    AnimateWalker(a, 0f);
+                    return;
+                }
+                // (already past the kerb when the crossing became known, e.g. straight out of a turn: no wait)
+            }
+
             while (true)
             {
                 float start = PendingStart(a, out var turn, out var clip, out var sheet, out bool flip);
@@ -911,6 +977,7 @@ namespace TownBuilder
                 a.To = a.Route[0];
                 a.Route.RemoveAt(0);
                 a.SkipTurnAtTo = false;
+                a.WaitedAtTo = false;
                 EnsureRoute(a);
             }
 
@@ -929,7 +996,7 @@ namespace TownBuilder
             a.MoveTurn = turn;
             a.ClockRate = 1f;
             a.Turns++;
-            _movesPlayed[clipName] = MovesPlayed(clipName) + 1;
+            CountMove(a, clipName);
             StepMove(a, elapsed);
         }
 
@@ -956,7 +1023,7 @@ namespace TownBuilder
                     a.Move = "turn_back";
                     a.MoveOrigin = end;
                     a.MoveClock = 0f;
-                    _movesPlayed["turn_back"] = MovesPlayed("turn_back") + 1;
+                    CountMove(a, "turn_back");
                     StepMove(a, over);
                     return;
                 }
@@ -985,6 +1052,7 @@ namespace TownBuilder
             a.From = a.To;
             a.To = a.Route[0];
             a.Route.RemoveAt(0);
+            a.WaitedAtTo = false;
             EnsureRoute(a);
             Vector2 from = grid.CellCenterWorld(a.From);
             Vector2 dir = new Vector2(a.To.X - a.From.X, a.To.Y - a.From.Y);

@@ -137,15 +137,18 @@ namespace TownBuilder.Tests
             }
 
             // v0.45.32: the catwalk boy turns at junctions and bends with Turn 90 Left/Right, and at dead ends stops then
-            // turns back (Walk Stop is always followed by Start Turn 180 Left).
+            // turns back (Walk Stop is always followed by Start Turn 180 Left). v0.45.33: the texting boy too (his own clips);
+            // the counts are for both.
             int corners = street.MovesPlayed("turn_left") + street.MovesPlayed("turn_right");
-            Assert.Greater(corners, 0, "the catwalk boy turned at a junction or bend with a turn clip");
+            Assert.Greater(corners, 0, "a walker turned at a junction or bend with a turn clip");
             int stops = street.MovesPlayed("walk_stop"), backs = street.MovesPlayed("turn_back");
             Assert.That(stops - backs, Is.InRange(0, 1), "every Walk Stop at a dead end goes on into the turn back");
             Assert.LessOrEqual(street.WorstEntryError, 1f, "every clip starts within a frame of the walk frame it continues (no pop)");
-            Assert.Greater(turnFrames[firsts.FindIndex(w => w.id == "catwalk")], 0, "turning shows");
-            Assert.AreEqual(0, turnFrames[firsts.FindIndex(w => w.id == "texting")], "the texting boy is unchanged: no turn clips");
-            Debug.Log($"[StreetLife] catwalk turns: left {street.MovesPlayed("turn_left")}, right {street.MovesPlayed("turn_right")}, " +
+            Assert.Greater(turnFrames[firsts.FindIndex(w => w.id == "catwalk")] + turnFrames[firsts.FindIndex(w => w.id == "texting")], 0, "turning shows");
+            foreach (var id in new[] { "catwalk", "texting" })
+                Debug.Log($"[StreetLife] {id}: left {street.MovesPlayed(id, "turn_left")}, right {street.MovesPlayed(id, "turn_right")}, " +
+                          $"dead-end stops {street.MovesPlayed(id, "walk_stop")}, turn backs {street.MovesPlayed(id, "turn_back")}");
+            Debug.Log($"[StreetLife] walker turns: left {street.MovesPlayed("turn_left")}, right {street.MovesPlayed("turn_right")}, " +
                       $"dead-end stops {stops}, turn backs {backs}, corners skipped {street.TurnsSkipped}, worst entry {street.WorstEntryError:0.##} frames; furthest past a road cell's edge {worstOff:0.###} cells");
 
             Assert.AreEqual(2, street.Walkers, "never duplicated");
