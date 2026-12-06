@@ -86,6 +86,20 @@ namespace TownBuilder.Tests
             cameraController.SnapTo(map.center, 2f);
             cameraController.PanBy(new Vector2(100, 0));
             Assert.Greater(cameraController.TargetPosition.x - map.center.x, a * 0.4, "zoomed in, you can still pan far towards a corner");
+
+            // v0.45.30: the closest zoom is 1.0 (was 1.6), it holds, and panning there still stops at the land.
+            Assert.AreEqual(1f, cameraController.MinSize, 0.001f, "closest zoom");
+            cameraController.SnapTo(map.center, 0.1f);
+            Assert.AreEqual(cameraController.MinSize, cam.orthographicSize, 0.001f, "can't zoom closer than the closest zoom");
+            foreach (var push in new[] { new Vector2(100, 0), new Vector2(-100, 0), new Vector2(0, 100), new Vector2(0, -100) })
+            {
+                cameraController.SnapTo(map.center, 0.1f);
+                cameraController.PanBy(push);
+                var p = cameraController.TargetPosition;
+                float s = cameraController.MinSize, hw = s * cam.aspect;
+                Assert.IsTrue(p.x - hw >= map.xMin - 0.01f && p.x + hw <= map.xMax + 0.01f && p.y - s >= map.yMin - 0.01f && p.y + s <= map.yMax + 0.01f,
+                    $"zoomed right in, pushed {push}: the view stays within the land's rectangle");
+            }
             yield return null;
         }
     }

@@ -849,7 +849,7 @@ namespace TownBuilder.EditorTools
         public const int DogRunCells = 8;
         public const float DogFramesPerSecond = 24f;
         public const float DogPlaybackSpeed = 1f;
-        public const float DogScale = 1f;
+        public const float DogScale = 0.45f; // v0.45.30: sitting about 0.13 units tall, under half the boys (0.31); the run speed follows
         public const float DogRunSpeed = 0f; // 0 = matched to the legs (measured stride × frame rate)
         public const float DogSitSeconds = 2.5f;
 

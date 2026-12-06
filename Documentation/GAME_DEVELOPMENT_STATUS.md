@@ -511,7 +511,7 @@ The deepest chain is **Cake** (level 10). It needs three sub-chains: feed → eg
 |---|---|---|
 | Individual farm animals (feeding, per-animal production) | **Not implemented** | No animal classes exist. |
 | Animal buildings | **Implemented as factories** | Chicken Coop: 1 Chicken Feed → 1 Egg in 6 min. Dairy Shed: 1 Cow Feed → 1 Milk in 10 min. "Feeding" = queueing the recipe. No animal sprites move. |
-| Street dog | **Cosmetic** | `Scripts/World/StreetDog.cs`, rules in `Scripts/Domain/Animation/StreetRunner.cs`. It runs back and forth along one street through cell (19,16), up to 8 cells each way. It uses a 24 fps sprite sheet (`Art/Characters/Dog/dog_sheet.png`): sit → stand → run → stop → sit, with the run speed matched to its legs (≈0.66 units/s). Not saved, no gameplay. |
+| Street dog | **Cosmetic** | `Scripts/World/StreetDog.cs`, rules in `Scripts/Domain/Animation/StreetRunner.cs`. It runs back and forth along one street through cell (19,16), up to 8 cells each way. It uses a 24 fps sprite sheet (`Art/Characters/Dog/dog_sheet.png`): sit → stand → run → stop → sit, drawn at scale 0.45 (SceneBuilder.DogScale; Dog > Sprite Sheet Animator > Scale), with the run speed matched to its legs (≈0.3 units/s). Not saved, no gameplay. |
 | Other pets, fish, bees | **Not implemented** | |
 
 ### 6.2 NPCs, vehicles and movement (`Scripts/World/StreetLife.cs`)

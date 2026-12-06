@@ -14,8 +14,9 @@ namespace TownBuilder
         [SerializeField] private PointerInput pointerInput;
 
         [Header("Zoom (orthographic size)")]
-        [Tooltip("Closest zoom (v0.38.3: 1.6, was 2.5). Smaller = closer.")]
-        [SerializeField] private float minOrthographicSize = 1.6f;
+        [Tooltip("Closest zoom: half the screen height in world units. Smaller = closer. v0.45.30: 1.0 (was 1.6, before v0.38.3 2.5).")]
+        [SerializeField, Min(0.3f)] private float minOrthographicSize = 1.0f;
+        [Tooltip("Widest zoom cap. The map's size usually limits zoom-out first (see Widest Zoom Share).")]
         [SerializeField] private float maxOrthographicSize = 12f;
         [SerializeField] private float zoomSmoothTime = 0.08f;
 
@@ -75,6 +76,9 @@ namespace TownBuilder
 
         /// <summary>The map the view is kept on (tests).</summary>
         public DiamondView Map => _map;
+
+        /// <summary>The closest zoom allowed (tests).</summary>
+        public float MinSize => minOrthographicSize;
 
         /// <summary>The largest zoom-out allowed now (tests).</summary>
         public float MaxSizeNow => EffectiveMaxSize();
