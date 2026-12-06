@@ -98,8 +98,9 @@ namespace TownBuilder
         [Tooltip("Cells per second; a walker whose render has no measured stride walks at 0.3 x this.")]
         [SerializeField] private float walkSpeed = 0.55f;
         [SerializeField] private float driveSpeed = 0.9f; // v0.44.8: slower (was 1.9 cells per second)
-        [Tooltip("Sideways offset from the road centre, in cells: walkers on the edge, cars in the right-hand lane.")]
-        [SerializeField] private float sidewalkOffset = 0.36f;
+        [Tooltip("Sideways offset from the road centre, in cells: walkers on the pavement, cars in the right-hand lane.")]
+        // v0.45.31: on the asphalt road's slab pavement, clear of the curb (RoadTileBuilder.PavementWalkCells; was 0.36, on the curb).
+        [SerializeField] private float sidewalkOffset = 0.453f;
         [SerializeField] private float laneOffset = 0.2f; // v0.44.8: the smaller vehicles keep to their half of the road
 
         // Fallback car (no vehicle types): footprint 1.3 long (X) × 0.7 wide (Y) cells.

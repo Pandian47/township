@@ -190058,7 +190058,7 @@ MonoBehaviour:
   cars: 4
   walkSpeed: 0.55
   driveSpeed: 0.9
-  sidewalkOffset: 0.36
+  sidewalkOffset: 0.453
   laneOffset: 0.2
 --- !u!4 &1478579978
 Transform:

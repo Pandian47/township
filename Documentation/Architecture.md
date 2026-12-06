@@ -862,6 +862,18 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   darker face on every side without a road and kerb corners between joining streets, a dashed yellow centre line through
   straight pieces, bends and dead ends, and zebra crossings at junctions (3-4 joins). The other road styles keep their kerbs.
   Redraw: delete `Tiles/Roads/PH_Road_Road_*.png` and run the setup. Tests: `AsphaltRoadTests`.
+* v0.45.31 redraw (our own art, after an owner look reference): 256x128 pictures at 256 px per unit (still one cell; older
+  128 px pictures are redrawn by the setup). The outline is a distance field in the cell's grid units (`AsphaltShape`):
+  each joining street is a band of half-width `RoadHalf` (0.64) with a round end in the middle; dead ends and lone pieces end square with rounded corners and
+  a thick raised curb; a bend is a quarter ring round its corner; junction and inner-bend pavement corners are rounded
+  (`Fillet`). Outside the asphalt: a raised curb stone (`CurbWidth`, shaded face on the side facing the viewer) and slab pavement
+  (half-cell slabs, joints on the cell edges so tiles join). Dashes are half a cell with half-cell gaps (a dash across every cell
+  edge) and follow the bend's curve; junctions have zebra crossings and crossroads a manhole. Straight pieces have look-alikes
+  (`PH_Road_Road_05/10_Manhole|Drains.png`) in `JoinedRoadTile.details`, picked per cell by `RoadJoins.Variant` (about 1 cell in 5
+  each); only the picture changes, not the road data or saves. Walkers walk at `StreetLife.sidewalkOffset` 0.453 cells
+  (`RoadTileBuilder.PavementWalkCells`, was 0.36 on the kerb). Preview: `-executeMethod
+  TownBuilder.EditorTools.RoadTileBuilder.PreviewFromCommandLine` writes `Logs/Preview_Roads.png` and `_Close.png`.
+  Known limit: the 4-neighbour mask means two roads laid side by side still get a curb between them.
 
 ## 6g6zb. Vehicles (v0.44.5)
 

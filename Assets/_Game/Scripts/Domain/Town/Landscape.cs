@@ -127,6 +127,25 @@ namespace TownBuilder.Domain
             if (isRoad(new GridCoord(cell.X, cell.Y - 1))) mask |= MinusY;
             return mask;
         }
+
+        /// <summary>
+        /// v0.45.31: which picture a road cell shows among its piece's look-alikes (0 = the plain piece, 1.. = a detail such as a
+        /// manhole or drains). Fixed per cell, so a road always looks the same, and spread so details don't repeat in a pattern.
+        /// About one cell in <paramref name="oneIn"/> gets each detail.
+        /// </summary>
+        public static int Variant(GridCoord cell, int details, int oneIn = 5)
+        {
+            if (details <= 0 || oneIn <= details) return 0;
+            unchecked
+            {
+                uint h = (uint)(cell.X * 73856093) ^ (uint)(cell.Y * 19349663);
+                h ^= h >> 13;
+                h *= 0x5bd1e995;
+                h ^= h >> 15;
+                int pick = (int)(h % (uint)oneIn);
+                return pick < details ? pick + 1 : 0;
+            }
+        }
     }
 
     /// <summary>
