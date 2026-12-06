@@ -81,11 +81,9 @@ namespace TownBuilder.Tests
             scene.SaveNow();
             Object.DestroyImmediate(GameRoot.Current.gameObject);
             yield return null;
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (GameRoot.Current == null && Time.realtimeSinceStartup < end) yield return null;
-            Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
-            yield return LoadTown();
+            yield return TestTown.CloseAllScenes();
+            yield return LoadTown(); // like reopening the app: the town continues the save by itself
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
             scene = Object.FindAnyObjectByType<TownSceneController>();
             Assert.AreEqual((int)System.Math.Floor(content.HomeCoinsMaxHours * scene.Homes.CoinsPerHour(home)), scene.Homes.Pending(home),
                 "a full home after a long time away");

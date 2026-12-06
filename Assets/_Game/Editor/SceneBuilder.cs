@@ -15,12 +15,13 @@ using static TownBuilder.EditorTools.EditorUtil;
 
 namespace TownBuilder.EditorTools
 {
-    /// <summary>Creates the Boot, MainMenu and Town scenes with their full hierarchy and wired references.</summary>
+    /// <summary>Creates the Boot and Town scenes with their full hierarchy and wired references (v0.45.24: no main menu).</summary>
     public static class SceneBuilder
     {
         public const string ScenesFolder = "Assets/_Game/Scenes";
         public static string BootPath => $"{ScenesFolder}/{SceneNames.Boot}.unity";
-        public static string MainMenuPath => $"{ScenesFolder}/{SceneNames.MainMenu}.unity";
+        /// <summary>v0.45.24: the old main menu scene; deleted when the scenes are built.</summary>
+        public const string OldMainMenuPath = "Assets/_Game/Scenes/MainMenu.unity";
         public static string TownPath => $"{ScenesFolder}/{SceneNames.Town}.unity";
 
         /// <summary>Map length along grid Y (v0.45.19: 48, was 36: more land at the top).</summary>
@@ -46,7 +47,7 @@ namespace TownBuilder.EditorTools
         {
             PlaceholderArtGenerator.EnsureFolder(ScenesFolder);
             if (overwrite || !File.Exists(BootPath)) BuildBoot();
-            if (overwrite || !File.Exists(MainMenuPath)) BuildMainMenu();
+            if (File.Exists(OldMainMenuPath)) AssetDatabase.DeleteAsset(OldMainMenuPath); // the game opens straight into the town
             if (overwrite || !File.Exists(TownPath)) BuildTown();
         }
 
@@ -118,7 +119,9 @@ namespace TownBuilder.EditorTools
                 player.playOnAwake = false;
                 player.isLooping = false;
                 player.renderMode = UnityEngine.Video.VideoRenderMode.RenderTexture;
-                player.audioOutputMode = UnityEngine.Video.VideoAudioOutputMode.Direct;
+                player.audioOutputMode = LoadingScreenArt.VideoAudio
+                    ? UnityEngine.Video.VideoAudioOutputMode.Direct
+                    : UnityEngine.Video.VideoAudioOutputMode.None;
             }
 
             // The title sits on the sign's boards, placed in shares of the picture so it follows the picture's scaling.
@@ -170,6 +173,7 @@ namespace TownBuilder.EditorTools
                 so.FindProperty("signSway").animationCurveValue = LoadingScreenArt.SwayCurve();
                 so.FindProperty("fadeStart").floatValue = LoadingScreenArt.VideoFadeStart;
                 so.FindProperty("fadeEnd").floatValue = LoadingScreenArt.VideoFadeEnd;
+                so.FindProperty("videoAudio").boolValue = LoadingScreenArt.VideoAudio;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             else
@@ -178,56 +182,6 @@ namespace TownBuilder.EditorTools
             }
 
             return screen;
-        }
-
-        // ================================================================== Main menu
-
-        private static void BuildMainMenu()
-        {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var content = LoadContent();
-            CreateCamera("MainCamera", null, new Color(0.55f, 0.8f, 0.95f), 5f);
-
-            var ui = Go("UI");
-            var canvas = CreateCanvas(ui.transform);
-            CreateEventSystem(ui.transform);
-
-            var background = Stretch("Background", canvas.transform);
-            AddImage(background, new Color(0.62f, 0.83f, 0.6f), rounded: false);
-            var safe = Stretch("SafeArea", canvas.transform);
-            safe.gameObject.AddComponent<SafeAreaFitter>();
-
-            var title = MakeRect("Title", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -90), new Vector2(1400, 170));
-            Label(title, "Text", ProjectSetup.ProductName, 120, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-            var subtitle = MakeRect("Subtitle", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -260), new Vector2(1400, 60));
-            Label(subtitle, "Text", "Farm & Town", 40, TextAnchor.MiddleCenter, new Color(0.2f, 0.3f, 0.2f));
-
-            var column = MakeRect("Buttons", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(520, 420));
-            VColumn(column, 28, TextAnchor.MiddleCenter);
-            var continueButton = MakeButton(column, "ContinueButton", "Continue", new Vector2(480, 110), Green, 46);
-            var newGameButton = MakeButton(column, "NewGameButton", "New Game", new Vector2(480, 110), Blue, 46);
-            var settingsButton = MakeButton(column, "SettingsButton", "Settings", new Vector2(480, 110), Slate, 46);
-
-            var statusRect = MakeRect("Status", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 60), new Vector2(1400, 80));
-            var status = Label(statusRect, "Text", "", 36, TextAnchor.MiddleCenter, new Color(0.6f, 0.1f, 0.1f));
-
-            var settingsPanel = BuildSettingsPanel(canvas.transform);
-
-            var dialog = CreateConfirmDialog(canvas.transform);
-            BuildQuitDialog(canvas.transform); // last: drawn on top, handles the phone's back button
-
-            var controllerGo = Go("MainMenuController");
-            var controller = controllerGo.AddComponent<MainMenuController>();
-            Wire(controller,
-                ("fallbackContent", content),
-                ("continueButton", continueButton),
-                ("newGameButton", newGameButton),
-                ("settingsButton", settingsButton),
-                ("statusText", status),
-                ("confirmDialog", dialog),
-                ("settingsPanel", settingsPanel));
-
-            EditorSceneManager.SaveScene(scene, MainMenuPath);
         }
 
         public const string CreditsTextPath = "Assets/_Game/Data/Text/Credits.txt";
@@ -262,9 +216,9 @@ namespace TownBuilder.EditorTools
         }
 
         /// <summary>
-        /// Settings window (v0.35.0), shared by the main menu and the town: wooden frame with the SETTINGS sign, music and
-        /// sound sliders, Privacy policy / Credits / Privacy and ads buttons, Main menu (town only), version. Credits is a
-        /// second framed window with the scrolling credits and font licence.
+        /// Settings window (v0.35.0) of the town: wooden frame with the SETTINGS sign, music and sound sliders, reduce motion,
+        /// Privacy policy / Credits / Privacy and ads buttons, version (v0.45.24: no Main menu button). Credits is a second
+        /// framed window with the scrolling credits and font licence.
         /// </summary>
         private static SettingsPanel BuildSettingsPanel(Transform canvas)
         {
@@ -288,7 +242,6 @@ namespace TownBuilder.EditorTools
             var credits = MakeButton(links, "CreditsButton", "Credits", new Vector2(250, 100), Blue, 36);
             var consent = MakeButton(links, "PrivacyOptionsButton", "Privacy & ads", new Vector2(310, 100), Slate, 36);
 
-            var mainMenu = MakeButton(body, "MainMenuButton", "Main menu", new Vector2(420, 110), Green, 44);
             var message = Label(body, "Message", "", 30, TextAnchor.MiddleCenter, new Color(0.6f, 0.25f, 0.1f));
             Prefer(message, 980, 70);
             var version = Label(body, "Version", "Version", 26, TextAnchor.MiddleCenter, new Color(0.45f, 0.42f, 0.38f));
@@ -320,7 +273,7 @@ namespace TownBuilder.EditorTools
             var panel = container.gameObject.AddComponent<SettingsPanel>();
             Wire(panel, ("panelRoot", root.gameObject), ("musicSlider", music), ("sfxSlider", sfx), ("closeButton", close),
                 ("reduceMotionButton", reduceMotion), ("reduceMotionLabel", reduceMotionLabel),
-                ("privacyOptionsButton", consent), ("privacyPolicyButton", policy), ("creditsButton", credits), ("mainMenuButton", mainMenu),
+                ("privacyOptionsButton", consent), ("privacyPolicyButton", policy), ("creditsButton", credits),
                 ("messageText", message), ("versionText", version), ("creditsRoot", creditsRoot.gameObject), ("creditsText", creditsText),
                 ("creditsCloseButton", creditsClose), ("creditsScroll", scroll),
                 ("creditsSource", AssetDatabase.LoadAssetAtPath<TextAsset>(CreditsTextPath)));
@@ -384,10 +337,15 @@ namespace TownBuilder.EditorTools
             var railEnds = CreateTilemap("RailEndsTilemap", gridGo.transform, 2);
             // v0.45.16: the road on under the mountain's bridge (drawn only, under the real road; the rock hides the rest).
             var tunnelRoad = CreateTilemap("TunnelRoadTilemap", gridGo.transform, 1);
+            // v0.45.23: ground round the land out to the camera's reach (not playable: the grid's bounds come from the ground
+            // tilemap), with the road and railway drawn on out through it.
+            var outerGround = CreateTilemap("OuterGroundTilemap", gridGo.transform, 0);
+            var outerWays = CreateTilemap("OuterWaysTilemap", gridGo.transform, 2);
             PaintStarterMap(ground, road, water, art);
             PaintRailway(rail, road, water);
             PaintRailEnds(railEnds);
             PaintTunnelRoad(tunnelRoad);
+            PaintOuterGround(outerGround, outerWays, road, rail, art);
 
             var isoGrid = gridGo.AddComponent<IsoGrid>();
             Wire(isoGrid, ("grid", grid), ("groundTilemap", ground));
@@ -444,6 +402,8 @@ namespace TownBuilder.EditorTools
             var landscape = Go("LandscapeController", systems.transform).AddComponent<LandscapeController>();
             var seasonArt = PlaceholderArtGenerator.LoadSeasonArt();
             Wire(seasons, ("groundTilemap", ground), ("buildings", buildingController), ("placement", placement));
+            var outerGroundMap = GameObject.Find("OuterGroundTilemap")?.GetComponent<Tilemap>();
+            if (outerGroundMap != null) WireArray(seasons, "extraGroundTilemaps", outerGroundMap);
             WireArray(seasons, "grassTiles", seasonArt.Grass);
             WireArray(seasons, "fallingSprites", seasonArt.Falling);
             WireArray(seasons, "treeSprites", seasonArt.Trees);
@@ -543,6 +503,12 @@ namespace TownBuilder.EditorTools
                 .Select(k => new LockedForest.KindSprites { kind = k, seasons = ForestArt.Load(ForestArt.Kinds[(int)k]) }).ToArray();
             Go("LockedForest", world.transform).AddComponent<LockedForest>().EditorConfigure(sceneController, land, ground,
                 new[] { road, water, rail, farm }, forestKinds);
+            // v0.45.21: a cliff wall round the land (gaps where the road and railway leave the map).
+            // v0.45.23: a thick cliff band, then wild trees and rocks out to the edge of the outer ground.
+            var wildKinds = new[] { "pine_a", "pine_b", "tree_round_a", "tree_round_b", "bush_a", "rock" }
+                .Select(k => new LandCliffs.SeasonSprites { seasons = ForestArt.Load(k) }).ToArray();
+            Go("LandCliffs", world.transform).AddComponent<LandCliffs>().EditorConfigure(isoGrid, sceneController,
+                new[] { road, rail }, CliffArt.Load(false), CliffArt.Load(true), wildKinds, OuterMargin);
             Wire(train, ("buildings", buildingController),
                 ("lockIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath)));
             Wire(truck, ("buildings", buildingController),
@@ -677,6 +643,51 @@ namespace TownBuilder.EditorTools
             tunnelRoad.RefreshAllTiles();
             tunnelRoad.CompressBounds();
             EditorUtility.SetDirty(tunnelRoad);
+        }
+
+        /// <summary>How many cells round the land the surroundings go (the camera never sees past them).</summary>
+        public const int OuterMargin = 28;
+
+        /// <summary>
+        /// v0.45.23: grass all round the land out to <see cref="OuterMargin"/> cells (swapped for the season's grass like the land), and
+        /// the road and the railway carried straight on out from where they leave the map, drawn only.
+        /// </summary>
+        private static void PaintOuterGround(Tilemap outer, Tilemap ways, Tilemap road, Tilemap rail, PlaceholderArtGenerator.Result art)
+        {
+            var cells = new List<Vector3Int>();
+            for (int x = -OuterMargin; x < MapSizeX + OuterMargin; x++)
+            for (int y = -OuterMargin; y < MapSize + OuterMargin; y++)
+                if (x < 0 || y < 0 || x >= MapSizeX || y >= MapSize) cells.Add(new Vector3Int(x, y, 0));
+            outer.SetTiles(cells.ToArray(), Enumerable.Repeat(art.Grass, cells.Count).ToArray());
+
+            var wayCells = new List<Vector3Int>();
+            var wayTiles = new List<TileBase>();
+            foreach (var (map, tile) in new[] { (road, road.GetTile(new Vector3Int(0, 0, 0))), (rail, (TileBase)null) })
+            {
+                for (int x = 0; x < MapSizeX; x++)
+                for (int y = 0; y < MapSize; y++)
+                {
+                    var c = new Vector3Int(x, y, 0);
+                    var t = map.GetTile(c);
+                    if (t == null) continue;
+                    int dx = x == 0 ? -1 : x == MapSizeX - 1 ? 1 : 0;
+                    int dy = dx != 0 ? 0 : y == 0 ? -1 : y == MapSize - 1 ? 1 : 0;
+                    if (dx == 0 && dy == 0) continue;
+                    for (int k = 1; k <= OuterMargin; k++)
+                    {
+                        wayCells.Add(new Vector3Int(x + dx * k, y + dy * k, 0));
+                        wayTiles.Add(t);
+                    }
+                }
+            }
+
+            ways.SetTiles(wayCells.ToArray(), wayTiles.ToArray());
+            foreach (var m in new[] { outer, ways })
+            {
+                m.RefreshAllTiles();
+                m.CompressBounds();
+                EditorUtility.SetDirty(m);
+            }
         }
 
         private static void PaintRailway(Tilemap rail, Tilemap road, Tilemap water)
@@ -1940,7 +1951,7 @@ namespace TownBuilder.EditorTools
             var title = Label(window, "Title", "Developer mode (test builds only)", 34, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
             Prefer(title, 560, 60);
 
-            Button Row(string name, string label, Color color) => MakeButton(window, name, label, new Vector2(560, 74), color, 26);
+            Button Row(string name, string label, Color color) => MakeButton(window, name, label, new Vector2(560, 68), color, 26);
             var coins = Row("CoinsButton", "+10,000 coins  +100 gems", new Color(0.95f, 0.65f, 0.15f));
             var levelUp = Row("LevelUpButton", "Level up (+1)", Blue);
             var unlockAll = Row("UnlockAllButton", $"Unlock everything (level {DevTools.UnlockAllLevel})", Blue);
@@ -1951,13 +1962,14 @@ namespace TownBuilder.EditorTools
             var startEvent = Row("DevEventButton", "Start weekend event now", new Color(0.95f, 0.5f, 0.15f));
             var findItem = Row("DevCollectionButton", "Find a collection item", new Color(0.2f, 0.6f, 0.6f));
             var nextSeason = Row("DevSeasonButton", "Next season (test)", new Color(0.35f, 0.55f, 0.2f));
+            var newTown = Row("DevNewTownButton", "New town (deletes this town)", Red); // v0.45.24: replaces the main menu's New Game
             var close = Row("CloseButton", "Close", Slate);
 
             var panel = container.gameObject.AddComponent<DevPanel>();
             Wire(panel, ("openButton", open), ("panelRoot", root.gameObject), ("closeButton", close), ("coinsButton", coins),
                 ("levelUpButton", levelUp), ("unlockAllButton", unlockAll), ("fillBarnButton", fillBarn),
                 ("finishTimersButton", finish), ("unlockLandButton", land), ("dailyAgainButton", dailyAgain), ("eventButton", startEvent),
-                ("collectionButton", findItem), ("seasonButton", nextSeason));
+                ("collectionButton", findItem), ("seasonButton", nextSeason), ("newTownButton", newTown));
             root.gameObject.SetActive(false);
             return panel;
         }

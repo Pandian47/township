@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace TownBuilder.Tests
 {
-    /// <summary>Settings window (v0.35.0): opened from the town's menu button and the main menu; credits; privacy policy.</summary>
+    /// <summary>Settings window (v0.35.0): opened from the town's menu button; credits; privacy policy. v0.45.24: no main menu.</summary>
     public sealed class SettingsFlowTests
     {
         private string _saveDir;
@@ -29,7 +29,7 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator TownMenuButton_OpensSettings_WithCreditsAndMainMenu()
+        public IEnumerator TownMenuButton_OpensSettings_WithCredits_AndNoMainMenu()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
@@ -41,7 +41,8 @@ namespace TownBuilder.Tests
             yield return null;
             Assert.IsTrue(settings.IsOpen, "the menu button opens Settings instead of leaving the town");
             Assert.AreEqual(SceneNames.Town, SceneManager.GetActiveScene().name);
-            Assert.IsTrue(settings.MainMenuButton.gameObject.activeSelf, "town settings offer Main menu");
+            Assert.IsFalse(System.Linq.Enumerable.Any(settings.GetComponentsInChildren<UnityEngine.UI.Button>(true), b => b.name == "MainMenuButton"),
+                "v0.45.24: there is no main menu to go back to");
 
             settings.CreditsButton.onClick.Invoke();
             Assert.IsTrue(settings.CreditsOpen);
@@ -60,26 +61,6 @@ namespace TownBuilder.Tests
                 settings.PrivacyPolicyButton.onClick.Invoke();
                 Assert.AreEqual(SettingsPanel.NoPrivacyUrlMessage, settings.Message);
             }
-
-            settings.MainMenuButton.onClick.Invoke();
-            float end = Time.realtimeSinceStartup + 5f;
-            while (SceneManager.GetActiveScene().name != SceneNames.MainMenu && Time.realtimeSinceStartup < end) yield return null;
-            Assert.AreEqual(SceneNames.MainMenu, SceneManager.GetActiveScene().name, "Main menu saves and leaves the town");
-        }
-
-        [UnityTest]
-        public IEnumerator MainMenuSettings_HasNoMainMenuButton()
-        {
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            yield return null;
-            yield return null;
-            var settings = Object.FindAnyObjectByType<SettingsPanel>();
-            Assert.IsNotNull(settings);
-            settings.Open();
-            Assert.IsTrue(settings.IsOpen);
-            Assert.IsFalse(settings.MainMenuButton.gameObject.activeSelf, "already in the main menu");
-            settings.CreditsButton.onClick.Invoke();
-            StringAssert.Contains("Fredoka", settings.CreditsText);
         }
 
         private static IEnumerator LoadTown()

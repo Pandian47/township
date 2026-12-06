@@ -51,7 +51,7 @@ namespace TownBuilder
         [Header("Bottom navigation")]
         [SerializeField] private GameObject bottomNavigation;
         [SerializeField] private Button buildButton;
-        [Tooltip("The round menu button opens Settings (sound, credits, privacy, main menu).")]
+        [Tooltip("The round menu button opens Settings (sound, credits, privacy).")]
         [SerializeField] private Button menuButton;
         [SerializeField] private SettingsPanel settingsPanel;
         [Tooltip("Phone back button: closes the top window, or asks to quit.")]
@@ -94,7 +94,7 @@ namespace TownBuilder
 
         public void Initialize(PlacementSystem placement, FarmingController farming, ProductionController production, ConstructionController construction, OrderService orders,
             ProgressionService progression, StorageService storage, Wallet wallet,
-            PlayerProgress progress, GameContent content, IAdService ads, Action onMenu)
+            PlayerProgress progress, GameContent content, IAdService ads)
         {
             _placement = placement;
             _farming = farming;
@@ -151,7 +151,7 @@ namespace TownBuilder
             });
             if (settingsPanel != null)
             {
-                settingsPanel.Initialize(ads, content.AdsConfig != null ? content.AdsConfig.PrivacyPolicyUrl : "", onMenu);
+                settingsPanel.Initialize(ads, content.AdsConfig != null ? content.AdsConfig.PrivacyPolicyUrl : "");
                 menuButton.onClick.AddListener(() =>
                 {
                     _placement.Cancel();
@@ -160,7 +160,8 @@ namespace TownBuilder
             }
             else
             {
-                menuButton.onClick.AddListener(() => onMenu?.Invoke());
+                // No Settings panel in this scene: the main menu is gone, so the button only cancels placement.
+                menuButton.onClick.AddListener(() => _placement.Cancel());
             }
 
             confirmPlacementButton.onClick.AddListener(() => _placement.Confirm());
@@ -224,7 +225,7 @@ namespace TownBuilder
         /// <summary>Developer-mode shortcuts (Editor and test APKs only; hidden otherwise).</summary>
         public void InitializeDev(TownSceneController scene, GameContent content)
         {
-            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show);
+            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show, confirmDialog);
         }
 
         /// <summary>Daily reward calendar (opens by itself when a reward is waiting).</summary>
@@ -259,6 +260,8 @@ namespace TownBuilder
 
         public LandscapePanel LandscapePanel => landscapePanel;
         public SettingsPanel SettingsPanel => settingsPanel;
+        /// <summary>The shared yes/no dialog (also used for save problems before the town is built).</summary>
+        public ConfirmDialog Confirm => confirmDialog;
         public BackButtonHandler BackButton => backButton;
         public TasksPanel TasksPanel => tasksPanel;
         public Button MenuButton => menuButton;

@@ -1,0 +1,385 @@
+fileFormatVersion: 2
+guid: eb623f5dcaaa44d4a9947178d706b5fd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 792627580851626654
+    second: PH_Cliffs_0
+  - first:
+      213: 4204648790289953296
+    second: PH_Cliffs_1
+  - first:
+      213: -731464720765116090
+    second: PH_Cliffs_2
+  - first:
+      213: 2712604738130422671
+    second: PH_Cliffs_3
+  - first:
+      213: -2426503069304505073
+    second: PH_Cliffs_4
+  - first:
+      213: -5894578123762404684
+    second: PH_Cliffs_5
+  - first:
+      213: 6442557587703005951
+    second: PH_Cliffs_6
+  - first:
+      213: 443759528366612714
+    second: PH_Cliffs_7
+  - first:
+      213: 2704755678024258992
+    second: cliff_0_plain
+  - first:
+      213: -3283764001824676161
+    second: cliff_1_plain
+  - first:
+      213: 134711636100054355
+    second: cliff_2_plain
+  - first:
+      213: 4756653391485827799
+    second: cliff_3_plain
+  - first:
+      213: 8651897638293392575
+    second: cliff_0_snow
+  - first:
+      213: -6197176808707650518
+    second: cliff_1_snow
+  - first:
+      213: 3472602598852077041
+    second: cliff_2_snow
+  - first:
+      213: 4313875683004889542
+    second: cliff_3_snow
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cliff_0_plain
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b55bd075f8398520800000000000000
+      internalID: 2704755678024258992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_1_plain
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 4
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb66609d90abd62d0800000000000000
+      internalID: -3283764001824676161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_2_plain
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 4
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35dfad0f4879ed100800000000000000
+      internalID: 134711636100054355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_3_plain
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 4
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7da7b27ce07030240800000000000000
+      internalID: 4756653391485827799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_0_snow
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 372
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbcc483ff07b11870800000000000000
+      internalID: 8651897638293392575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_1_snow
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 372
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2c01bac6843ff9a0800000000000000
+      internalID: -6197176808707650518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_2_snow
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 372
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f52dae3aa9213030800000000000000
+      internalID: 3472602598852077041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cliff_3_snow
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 372
+        width: 240
+        height: 360
+      alignment: 9
+      pivot: {x: 0.5, y: 0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c9b3bae317fddb30800000000000000
+      internalID: 4313875683004889542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PH_Cliffs_0: 792627580851626654
+      PH_Cliffs_1: 4204648790289953296
+      PH_Cliffs_2: -731464720765116090
+      PH_Cliffs_3: 2712604738130422671
+      PH_Cliffs_4: -2426503069304505073
+      PH_Cliffs_5: -5894578123762404684
+      PH_Cliffs_6: 6442557587703005951
+      PH_Cliffs_7: 443759528366612714
+      cliff_0_plain: 2704755678024258992
+      cliff_0_snow: 8651897638293392575
+      cliff_1_plain: -3283764001824676161
+      cliff_1_snow: -6197176808707650518
+      cliff_2_plain: 134711636100054355
+      cliff_2_snow: 3472602598852077041
+      cliff_3_plain: 4756653391485827799
+      cliff_3_snow: 4313875683004889542
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

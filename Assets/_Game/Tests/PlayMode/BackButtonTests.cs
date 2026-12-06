@@ -74,20 +74,5 @@ namespace TownBuilder.Tests
             Assert.AreEqual(1, _quits, "then the game closes");
             Assert.IsFalse(back.QuitDialogOpen);
         }
-
-        [UnityTest]
-        public IEnumerator MainMenu_BackAsksToQuit_StayKeepsPlaying()
-        {
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            yield return null;
-            yield return null;
-            var back = Object.FindAnyObjectByType<BackButtonHandler>();
-            Assert.IsNotNull(back, "the main menu has a back-button handler");
-            back.HandleBack();
-            Assert.IsTrue(back.QuitDialogOpen);
-            GameObject.Find("QuitDialog").transform.Find("Root/Window/Buttons/StayButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-            Assert.IsFalse(back.QuitDialogOpen, "Stay closes the dialog");
-            Assert.AreEqual(0, _quits);
-        }
     }
 }

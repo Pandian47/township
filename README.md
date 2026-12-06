@@ -8,7 +8,7 @@ An original 2D isometric farming and town-building game for Android, built AI-fi
 
 | Feature | State |
 |---|---|
-| Boot → Main menu (Continue / New Game / Settings) → Town | ✅ |
+| Boot (loading screen) → Town: continues the save, or a new town on first launch (v0.45.24: no main menu; DEV → New town resets) | ✅ |
 | 36×36 isometric map (grass, sand, lake, roads) authored in tilemaps | ✅ |
 | Camera: drag with inertia, pinch and mouse-wheel zoom, map bounds | ✅ (verify on device) |
 | Build shop, placement preview, validation, move, remove | ✅ |
@@ -54,7 +54,7 @@ An original 2D isometric farming and town-building game for Android, built AI-fi
 ## Getting started
 
 1. Unity Hub → **Add project from disk** → select this folder.
-2. Open `Assets/_Game/Scenes/Boot.unity` and press **Play**. MainMenu and Town also run when opened directly.
+2. Open `Assets/_Game/Scenes/Boot.unity` and press **Play**. Town also runs when opened directly.
 3. Controls in the Editor: left-drag to pan, mouse wheel to zoom, click to select. On a device: drag, pinch, tap.
 
 ### Useful menus
@@ -95,7 +95,7 @@ Assets/_Game/
   Data/           BuildingDefinition assets (static content)
   Editor/         ProjectSetup, SceneBuilder, PlaceholderArtGenerator, PreviewCapture
   Prefabs/        BuildingView prefab
-  Scenes/         Boot, MainMenu, Town
+  Scenes/         Boot, Town
   ScriptableObjects/GameContent.asset   content catalogue and new-game values
   Scripts/
     Domain/       pure C# rules (no UnityEngine): grid, town, wallet, saves

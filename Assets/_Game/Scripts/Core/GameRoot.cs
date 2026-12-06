@@ -7,7 +7,7 @@ namespace TownBuilder
     /// <summary>
     /// The single persistent object of the game (DontDestroyOnLoad). It owns the <see cref="GameContext"/>.
     /// This is the only global access point; everything else gets its dependencies passed in explicitly.
-    /// Every scene can create it on demand, so MainMenu and Town also run when opened directly in the Editor.
+    /// Every scene can create it on demand, so Town also runs when opened directly in the Editor.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     public sealed class GameRoot : MonoBehaviour

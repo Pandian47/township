@@ -11,6 +11,8 @@ namespace TownBuilder
     /// Composition root of the Town scene: builds the domain model from the active save, hands it to the
     /// scene systems, and saves (debounced autosave + on pause/quit/leave).
     /// Works when the scene is opened directly in the Editor (creates GameRoot and loads/creates a save).
+    /// v0.45.24: the game opens here straight after the loading screen (no main menu): it continues the save, starts a
+    /// new town when there is none, and asks the player what to do when the save can't be used.
     /// </summary>
     public sealed class TownSceneController : MonoBehaviour
     {
@@ -92,6 +94,12 @@ namespace TownBuilder
         public TownEffects Effects => effects;
         public bool IsReady => _town != null;
 
+        public const string NewerSaveMessage = "This town was saved by a newer version of Greenly.\nPlease update the game to keep playing.";
+        public const string UnreadableSaveMessage = "Your saved town could not be read.\nStart a new town?";
+
+        /// <summary>Set when this town is being replaced (dev New town): it must not autosave over the new one.</summary>
+        private bool _closing;
+
         private void Start()
         {
             var root = GameRoot.GetOrCreate(fallbackContent);
@@ -101,19 +109,55 @@ namespace TownBuilder
             if (!_context.HasActiveSave)
             {
                 var load = _context.ContinueGame();
+                foreach (var w in load.Warnings) Debug.LogWarning($"[Save] {w}");
                 if (!load.Succeeded)
                 {
-                    if (load.Status == LoadStatus.FromNewerVersion)
+                    switch (load.Status)
                     {
-                        Debug.LogError("[Town] Save file is from a newer game version; refusing to overwrite it.");
-                        enabled = false;
-                        return;
+                        case LoadStatus.NoSave:
+                            _context.StartNewGame(); // first launch: a brand-new town
+                            break;
+                        case LoadStatus.FromNewerVersion:
+                            // Never overwrite it: the player gets their town back after updating the game.
+                            Debug.LogWarning("[Town] Save file is from a newer game version; refusing to overwrite it.");
+                            ShowSaveProblem(NewerSaveMessage, offerNewTown: false);
+                            return;
+                        default:
+                            Debug.LogWarning($"[Town] Save file could not be read ({load.Status}).");
+                            ShowSaveProblem(UnreadableSaveMessage, offerNewTown: true);
+                            return;
                     }
-
-                    _context.StartNewGame();
                 }
             }
 
+            BuildTown();
+        }
+
+        /// <summary>
+        /// The save can't be played: a dialog over the (empty) town explains it. "Close game" quits (the phone's back button
+        /// presses it too); for an unreadable save "New town" starts over, like the old main menu's New Game did.
+        /// </summary>
+        private void ShowSaveProblem(string message, bool offerNewTown)
+        {
+            var dialog = hud != null ? hud.Confirm : null;
+            if (dialog == null)
+            {
+                Debug.LogError("[Town] No ConfirmDialog in the HUD; rebuild the scenes.");
+                return;
+            }
+
+            Action newTown = null;
+            if (offerNewTown)
+                newTown = () =>
+                {
+                    _context.StartNewGame();
+                    BuildTown();
+                };
+            dialog.ShowChoice(message, offerNewTown ? "New town" : null, newTown, "Close game", () => BackButtonHandler.QuitApplication?.Invoke());
+        }
+
+        private void BuildTown()
+        {
             var save = _context.ActiveSave;
             var warnings = new List<string>();
 
@@ -269,7 +313,7 @@ namespace TownBuilder
             if (effects != null) effects.Initialize(_town, happinessController);
             if (effects != null && happinessController != null) happinessController.Rewarded += effects.ShowReward;
 
-            hud.Initialize(placement, farming, production, construction, _orders, _progression, _storage, _wallet, _progress, _context.Content, _context.Ads, ReturnToMainMenu);
+            hud.Initialize(placement, farming, production, construction, _orders, _progression, _storage, _wallet, _progress, _context.Content, _context.Ads);
             if (hud.BackButton != null) hud.BackButton.BeforeQuit = SaveNow; // quitting from the back button saves first
             hud.InitializeTasks(_tasks);
             if (trainController != null) hud.InitializeTrain(trainController, _context.Content, _inventory, _context.Ads);
@@ -348,7 +392,7 @@ namespace TownBuilder
         public void SaveNow()
         {
             _saveDueAt = -1f;
-            if (_town == null || _context?.ActiveSave == null) return;
+            if (_closing || _town == null || _context?.ActiveSave == null) return;
 
             try
             {
@@ -381,11 +425,15 @@ namespace TownBuilder
         // Storage bonuses only count for finished buildings.
         private void OnConstructionChanged(string instanceId) => _storage?.Refresh();
 
-        private void ReturnToMainMenu()
+        /// <summary>
+        /// Developer mode only (<see cref="DevTools.StartNewTown"/>): replaces the saved town with a brand-new one and
+        /// reloads the Town scene. Players can't reset their town.
+        /// </summary>
+        public void StartNewTown()
         {
-            SaveNow();
-            // Natural break point: an interstitial may show here (respects the cooldown in AdsConfig).
-            _context.Ads.ShowInterstitialIfAllowed(() => SceneManager.LoadScene(SceneNames.MainMenu));
+            _closing = true; // this town must not autosave over the new one while the scene changes
+            _context.StartNewGame();
+            SceneManager.LoadScene(SceneNames.Town);
         }
     }
 }

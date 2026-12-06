@@ -23,12 +23,16 @@ namespace TownBuilder
         [SerializeField] private Button eventButton;
         [SerializeField] private Button collectionButton;
         [SerializeField] private Button seasonButton;
+        [Tooltip("v0.45.24: deletes the town and starts a new one (players can't: the game always continues).")]
+        [SerializeField] private Button newTownButton;
+
+        public const string NewTownQuestion = "Start a new town?\nThe current town will be deleted.";
 
         private TownSceneController _scene;
         private GameContent _content;
         private Action<string> _toast;
 
-        public void Initialize(TownSceneController scene, GameContent content, Action<string> toast)
+        public void Initialize(TownSceneController scene, GameContent content, Action<string> toast, ConfirmDialog confirm = null)
         {
             _scene = scene;
             _content = content;
@@ -67,6 +71,13 @@ namespace TownBuilder
                     _scene.Seasons?.DevNextSeason(_content);
                     panelRoot.SetActive(false);
                 }, null);
+            if (newTownButton != null)
+                newTownButton.onClick.AddListener(() =>
+                {
+                    panelRoot.SetActive(false); // the dialog is drawn under this panel
+                    if (confirm != null) confirm.Show(NewTownQuestion, "New town", () => DevTools.StartNewTown(_scene));
+                    else DevTools.StartNewTown(_scene);
+                });
         }
 
         private void Bind(Button button, Action action, string message)

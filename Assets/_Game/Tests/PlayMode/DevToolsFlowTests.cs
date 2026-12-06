@@ -75,6 +75,37 @@ namespace TownBuilder.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator DevNewTown_AsksFirst_ThenReplacesTheTown()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var content = GameRoot.Current.Context.Content;
+            DevTools.AddCurrency(scene);
+            Assert.AreNotEqual(content.StartingCoins, scene.Wallet.Coins);
+
+            // The DEV panel's New town button asks first.
+            var newTown = GameObject.Find("DevPanel").transform.Find("Root/Window/DevNewTownButton").GetComponent<UnityEngine.UI.Button>();
+            newTown.onClick.Invoke();
+            var dialog = scene.Hud.Confirm;
+            Assert.IsTrue(dialog.IsOpen);
+            Assert.AreEqual(DevPanel.NewTownQuestion, dialog.Message);
+            dialog.ConfirmButton.onClick.Invoke();
+
+            float end = Time.realtimeSinceStartup + 5f;
+            TownSceneController fresh = null;
+            while (Time.realtimeSinceStartup < end)
+            {
+                fresh = Object.FindAnyObjectByType<TownSceneController>();
+                if (fresh != null && fresh != scene && fresh.IsReady) break;
+                yield return null;
+            }
+
+            Assert.IsTrue(fresh != null && fresh != scene && fresh.IsReady, "the Town scene reloads");
+            Assert.AreEqual(content.StartingCoins, fresh.Wallet.Coins, "a brand-new town");
+            Assert.AreEqual(content.StartingCoins, GameRoot.Current.Context.SaveStore.Load().Data.player.coins, "and it is saved");
+        }
+
         private static IEnumerator LoadTown()
         {
             SceneManager.LoadScene(SceneNames.Town);

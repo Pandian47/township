@@ -83,6 +83,35 @@ namespace TownBuilder.EditorTools
         }
 
         private static bool _newTown;
+        private static Vector2? _edgeLook;
+
+        /// <summary>Command line (v0.45.21): the cliff wall round the land, at two edges and in winter, into &lt;-previewOut&gt;.</summary>
+        public static void CaptureEdgeFromCommandLine()
+        {
+            try
+            {
+                var args = Environment.GetCommandLineArgs();
+                int i = Array.IndexOf(args, "-previewOut");
+                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+                _newTown = true;
+                _edgeLook = new Vector2(36f, 52f); // the top-left edge, past the railway
+                Capture(Path.Combine(folder, "Preview_Edge_TopLeft.png"), HudState.None);
+                _edgeLook = new Vector2(-6f, 20f); // the bottom-left edge, where the road leaves
+                Capture(Path.Combine(folder, "Preview_Edge_BottomLeft.png"), HudState.None);
+                _edgeLook = new Vector2(62f, 30f); // far out towards the right corner, in winter: no empty sea
+                Capture(Path.Combine(folder, "Preview_Edge_Winter.png"), HudState.Winter);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+            finally
+            {
+                _newTown = false;
+                _edgeLook = null;
+            }
+        }
 
         /// <summary>Command line (v0.45.5): the town a new game starts with, into &lt;-previewOut&gt;/Preview_Town_New.png.</summary>
         public static void CaptureNewTownFromCommandLine()
@@ -362,6 +391,32 @@ namespace TownBuilder.EditorTools
                 details?.Refresh(c => town.TryGetAt(c, out _)); // no flowers out of season
                 UnityEngine.Object.FindAnyObjectByType<LockedForest>()?.PreviewSeason(hud == HudState.Autumn ? Season.Autumn : Season.Winter);
             }
+            // v0.45.21: the cliff wall round the land (placed at runtime; built here for the preview).
+            var cliffs = UnityEngine.Object.FindAnyObjectByType<LandCliffs>();
+            if (cliffs != null)
+            {
+                cliffs.Build();
+                cliffs.SetSeason(hud == HudState.Winter ? Season.Winter : hud == HudState.Autumn ? Season.Autumn : Season.Spring, force: true);
+            }
+
+            if (_edgeLook.HasValue)
+            {
+                var canvasEdge = UnityEngine.Object.FindAnyObjectByType<Canvas>();
+                if (canvasEdge != null) canvasEdge.gameObject.SetActive(false);
+                Vector2 look = (Vector2)grid.FootprintAnchorWorld(new GridCoord(0, 0)) + grid.AxisX * _edgeLook.Value.x + grid.AxisY * _edgeLook.Value.y;
+                cam.orthographicSize = 4.5f;
+                // The same limit the game puts on panning: the view stays inside the land's box on screen.
+                var gb = grid.Bounds;
+                Vector2 o = grid.FootprintAnchorWorld(new GridCoord(gb.MinX, gb.MinY));
+                Vector2 ex = grid.AxisX * gb.Width, ey = grid.AxisY * gb.Height;
+                float loX = o.x + Mathf.Min(0f, ex.x + ey.x, ex.x, ey.x), hiX = o.x + Mathf.Max(0f, ex.x + ey.x, ex.x, ey.x);
+                float loY = o.y + Mathf.Min(0f, ex.y + ey.y, ex.y, ey.y), hiY = o.y + Mathf.Max(0f, ex.y + ey.y, ex.y, ey.y);
+                float hw = cam.orthographicSize * cam.aspect, hh = cam.orthographicSize;
+                look.x = Mathf.Clamp(look.x, loX + hw, hiX - hw);
+                look.y = Mathf.Clamp(look.y, loY + hh, hiY - hh);
+                cam.transform.position = new Vector3(look.x, look.y, -10f);
+            }
+
             Render(cam, outputPath);
 
             // Discard the temporary objects: reopen the scene from disk.
@@ -610,7 +665,7 @@ namespace TownBuilder.EditorTools
             }
         }
 
-        /// <summary>Command line: renders MainMenu + Town (idle, shop, placing) with UI into the folder after -previewOut.</summary>
+        /// <summary>Command line: renders the Town (idle, shop, placing) with UI into the folder after -previewOut.</summary>
         public static void CaptureUiFromCommandLine()
         {
             try
@@ -618,7 +673,6 @@ namespace TownBuilder.EditorTools
                 var args = Environment.GetCommandLineArgs();
                 int i = Array.IndexOf(args, "-previewOut");
                 string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
-                CaptureMainMenu(Path.Combine(folder, "Preview_MainMenu.png"));
                 Capture(Path.Combine(folder, "Preview_Town_Idle.png"), HudState.Idle);
                 Capture(Path.Combine(folder, "Preview_Town_Shop.png"), HudState.Shop);
                 Capture(Path.Combine(folder, "Preview_Town_Decorations.png"), HudState.ShopDecorations);
@@ -698,17 +752,6 @@ namespace TownBuilder.EditorTools
                 Debug.LogException(e);
                 EditorApplication.Exit(1);
             }
-        }
-
-        public static void CaptureMainMenu(string outputPath)
-        {
-            var scene = EditorSceneManager.OpenScene(SceneBuilder.MainMenuPath, OpenSceneMode.Single);
-            var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
-            var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
-            AttachCanvas(canvas, cam);
-            Find(canvas, "SettingsPanel").SetActive(false);
-            Render(cam, outputPath);
-            EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
         }
 
         private static void PrepareTownHud(Camera cam, GameContent content, BuildingDefinition placing, HudState state)

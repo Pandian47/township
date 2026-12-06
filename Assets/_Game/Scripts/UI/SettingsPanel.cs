@@ -6,9 +6,9 @@ using UnityEngine.UI;
 namespace TownBuilder
 {
     /// <summary>
-    /// The Settings window, shared by the main menu and the town: music and sound volume (device settings in
-    /// <see cref="AudioPreferences"/>), the ad consent form when Google requires it, the privacy policy link, the
-    /// credits page (with the font licence) and, in the town, a way back to the main menu.
+    /// The town's Settings window: music and sound volume (device settings in <see cref="AudioPreferences"/>), reduce
+    /// motion, the ad consent form when Google requires it, the privacy policy link and the credits page (with the font
+    /// licence). v0.45.24: the Main menu button is gone with the main menu.
     /// </summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
@@ -25,8 +25,6 @@ namespace TownBuilder
         [SerializeField] private Button privacyOptionsButton;
         [SerializeField] private Button privacyPolicyButton;
         [SerializeField] private Button creditsButton;
-        [Tooltip("Town only: saves and goes back to the main menu. Hidden in the main menu.")]
-        [SerializeField] private Button mainMenuButton;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private TMP_Text versionText;
 
@@ -40,25 +38,21 @@ namespace TownBuilder
 
         private IAdService _ads;
         private string _privacyPolicyUrl;
-        private Action _onMainMenu;
         private bool _wired;
 
         public bool IsOpen => panelRoot.activeSelf;
         public bool CreditsOpen => creditsRoot.activeSelf;
         public string CreditsText => creditsText.text;
         public string Message => messageText.text;
-        public Button MainMenuButton => mainMenuButton;
         public Button PrivacyPolicyButton => privacyPolicyButton;
         public Button CreditsButton => creditsButton;
         public Button ReduceMotionButton => reduceMotionButton;
 
         /// <param name="privacyPolicyUrl">Empty until the policy is hosted (AdsConfig > Privacy Policy Url).</param>
-        /// <param name="onMainMenu">Null hides the Main menu button (when already in the main menu).</param>
-        public void Initialize(IAdService ads, string privacyPolicyUrl, Action onMainMenu)
+        public void Initialize(IAdService ads, string privacyPolicyUrl)
         {
             _ads = ads;
             _privacyPolicyUrl = privacyPolicyUrl;
-            _onMainMenu = onMainMenu;
             if (!_wired)
             {
                 _wired = true;
@@ -67,11 +61,6 @@ namespace TownBuilder
                 privacyPolicyButton.onClick.AddListener(OpenPrivacyPolicy);
                 creditsButton.onClick.AddListener(OpenCredits);
                 creditsCloseButton.onClick.AddListener(() => creditsRoot.SetActive(false));
-                mainMenuButton.onClick.AddListener(() =>
-                {
-                    Close();
-                    _onMainMenu?.Invoke();
-                });
                 musicSlider.onValueChanged.AddListener(v => AudioPreferences.MusicVolume = v);
                 sfxSlider.onValueChanged.AddListener(v => AudioPreferences.SfxVolume = v);
                 if (reduceMotionButton != null)
@@ -82,7 +71,6 @@ namespace TownBuilder
                     });
             }
 
-            mainMenuButton.gameObject.SetActive(onMainMenu != null);
             versionText.text = $"Version {Application.version}";
             creditsText.text = creditsSource != null ? creditsSource.text.Replace("{version}", Application.version) : "Greenly";
             panelRoot.SetActive(false);

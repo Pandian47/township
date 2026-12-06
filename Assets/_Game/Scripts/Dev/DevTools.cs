@@ -81,6 +81,12 @@ namespace TownBuilder
             scene.SaveNow();
         }
 
+        /// <summary>
+        /// v0.45.24: deletes the saved town and starts a new one (the Town scene reloads). This replaced the main menu's
+        /// New Game button: players always continue their town.
+        /// </summary>
+        public static void StartNewTown(TownSceneController scene) => scene.StartNewTown();
+
         /// <summary>Owns every land plot (free).</summary>
         public static void UnlockAllLand(TownSceneController scene)
         {

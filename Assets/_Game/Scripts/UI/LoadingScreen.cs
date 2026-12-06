@@ -42,6 +42,9 @@ namespace TownBuilder
         [SerializeField] private float fadeStart = 8.6f, fadeEnd = 9.6f;
         [Tooltip("Once the next scene has loaded, a tap skips the rest of the video.")]
         [SerializeField] private bool tapToSkip = true;
+        [Tooltip("v0.45.24: play the video's sound (at the Music volume). Off for now: the video plays silently. " +
+                 "The scene builder sets this from LoadingScreenArt.VideoAudio.")]
+        [SerializeField] private bool videoAudio;
 
         private RenderTexture _texture;
         private bool _videoFailed;
@@ -50,6 +53,9 @@ namespace TownBuilder
 
         /// <summary>True once the video shows (tests).</summary>
         public bool VideoShowing => videoImage != null && videoImage.enabled;
+
+        /// <summary>True when the video's sound plays (tests).</summary>
+        public bool VideoAudio => videoAudio;
 
         public bool HasVideo => video != null && video.clip != null && !_videoFailed;
 
@@ -65,7 +71,7 @@ namespace TownBuilder
                 video.isLooping = false;
                 video.renderMode = VideoRenderMode.RenderTexture;
                 video.targetTexture = _texture;
-                video.audioOutputMode = VideoAudioOutputMode.Direct;
+                video.audioOutputMode = videoAudio ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
                 if (videoImage != null) videoImage.texture = _texture;
                 video.errorReceived += (_, message) =>
                 {
@@ -83,7 +89,8 @@ namespace TownBuilder
         private void OnPrepared(VideoPlayer player)
         {
             if (_videoFailed) return;
-            for (ushort t = 0; t < player.audioTrackCount; t++) player.SetDirectAudioVolume(t, AudioPreferences.MusicVolume);
+            if (videoAudio)
+                for (ushort t = 0; t < player.audioTrackCount; t++) player.SetDirectAudioVolume(t, AudioPreferences.MusicVolume);
             player.Play();
             if (videoImage != null) videoImage.enabled = true;
         }

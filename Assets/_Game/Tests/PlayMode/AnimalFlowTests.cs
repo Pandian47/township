@@ -67,11 +67,9 @@ namespace TownBuilder.Tests
             Object.DestroyImmediate(GameRoot.Current.gameObject);
             _clock.Advance(2 * eggs.DurationMs + milk.DurationMs);
             yield return null;
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (GameRoot.Current == null && Time.realtimeSinceStartup < end) yield return null;
-            Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
-            yield return LoadTown();
+            yield return TestTown.CloseAllScenes();
+            yield return LoadTown(); // like reopening the app: the town continues the save by itself
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
             scene = Object.FindAnyObjectByType<TownSceneController>();
 
             Assert.AreEqual(2, scene.Production.Collect(coop));

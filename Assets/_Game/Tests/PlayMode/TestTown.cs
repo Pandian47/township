@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Linq;
+using UnityEngine.SceneManagement;
 
 namespace TownBuilder.Tests
 {
@@ -20,6 +22,22 @@ namespace TownBuilder.Tests
             }
 
             scene.Placement.Cancel();
+        }
+
+        /// <summary>
+        /// v0.45.24 (no main menu any more): unloads every scene and leaves one empty scene, like the app being closed.
+        /// Destroy GameRoot first, then load the Town: it continues the save by itself, like a reopened app.
+        /// Without this, a wait for "the town is ready" would see the old town still loaded.
+        /// </summary>
+        public static IEnumerator CloseAllScenes()
+        {
+            var empty = SceneManager.CreateScene("Closed_" + System.Guid.NewGuid().ToString("N"));
+            SceneManager.SetActiveScene(empty);
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                var s = SceneManager.GetSceneAt(i);
+                if (s != empty && s.isLoaded) yield return SceneManager.UnloadSceneAsync(s);
+            }
         }
     }
 }

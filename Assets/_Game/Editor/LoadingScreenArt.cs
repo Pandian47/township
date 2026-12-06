@@ -20,6 +20,12 @@ namespace TownBuilder.EditorTools
         public const string ArtPath = Folder + "/UI_LoadingScreen.png";
         public const string VideoPath = Folder + "/UI_LoadingVideo.mp4";
 
+        /// <summary>
+        /// v0.45.24: the loading video's sound. Off for now (the video plays silently). To turn it on: set this to true,
+        /// then rebuild the scenes; the sound then plays at the player's Music volume.
+        /// </summary>
+        public const bool VideoAudio = false;
+
         /// <summary>Picture size the positions below are measured on.</summary>
         public static readonly Vector2 PictureSize = new Vector2(1920f, 1080f);
 

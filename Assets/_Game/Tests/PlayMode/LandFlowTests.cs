@@ -91,11 +91,9 @@ namespace TownBuilder.Tests
             scene.SaveNow();
             Object.DestroyImmediate(GameRoot.Current.gameObject);
             yield return null;
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (GameRoot.Current == null && Time.realtimeSinceStartup < end) yield return null;
-            Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
-            yield return LoadTown();
+            yield return TestTown.CloseAllScenes();
+            yield return LoadTown(); // like reopening the app: the town continues the save by itself
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
             scene = Object.FindAnyObjectByType<TownSceneController>();
             controller = scene.LandController;
             Assert.IsTrue(scene.Land.TryGetClearing(plot, out var restored), "clearing survives a restart");
@@ -121,11 +119,9 @@ namespace TownBuilder.Tests
             var store = new JsonSaveStore(_saveDir);
             store.Save(save);
 
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            float end = Time.realtimeSinceStartup + 5f;
-            while (GameRoot.Current == null && Time.realtimeSinceStartup < end) yield return null;
-            Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
-            yield return LoadTown();
+            yield return TestTown.CloseAllScenes();
+            yield return LoadTown(); // like reopening the app: the town continues the save by itself
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
             var scene = Object.FindAnyObjectByType<TownSceneController>();
 
             Assert.IsTrue(scene.Town.TryGet("old_cottage", out _), "the old building is still there");

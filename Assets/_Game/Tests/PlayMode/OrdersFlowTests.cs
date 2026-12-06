@@ -80,11 +80,10 @@ namespace TownBuilder.Tests
             scene.SaveNow();
             Object.DestroyImmediate(GameRoot.Current.gameObject);
             yield return null;
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            yield return WaitFor(() => GameRoot.Current != null);
-            Assert.IsTrue(GameRoot.Current.Context.ContinueGame().Succeeded);
-            SceneManager.LoadScene(SceneNames.Town);
+            yield return TestTown.CloseAllScenes();
+            SceneManager.LoadScene(SceneNames.Town); // like reopening the app: the town continues the save by itself
             yield return WaitForTown();
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
             scene = Object.FindAnyObjectByType<TownSceneController>();
 
             Assert.AreEqual(skipped.AvailableAtUnixMs, scene.Orders.Board.Get(1).AvailableAtUnixMs);

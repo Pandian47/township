@@ -38,9 +38,11 @@ namespace TownBuilder.Tests
             Assert.IsTrue(root.gameObject.activeSelf);
             var transition = root.GetComponent<PanelTransition>();
             Assert.NotNull(transition, "every panel root has a transition");
-            yield return null;
+            // Checked straight away: the transition starts when the panel opens, and one slow frame (the first one after
+            // the bigger town loads) can be longer than the whole 0.3 s fade.
             Assert.IsTrue(transition.IsPlaying);
             Assert.Less(root.GetComponent<CanvasGroup>().alpha, 1f, "starts faded");
+            yield return null;
 
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.IsFalse(transition.IsPlaying);

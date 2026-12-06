@@ -35,15 +35,15 @@ This document is the source of truth for how the code is organised. Update it wh
 ## 2. Composition (no manager singletons)
 
 ```
-Boot scene                     MainMenu scene                 Town scene
+Boot scene                                                    Town scene (v0.45.24: no main menu)
 GameBootstrapper ──creates──► GameRoot (DontDestroyOnLoad)
                                └─ GameContext
                                    ├─ GameContent  (static definitions)
                                    ├─ JsonSaveStore
                                    ├─ IClock       (SystemClock)
                                    └─ ActiveSave   (SaveData snapshot)
-                              MainMenuController ──► New Game / Continue
                                                               TownSceneController (composition root)
+                                                               ├─ continues the save; none → new town; newer/unreadable → dialog
                                                                ├─ builds Town, Wallet, PlayerProgress from ActiveSave
                                                                ├─ IsoGrid.Build()  (reads painted tilemaps)
                                                                ├─ TownBuildingController.Initialize(town)
@@ -55,7 +55,12 @@ GameBootstrapper ──creates──► GameRoot (DontDestroyOnLoad)
 
 `GameRoot.Current` is the only global access point. Everything else receives dependencies through
 `Initialize(...)` calls or serialized Inspector references. Every scene calls `GameRoot.GetOrCreate(content)`,
-so MainMenu and Town also run when opened directly in the Editor.
+so Town also runs when opened directly in the Editor.
+
+Since v0.45.24 there is no main menu: Boot's loading screen opens the Town, which continues the save (`ContinueGame`) or
+starts a new town when there is none. A save from a newer version is never overwritten: the ConfirmDialog says "please
+update" with only Close game. An unreadable save (main and backup) asks "Start a new town?" (New town / Close game).
+Resetting the town is developer-only: DEV panel → "New town" (`DevTools.StartNewTown` → `TownSceneController.StartNewTown`).
 
 ## 3. Data: definitions vs player state
 
@@ -471,13 +476,12 @@ Landscape).
 
 ## 6g6l. Settings, credits, app icon, store screenshots (v0.35.0, launch prep)
 
-`SettingsPanel` (Scripts/UI) is one window used by both scenes, built by `SceneBuilder.BuildSettingsPanel` in the
+`SettingsPanel` (Scripts/UI) is the town's settings window, built by `SceneBuilder.BuildSettingsPanel` in the
 wooden Build-window frame (`BuildShopFrame` now takes an optional size): music/sound sliders (`AudioPreferences`),
 Privacy policy (opens `AdsConfig.PrivacyPolicyUrl`, or explains it isn't set yet), Credits (a second framed window
 scrolling `Data/Text/Credits.txt`, `{version}` replaced), Privacy & ads (UMP form, only when
-`IAdService.PrivacyOptionsRequired`), Main menu (town only) and the version. The town's round menu button opens it;
-Main menu calls `TownSceneController.ReturnToMainMenu` (save, interstitial, load). `MainMenuController` uses the same
-panel without the Main menu button.
+`IAdService.PrivacyOptionsRequired`) and the version. The town's round menu button opens it. (v0.45.24: the Main
+menu button and `MainMenuController` were removed with the main menu.)
 
 `AppIconTools` (Editor) draws a placeholder `Art/AppIcon/AppIcon.png` (1024²) or imports `app_icon.png` from the art
 Sources folder (centre square, scaled, opaque), and sets it as the default icon. Unity 6.6 has only adaptive icons on
@@ -642,6 +646,55 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `GameContent.landReservedPlots` (set by `ProjectSetup.ConfigureLand`), applied in `TownSceneController` and the previews.
   Land already owned there stays owned. Tests: `ReservedLandTests`.
 
+## 6g6zw. Feed Mill V1 static test (v0.45.25, Phase 1)
+
+* `Editor/FeedMillTest` (Greenly > Tests > Build Feed Mill V1 Test Scene, or
+  `-executeMethod TownBuilder.EditorTools.FeedMillTest.BuildFromCommandLine -previewOut Logs`) copies the Blender render
+  `3D modal/renders/Feed_Mill_V1_preview.png` byte for byte to `Art/Tests/FeedMill_V1/`. It is not used by the game: the
+  `feed_mill` definition keeps `PH_Building_feed_mill`.
+* The footprint is measured from the picture (`Measure`): the lowest opaque pixel of each column, a straight line fitted to
+  each front edge, and the bottom corner where they meet. Result: 2:1 (26.57°), edges within 0.25 px of straight, diamond
+  928 px wide, so PPU 464 (2×2 = 2 world units). The pivot is the footprint centre (512, 279.5) px = (0.5, 0.2756), as Phase 1
+  asked. Production should use the bottom corner (0.5, 0.0468), rule 8. With the centre pivot some neighbours sort wrongly
+  (`SortingCheck`).
+* Import: Sprite Single, Tight, Bilinear, no mipmaps, Read/Write off, NPOT none, Android ASTC 6x6 at 1024 (462,384 bytes).
+* `Scenes/Tests/FeedMillTest.unity` (not in the build) is a copy of the town's Grid, CameraRig, input, light and event system.
+  It holds the starter buildings as static sprites, the V1 mill, the current Feed Mill on an unobstructed block for comparison,
+  footprint highlights ("Footprint check") and two people for depth. `Dev/StaticTestScene` sets up the gameplay camera
+  (bounds, start zoom 6) at play. Previews: `Logs/Preview_FeedMillV1_*.png`. Tests: `FeedMillV1Tests`.
+
+## 6g6zv. Rotating gear sprite sheet (v0.45.24)
+
+* `Editor/GearArt` (Greenly > Art > Import Gear, or `-executeMethod TownBuilder.EditorTools.GearArt.ImportFromCommandLine`) copies the owner's
+  `gear_spritesheet_2x2.png` (from `-gearSource`, `Sources/` or the folder above the project) to `Art/Effects/Gear/`.
+* The import is: Sprite, Multiple, four 512 px cells named `Gear_Rotation_00..03` in the order top-left, top-right, bottom-left,
+  bottom-right. Pivot is the centre, FullRect mesh, 512 PPU (about 0.63 of a cell wide). Bilinear, alpha is transparency, no mipmaps,
+  Read/Write off, max 1024, Android ASTC 6x6 at 1024 (467,856 bytes).
+* It reuses the game's sprite-sheet animation, not an Animator: `Gear_Rotation.asset` is a `CharacterAnimation` with one looping clip
+  `rotation` (frames 0-3, 24 fps). The prefab `Prefabs/World/Gear.prefab` is a SpriteRenderer (Objects layer) with a
+  `SpriteSheetAnimator` (no start delay, scale 1, not mirrored). The frame comes from elapsed time, so no frames are skipped or doubled
+  at any device frame rate. Every frame has the same size and centre, so the gear never moves or jitters.
+* The test scene `Scenes/Tests/GearTest.unity` is not in the build. It holds gears over a checker board, over grass, and overlapping.
+  The import also writes `Logs/Preview_Gear_Frame0..3.png`. Tests: `GearAnimationTests`.
+
+## 6g6zu. Cliff wall round the land (v0.45.21)
+
+* `Editor/CliffArt` draws the cliffs in code (`Art/Environment/PH_Cliffs.png`): four clusters of beige rock stacks, plain and
+  snow-capped. `World/LandCliffs` (built at Start) places one on every cell of the ring round the land
+  (`Domain/Grid/LandEdge.WallCells`), moved `edgeInset` 0.6 cells in so they stand on the edge, with random variant, size,
+  mirror and jitter; gaps (and a cell either side) where the road and rail tilemaps reach the map edge. Snowy in winter.
+* v0.45.22: the camera pans straight: the view centre is clamped to the land's bounding rectangle (`straightMargin` 0),
+  each axis on its own, so dragging at a limit stops instead of sliding along the angled edge; at the corner tips the
+  cliffs and some water show. The zoom-out limit still comes from `DiamondView` (`widestZoomShare`).
+  Preview: `PreviewCapture.CaptureEdgeFromCommandLine`. Tests: `LandEdgeTests`.
+* v0.45.23: no empty sea. `SceneBuilder.PaintOuterGround` fills `OuterGroundTilemap` with grass for `OuterMargin` (28) cells
+  all round the land (not playable: the grid's bounds come from the ground tilemap; `SeasonController.extraGroundTilemaps`
+  swaps it with the season) and draws the road and rails on out from where they leave the map (`OuterWaysTilemap`).
+  `LandCliffs` now stands `cliffRows` (3) rows of cliffs, then scatters wild trees, bushes and rocks (`wildDensity` 0.3,
+  season sprites from `ForestArt`) out to the margin, leaving 3-cell corridors along the exits (`LandEdge.Outside`/`Corridors`).
+  The furthest the camera can see (corner of the land's bounding box) is 24 cells out, inside the margin. The edge preview
+  clamps its camera the same way the game does.
+
 ## 6g6zt. The train comes back with open wagons (v0.45.20)
 
 * `Sources/train_return.png` (an open yellow wagon) through `TrainReturnArt` (255 px per unit, pivot (0.5, 0.256): same width
@@ -737,8 +790,9 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * Boot scene: a `VideoPlayer` renders into a RenderTexture shown by a RawImage over the picture (same envelope crop); the
   picture shows until the first frame is ready, and stays if the video can't play. `LoadingScreen` fills the bar over the
   clip's length, sways the title with the video's sign (`LoadingScreenArt.VideoSignBoard` / `VideoSignSway`, measured every
-  0.25 s), fades the title, LOADING and bar with the video's fade (8.6-9.6 s), then opens the menu. Once the menu has
-  loaded, a tap skips the rest. Sound plays at the music volume. Tests: `LoadingScreenSceneTests`, `TownFlowTests.Boot_OpensMainMenu`.
+  0.25 s), fades the title, LOADING and bar with the video's fade (8.6-9.6 s), then opens the town (v0.45.24; was the
+  menu). Once the town has loaded, a tap skips the rest. Sound plays at the music volume. Tests: `LoadingScreenSceneTests`,
+  `TownFlowTests.Boot_OpensTheTownDirectly_WithANewTownOnFirstLaunch`.
 
 ## 6g6zj. Fields can't be removed (v0.45.7)
 
@@ -791,7 +845,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * Boot scene (`SceneBuilder.BuildLoadingScreen`): the picture fills the screen (`AspectRatioFitter` EnvelopeParent, pivot at the
   top, so wide phones crop the bottom and tablets the sides, never the sign); the title (the game name, Greenly since v0.45.4) sits on the sign's
   boards (`LoadingScreenArt.SignBoards`, in picture pixels); LOADING with animated dots and a green bar at the bottom of the safe area.
-* `GameBootstrapper` runs `LoadingScreen.Load(MainMenu)`: async load with activation held back; the bar follows
+* `GameBootstrapper` runs `LoadingScreen.Load(Town)` (v0.45.24; was MainMenu): async load with activation held back; the bar follows
   `Domain/Loading/LoadingProgress` (never ahead of the real load, never backwards, at least 2.5 s on screen).
   Preview: `PreviewCapture.CaptureLoadingFromCommandLine` (16:9, 20:9, 4:3). Tests: `LoadingProgressTests`, `LoadingScreenSceneTests`.
 

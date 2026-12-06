@@ -34,6 +34,9 @@ namespace TownBuilder.Tests
             Assert.NotNull(player);
             Assert.AreEqual(clip, player.clip);
             Assert.IsFalse(player.isLooping, "plays once, then the menu opens");
+            Assert.AreEqual(LoadingScreenArt.VideoAudio, so.FindProperty("videoAudio").boolValue, "sound follows LoadingScreenArt.VideoAudio");
+            Assert.AreEqual(LoadingScreenArt.VideoAudio ? UnityEngine.Video.VideoAudioOutputMode.Direct : UnityEngine.Video.VideoAudioOutputMode.None,
+                player.audioOutputMode, "muted video has no audio output");
             Assert.NotNull(so.FindProperty("videoImage").objectReferenceValue);
             Assert.AreEqual(2, so.FindProperty("fadeWithVideo").arraySize, "title and LOADING fade with the video");
             Assert.Greater(so.FindProperty("signSway").animationCurveValue.length, 30, "the measured sway, every 0.25 s");

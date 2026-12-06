@@ -25,10 +25,13 @@ namespace TownBuilder
         public JsonSaveStore SaveStore { get; }
         public IClock Clock { get; }
 
-        /// <summary>The save the player is currently playing. Null until New Game / Continue.</summary>
+        /// <summary>The save the player is currently playing. Null until the town starts or continues one.</summary>
         public SaveData ActiveSave { get; private set; }
 
         public bool HasActiveSave => ActiveSave != null;
+
+        /// <summary>What the last <see cref="ContinueGame"/> found (NoSave until it runs).</summary>
+        public LoadStatus LastLoadStatus { get; private set; } = LoadStatus.NoSave;
 
         public void StartNewGame()
         {
@@ -51,6 +54,7 @@ namespace TownBuilder
         public LoadResult ContinueGame()
         {
             var result = SaveStore.Load();
+            LastLoadStatus = result.Status;
             if (result.Succeeded) ActiveSave = result.Data;
             return result;
         }

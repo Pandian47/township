@@ -17,6 +17,8 @@ namespace TownBuilder
         [SerializeField] private Tilemap groundTilemap;
         [Tooltip("Grass tiles per season, in Season order (Spring = the tile the map is painted with).")]
         [SerializeField] private TileBase[] grassTiles = new TileBase[4];
+        [Tooltip("v0.45.23: other ground tilemaps that wear the season too (the ground round the land).")]
+        [SerializeField] private Tilemap[] extraGroundTilemaps = new Tilemap[0];
         [Tooltip("Falling sprites per season, in Season order (empty = none).")]
         [SerializeField] private Sprite[] fallingSprites = new Sprite[4];
         [SerializeField] private TownBuildingController buildings;
@@ -113,6 +115,9 @@ namespace TownBuilder
             if (groundTilemap != null && target != null && _shownGrass != null && target != _shownGrass)
             {
                 groundTilemap.SwapTile(_shownGrass, target);
+                if (extraGroundTilemaps != null)
+                    foreach (var extra in extraGroundTilemaps)
+                        if (extra != null) extra.SwapTile(_shownGrass, target);
                 _shownGrass = target;
             }
 

@@ -12,7 +12,7 @@ namespace TownBuilder.EditorTools
     /// <summary>
     /// One-click (or command-line) project foundation:
     ///   folders, Android player settings, placeholder art + tiles, building definitions, GameContent,
-    ///   building prefab, Boot/MainMenu/Town scenes and build settings.
+    ///   building prefab, Boot/Town scenes and build settings.
     /// Safe to re-run: existing art, definitions and scenes are kept unless you choose "Rebuild Scenes".
     ///
     /// Command line:
@@ -257,7 +257,7 @@ namespace TownBuilder.EditorTools
         public static void RebuildScenesMenu()
         {
             if (!EditorUtility.DisplayDialog("Rebuild scenes?",
-                    "Boot, MainMenu and Town will be regenerated. Manual changes to those scenes are lost.", "Rebuild", "Cancel"))
+                    "Boot and Town will be regenerated. Manual changes to those scenes are lost.", "Rebuild", "Cancel"))
                 return;
             Run(overwriteScenes: true);
         }
@@ -345,6 +345,7 @@ namespace TownBuilder.EditorTools
             PlaceholderArtGenerator.CreateSeasonArt();
             GrassFieldArt.Generate(); // v0.43.2: flowing grass (all seasons) and the ground details
             ForestArt.Generate();     // v0.43.6: the forest on land not bought yet
+            CliffArt.Generate();      // v0.45.21: the cliff wall round the land
             ClearingSiteArt.Generate(); // v0.43.8: the land-clearing site and its countdown bar
             AppIconTools.EnsureAndApply();
             PlaceholderArtGenerator.EnsureFolder(PlaceholderArtGenerator.UiArtFolder + "/Build");
@@ -1505,7 +1506,6 @@ namespace TownBuilder.EditorTools
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(SceneBuilder.BootPath, true),
-                new EditorBuildSettingsScene(SceneBuilder.MainMenuPath, true),
                 new EditorBuildSettingsScene(SceneBuilder.TownPath, true),
             };
         }

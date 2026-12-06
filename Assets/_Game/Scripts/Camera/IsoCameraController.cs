@@ -28,10 +28,12 @@ namespace TownBuilder
         [SerializeField] private float boundsPadding = 1.5f;
         [Tooltip("v0.45.17: keep the whole view inside the map's diamond (no sea beyond the land shows).")]
         [SerializeField] private bool stayInsideMap = true;
-        [Tooltip("How far inside the map's edge the view stays, in cells, so the jagged edge of the land never shows.")]
-        [SerializeField, Min(0f)] private float mapInset = 0.5f;
+        [Tooltip("How far inside the map's edge the view stays, in cells. v0.45.21: negative, so the view reaches past the edge and shows the cliff wall round the land and a little water.")]
+        [SerializeField] private float mapInset = -2.5f;
         [Tooltip("Widest zoom as a share of the view that just fills the map. Below 1 there is always room to pan to the top, left, right and bottom.")]
         [SerializeField, Range(0.3f, 1f)] private float widestZoomShare = 0.6f;
+        [Tooltip("v0.45.22: how far (world units) the view may go past the land's bounding rectangle when panning straight.")]
+        [SerializeField] private float straightMargin = 0f;
 
         private Rect _worldBounds;
         private bool _hasBounds;
@@ -229,8 +231,15 @@ namespace TownBuilder
             if (!_hasBounds) return position;
             if (UsesMap)
             {
-                var (x, y) = _map.Clamp(position.x, position.y, orthographicSize * targetCamera.aspect, orthographicSize);
-                return new Vector2((float)x, (float)y);
+                // v0.45.22: straight panning. The view stays inside the land's bounding rectangle (moved out by straightMargin),
+                // each axis on its own: dragging up goes straight up and stops, with no sliding along the angled edge.
+                var land = _worldBounds;
+                float hw = orthographicSize * targetCamera.aspect, hh = orthographicSize;
+                float loX = land.xMin - straightMargin + hw, hiX = land.xMax + straightMargin - hw;
+                float loY = land.yMin - straightMargin + hh, hiY = land.yMax + straightMargin - hh;
+                position.x = loX > hiX ? land.center.x : Mathf.Clamp(position.x, loX, hiX);
+                position.y = loY > hiY ? land.center.y : Mathf.Clamp(position.y, loY, hiY);
+                return position;
             }
 
             var padded = PaddedBounds();

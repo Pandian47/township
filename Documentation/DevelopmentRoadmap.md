@@ -11,7 +11,7 @@ These are planning windows, not promises. Each milestone ends with an Android bu
 | 3 | Folder structure | Done |
 | 4 | Sorting layers and isometric sorting axis | Done |
 | 5 | Boot scene | Done |
-| 6 | MainMenu scene (Continue, New Game, Settings) | Done |
+| 6 | MainMenu scene (Continue, New Game, Settings) | Done; removed in v0.45.24 (the game opens straight into the town) |
 | 7 | Town scene hierarchy | Done |
 | 8 | First terrain assets | Done (AI art set v0.1, v0.8.0) |
 | 9 | Isometric tilemap (36×36 starter map) | Done |
@@ -543,6 +543,14 @@ Our own features in the farming / town genre (not copied from any game).
 - [ ] "Send truck" needs at least one load; no coins on leaving; the badge disappears
 - [ ] After 1 hour (or DEV "Finish all timers", or Call back with ad / gems) the truck returns: toast with coins, XP and materials
 - [ ] Closing the app while the truck is away keeps its earnings
+
+### Device checklist (v0.45.24: no main menu)
+- [ ] First launch (uninstall first, or clear the app's data): loading screen → straight into a new town, no menu
+- [ ] Play a little, close the app, reopen: loading screen → the same town (coins, buildings, timers kept)
+- [ ] Menu button (top-right) → Settings: music, sound, reduce motion, privacy, credits, version; no "Main menu" button
+- [ ] Phone back button with nothing open → "Leaving already?"; Quit saves and closes; reopening continues the town
+- [ ] Test APK: DEV → "New town (deletes this town)" → "Start a new town?" → New town: a fresh town with starting coins
+- [ ] Google Play build (AAB): no DEV button, so no way to reset the town
 
 ## Milestone 9: Backend (moved from 7)
 Accounts, cloud saves with conflict resolution, server time (`IClock`), server-validated economy, analytics.

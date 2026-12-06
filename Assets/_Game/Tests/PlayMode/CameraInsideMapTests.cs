@@ -47,7 +47,6 @@ namespace TownBuilder.Tests
             var grid = Object.FindAnyObjectByType<IsoGrid>();
             var map = grid.WorldBounds();
             double a = map.width * 0.5, b = map.height * 0.5;
-            var view = cameraController.Map;
             Assert.AreEqual(48, grid.Bounds.Width, "v0.45.18: the map is longer towards the top and right");
 
             float size = cameraController.MaxSizeNow;
@@ -58,8 +57,20 @@ namespace TownBuilder.Tests
                 cameraController.SnapTo(map.center, size);
                 cameraController.PanBy(push);
                 var p = cameraController.TargetPosition;
-                Assert.IsTrue(view.Fits(p.x, p.y, size * cam.aspect, size),
-                    $"zoomed out, pushed {push}: the view is on the land");
+                float hw = size * cam.aspect;
+                Assert.IsTrue(p.x - hw >= map.xMin - 0.01f && p.x + hw <= map.xMax + 0.01f && p.y - size >= map.yMin - 0.01f && p.y + size <= map.yMax + 0.01f,
+                    $"zoomed out, pushed {push}: the view stays within the land's rectangle");
+            }
+
+            // v0.45.22: straight panning: pushing straight up (or across) moves only that way, no sliding along the edge.
+            foreach (var push in new[] { new Vector2(0, 100), new Vector2(0, -100), new Vector2(100, 0), new Vector2(-100, 0) })
+            {
+                var start = map.center + new Vector2(push.x != 0 ? 0f : 3f, push.y != 0 ? 0f : 1.5f);
+                cameraController.SnapTo(start, 3f);
+                cameraController.PanBy(push);
+                var p = cameraController.TargetPosition;
+                if (push.x == 0) Assert.AreEqual(start.x, p.x, 0.001f, $"pushed {push}: straight, no sideways slide");
+                else Assert.AreEqual(start.y, p.y, 0.001f, $"pushed {push}: straight, no up or down slide");
             }
 
             // Zoomed all the way out there is still room to pan towards the top, bottom, left and right.

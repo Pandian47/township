@@ -35,13 +35,99 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator Boot_OpensMainMenu()
+        public IEnumerator Boot_OpensTheTownDirectly_WithANewTownOnFirstLaunch()
         {
             SceneManager.LoadScene(SceneNames.Boot);
-            // v0.45.8: the loading video (about 10 s) plays before the menu opens.
-            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.MainMenu, 16f);
-            Assert.AreEqual(SceneNames.MainMenu, SceneManager.GetActiveScene().name);
+            yield return null; // the scene switch happens next frame: don't mistake an earlier test's town for this one
+            // v0.45.8: the loading video (about 10 s) plays first. v0.45.24: then the town, no main menu.
+            yield return WaitFor(() =>
+            {
+                var c = Object.FindAnyObjectByType<TownSceneController>();
+                return c != null && c.IsReady;
+            }, 20f);
+            Assert.AreEqual(SceneNames.Town, SceneManager.GetActiveScene().name);
             Assert.NotNull(GameRoot.Current, "GameRoot should survive the scene change");
+            Assert.AreEqual(LoadStatus.NoSave, GameRoot.Current.Context.LastLoadStatus, "first launch: nothing to continue");
+            Assert.IsTrue(GameRoot.Current.Context.SaveStore.HasSave, "the new town is saved straight away");
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_ContinuesTheSavedTown()
+        {
+            var save = NewGameFactory.Create(0, 4321, 20);
+            new JsonSaveStore(_saveDir).Save(save);
+
+            SceneManager.LoadScene(SceneNames.Boot);
+            yield return null; // the scene switch happens next frame: don't mistake an earlier test's town for this one
+            yield return WaitFor(() =>
+            {
+                var c = Object.FindAnyObjectByType<TownSceneController>();
+                return c != null && c.IsReady;
+            }, 20f);
+            var town = Object.FindAnyObjectByType<TownSceneController>();
+            Assert.IsNotNull(town);
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus);
+            Assert.AreEqual(4321, town.Wallet.Coins, "the saved town, not a new one");
+        }
+
+        [UnityTest]
+        public IEnumerator SaveFromNewerVersion_IsNotOverwritten_AndThePlayerCanOnlyClose()
+        {
+            var realQuit = BackButtonHandler.QuitApplication;
+            int quits = 0;
+            BackButtonHandler.QuitApplication = () => quits++;
+            try
+            {
+                var save = NewGameFactory.Create(0, 1500, 20);
+                var store = new JsonSaveStore(_saveDir);
+                store.Save(save);
+                string newer = File.ReadAllText(store.MainPath)
+                    .Replace($"\"schemaVersion\": {SaveMigrator.CurrentVersion}", $"\"schemaVersion\": {SaveMigrator.CurrentVersion + 1}");
+                File.WriteAllText(store.MainPath, newer);
+
+                SceneManager.LoadScene(SceneNames.Town);
+                yield return null;
+                yield return null;
+                var town = Object.FindAnyObjectByType<TownSceneController>();
+                Assert.AreEqual(LoadStatus.FromNewerVersion, GameRoot.Current.Context.LastLoadStatus);
+                Assert.IsFalse(town.IsReady, "the town is not built from a save it can't read");
+                var dialog = town.Hud.Confirm;
+                Assert.IsTrue(dialog.IsOpen);
+                Assert.AreEqual(TownSceneController.NewerSaveMessage, dialog.Message);
+                Assert.IsFalse(dialog.ConfirmButton.gameObject.activeSelf, "no New town: that would lose the player's town");
+
+                yield return new WaitForSecondsRealtime(0.2f);
+                Assert.AreEqual(newer, File.ReadAllText(store.MainPath), "the newer save is left untouched");
+
+                town.Hud.BackButton.HandleBack(); // the phone's back button = Close game
+                Assert.AreEqual(1, quits);
+            }
+            finally
+            {
+                BackButtonHandler.QuitApplication = realQuit;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator UnreadableSave_AsksFirst_ThenNewTown()
+        {
+            var store = new JsonSaveStore(_saveDir);
+            Directory.CreateDirectory(_saveDir);
+            File.WriteAllText(store.MainPath, "{ this is not a town");
+
+            SceneManager.LoadScene(SceneNames.Town);
+            yield return null;
+            yield return null;
+            var town = Object.FindAnyObjectByType<TownSceneController>();
+            Assert.AreEqual(LoadStatus.Corrupted, GameRoot.Current.Context.LastLoadStatus);
+            Assert.IsFalse(town.IsReady, "nothing is replaced before the player says so");
+            var dialog = town.Hud.Confirm;
+            Assert.AreEqual(TownSceneController.UnreadableSaveMessage, dialog.Message);
+
+            dialog.ConfirmButton.onClick.Invoke(); // New town
+            Assert.IsTrue(town.IsReady);
+            Assert.AreEqual(GameRoot.Current.Context.Content.StartingCoins, town.Wallet.Coins);
+            Assert.IsTrue(store.Load().Succeeded, "the new town is saved");
         }
 
         [UnityTest]
@@ -82,16 +168,12 @@ namespace TownBuilder.Tests
 
             scene.SaveNow();
 
-            // Simulate closing and reopening the app: drop all in-memory state, then Continue.
+            // Simulate closing and reopening the app: drop all in-memory state; the town continues the save by itself.
             DestroyRoot();
-            yield return null;
-            SceneManager.LoadScene(SceneNames.MainMenu);
-            yield return WaitFor(() => GameRoot.Current != null, 5f);
-            Assert.NotNull(GameRoot.Current, "Main menu should recreate GameRoot");
-            var load = GameRoot.Current.Context.ContinueGame();
-            Assert.IsTrue(load.Succeeded, $"Load failed: {load.Status}");
+            yield return TestTown.CloseAllScenes();
             SceneManager.LoadScene(SceneNames.Town);
             yield return WaitForTownReady();
+            Assert.AreEqual(LoadStatus.Loaded, GameRoot.Current.Context.LastLoadStatus, "the town continued the save");
 
             var reloaded = Object.FindAnyObjectByType<TownSceneController>();
             Assert.AreEqual(buildingCount, reloaded.Town.BuildingCount);
