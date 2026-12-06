@@ -330,6 +330,8 @@ Background: plain solid flat magenta (#FF00FF).
 
 ### Townsfolk → `person_1.png` … `person_4.png`
 
+> Removed in v0.45.29: the townsfolk are no longer in the game and the art importer no longer reads these files. Kept for the record.
+
 ```
 Same cartoon art style, lighting and outline as the cottage. Create one small cheerful townsperson walking, full body, seen from the front at a slight angle from above, [PERSON]. Simple shapes that stay readable when very small. No ground, no shadow, no text.
 Background: plain solid flat magenta (#FF00FF).

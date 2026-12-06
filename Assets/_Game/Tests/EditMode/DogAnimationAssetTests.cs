@@ -53,7 +53,7 @@ namespace TownBuilder.Tests
                 Assert.AreSame(first.texture, s.texture, "one atlas, so frame changes never switch textures");
             }
 
-            // Next to a 62 px townsperson (0.48 units) the sitting dog is a bit over half their height, the running dog under a cell long.
+            // The sitting dog is about a quarter to a third of a unit tall, the running dog under a cell long.
             float sitHeight = Opaque(anim, 0).height / first.pixelsPerUnit;
             float runLength = Opaque(anim, 45).width / first.pixelsPerUnit;
             Assert.That(sitHeight, Is.InRange(0.22f, 0.36f), "sitting height in world units");

@@ -81,7 +81,7 @@ Use developer mode (Unlock everything, +coins, Max barn) so everything is availa
 | Smoke | Queue products in the Bakery, Feed Mill, Sugar Mill, Creamery: smoke rises from the chimney top, stops when done |
 | Badges | "Ready" product icons, construction hammer and station padlock float up and down |
 | Train | Send the train, then DEV → Finish all timers: it rolls in from the lower right and stays standing at the platform (one train, in front of the station); Send: it pulls away to the upper left |
-| Roads | Townsfolk walk on the road edges and pause; two cars drive in their lane, lights facing the right way; a new Cottage adds a walker |
+| Roads | The two rendered boys walk on the road edges and stop now and then; cars drive in their lane, lights facing the right way |
 | Panels | Barn / Orders / Shop pop in; bottom panels and bars slide up; nothing stays half-transparent |
 | Rewards | Selling, delivering, claiming: coins fly from your finger to the Coins pill (XP stars, gems too); spending flies nothing |
 | Buttons | Every button squashes while held |

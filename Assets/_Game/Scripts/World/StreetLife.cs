@@ -6,9 +6,9 @@ using UnityEngine.Tilemaps;
 namespace TownBuilder
 {
     /// <summary>
-    /// Townspeople and cars moving along the roads. Purely cosmetic: they walk a graph built from the road tilemap
-    /// (cell to neighbouring road cell, avoiding U-turns unless at a dead end), people on the side of the road and cars
-    /// in the right-hand lane. More cottages = more people (up to a limit).
+    /// Pedestrians and cars moving along the roads. Purely cosmetic: they walk a graph built from the road tilemap
+    /// (cell to neighbouring road cell, avoiding U-turns unless at a dead end), pedestrians on the side of the road and cars
+    /// in the right-hand lane. The pedestrians are the rendered walkers (<see cref="WalkerType"/>).
     /// </summary>
     public sealed class StreetLife : MonoBehaviour
     {
@@ -16,10 +16,6 @@ namespace TownBuilder
         [SerializeField] private Tilemap roadTilemap;
         [Tooltip("v0.45.15: cells with no road drawn that still join the roads (the tunnel through the mountain): walked and driven through, nobody starts there.")]
         [SerializeField] private Vector2Int[] passageCells = new Vector2Int[0];
-        [Tooltip("Townsfolk sprites (front view, pivot at the feet). One is picked per person; flipped for direction.")]
-        [SerializeField] private Sprite[] peopleSprites = new Sprite[0];
-        [Tooltip("True when the townsfolk art faces/walks to the left (it's mirrored when they walk right).")]
-        [SerializeField] private bool peopleFaceLeft = true;
         [Tooltip("Car seen from the front / back, along the grid X axis (pivot at the bottom corner). Used when no vehicle types are set.")]
         [SerializeField] private Sprite carFront;
         [SerializeField] private Sprite carBack;
@@ -42,23 +38,6 @@ namespace TownBuilder
 
         [SerializeField] private VehicleType[] vehicleTypes = new VehicleType[0];
 
-        [Header("Animated family (v0.44.7)")]
-        [Tooltip("The family walking towards the viewer (clips: walk, talk).")]
-        [SerializeField] private CharacterAnimation familyFront;
-        [Tooltip("The family walking away (clips: walk, talk).")]
-        [SerializeField] private CharacterAnimation familyBack;
-        [SerializeField, Min(0)] private int families = 1;
-        [Tooltip("Walk animation frames per second (the legs).")]
-        [SerializeField, Min(1f)] private float familyFps = 5f;
-        [Tooltip("How fast the family walks, in cells per second (a calm stroll; townsfolk walk at Walk Speed).")]
-        [SerializeField, Min(0.05f)] private float familyWalkSpeed = 0.15f;
-        [Tooltip("Talk animation frames per second while they stop for a chat.")]
-        [SerializeField, Min(1f)] private float familyTalkFps = 6f;
-        [SerializeField, Min(0.1f)] private float familyScale = 1f;
-        [Tooltip("True when the front pictures walk towards the lower left (mirrored for the lower right).")]
-        [SerializeField] private bool familyFrontFacesLeft = true;
-        [Tooltip("True when the back pictures walk towards the upper left (mirrored for the upper right).")]
-        [SerializeField] private bool familyBackFacesLeft = true;
         /// <summary>
         /// v0.45.26: a walker rendered from a 3D character (Tools/blender/mixamo_walker_sprites.py, imported with
         /// Greenly > Art > Import Rendered Walkers). Front and back sheets with a looping "walk" and a one-off "turn" (180 degrees).
@@ -115,12 +94,11 @@ namespace TownBuilder
         [SerializeField] private WalkerType[] walkerTypes = new WalkerType[0];
         [Tooltip("v0.45.6: other walkers (the street dog) that get the same drawing order in front of buildings.")]
         [SerializeField] private SpriteRenderer[] alsoSort = new SpriteRenderer[0];
-        [SerializeField] private int basePeople = 3;
-        [SerializeField] private int maxPeople = 10;
         [SerializeField] private int cars = 4;
-        [SerializeField] private float walkSpeed = 0.55f;  // cells per second
+        [Tooltip("Cells per second; a walker whose render has no measured stride walks at 0.3 x this.")]
+        [SerializeField] private float walkSpeed = 0.55f;
         [SerializeField] private float driveSpeed = 0.9f; // v0.44.8: slower (was 1.9 cells per second)
-        [Tooltip("Sideways offset from the road centre, in cells: people on the edge, cars in the right-hand lane.")]
+        [Tooltip("Sideways offset from the road centre, in cells: walkers on the edge, cars in the right-hand lane.")]
         [SerializeField] private float sidewalkOffset = 0.36f;
         [SerializeField] private float laneOffset = 0.2f; // v0.44.8: the smaller vehicles keep to their half of the road
 
@@ -131,14 +109,12 @@ namespace TownBuilder
         {
             public bool IsCar;
             public VehicleType Vehicle;
-            public bool IsFamily;
             public float Clock;
             public int ShownFrame = -1;
             public SpriteRenderer Renderer;
             public GridCoord From, To;
             public float T;
-            public float Pause;
-            public float Side; // +1 / -1: which side of the road a person walks on
+            public float Side; // +1 / -1: which side of the road a walker is on
             public Vector3 Feet;     // v0.45.6: where they stand (the holder moves to their sorting point)
             public Vector3 ArtLocal; // the picture's offset from the feet
             // v0.45.26: rendered walkers.
@@ -173,11 +149,8 @@ namespace TownBuilder
         private Town _town;
         private GameContent _content;
         private System.Random _random = new System.Random();
-        private float _nextCensus;
         private readonly List<DepthShape> _footprints = new List<DepthShape>();
         private readonly Dictionary<string, float> _artHeights = new Dictionary<string, float>();
-
-        public int People => _agents.FindAll(a => !a.IsCar && !a.IsFamily && a.Walker == null).Count;
 
         /// <summary>v0.45.26: rendered walkers (the catwalk boy) on the roads.</summary>
         public int Walkers => _agents.FindAll(a => a.Walker != null).Count;
@@ -191,14 +164,6 @@ namespace TownBuilder
                         a.Schedule != null ? a.Schedule.State : StrollState.Walking, a.Schedule != null ? a.Schedule.Stops : 0);
         }
 
-        /// <summary>v0.44.7: animated families walking the streets.</summary>
-        public int Families => _agents.FindAll(a => a.IsFamily).Count;
-
-        /// <summary>The picture each family shows now (tests).</summary>
-        public IEnumerable<Sprite> FamilySprites()
-        {
-            foreach (var a in _agents) if (a.IsFamily) yield return a.Renderer.sprite;
-        }
         public int Cars => _agents.FindAll(a => a.IsCar).Count;
 
         /// <summary>Kinds of vehicle on the road now (tests).</summary>
@@ -240,10 +205,8 @@ namespace TownBuilder
             _content = content;
             if (seed.HasValue) _random = new System.Random(seed.Value);
             BuildGraph();
-            for (int i = 0; i < cars; i++) Spawn(true);
-            for (int i = 0; i < families; i++) SpawnFamily();
+            for (int i = 0; i < cars; i++) SpawnCar();
             SpawnWalkers();
-            Census();
         }
 
         /// <summary>Road cells around <paramref name="cell"/> that a walker can step to.</summary>
@@ -295,29 +258,18 @@ namespace TownBuilder
         /// <summary>True when the road network includes this cell (tests).</summary>
         public bool IsWalkable(GridCoord cell) => _road.Contains(cell);
 
-        private void Census()
-        {
-            _nextCensus = Time.unscaledTime + 2f;
-            int homes = 0;
-            if (_town != null && _content != null)
-                foreach (var b in _town.Buildings)
-                    if (_content.TryGetBuilding(b.DefinitionId, out var def) && def.Category == BuildingCategory.Residential) homes++;
-            int wanted = Mathf.Min(maxPeople, basePeople + homes);
-            while (People < wanted && Spawn(false)) { }
-        }
-
-        private bool Spawn(bool car)
+        private bool SpawnCar()
         {
             if (_roadCells.Count == 0) return false;
-            var vehicle = car ? PickVehicle() : null;
-            var sprite = car ? (vehicle != null ? vehicle.front : carFront) : peopleSprites.Length > 0 ? peopleSprites[_random.Next(peopleSprites.Length)] : null;
+            var vehicle = PickVehicle();
+            var sprite = vehicle != null ? vehicle.front : carFront;
             if (sprite == null) return false;
 
             var start = _roadCells[_random.Next(_roadCells.Count)];
             var next = Neighbours(start);
             if (next.Count == 0) return false;
 
-            var holder = new GameObject(car ? "Car" : "Townsperson");
+            var holder = new GameObject("Car");
             holder.transform.SetParent(transform, false);
             AddSortingGroup(holder);
             var art = new GameObject("Sprite");
@@ -329,39 +281,11 @@ namespace TownBuilder
 
             var agent = new Agent
             {
-                IsCar = car, Vehicle = vehicle, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
+                IsCar = true, Vehicle = vehicle, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
                 T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f,
             };
             _agents.Add(agent);
             Place(agent);
-            return true;
-        }
-
-        /// <summary>v0.44.7: a family (man, woman and dog) walking the roads with their sprite-sheet animations.</summary>
-        private bool SpawnFamily()
-        {
-            if (familyFront == null || familyFront.Frames.Count == 0 || _roadCells.Count == 0) return false;
-            var start = _roadCells[_random.Next(_roadCells.Count)];
-            var next = Neighbours(start);
-            if (next.Count == 0) return false;
-            var holder = new GameObject("Family");
-            holder.transform.SetParent(transform, false);
-            AddSortingGroup(holder);
-            var art = new GameObject("Sprite");
-            art.transform.SetParent(holder.transform, false);
-            art.transform.localScale = new Vector3(familyScale, familyScale, 1f);
-            var sr = art.AddComponent<SpriteRenderer>();
-            sr.sprite = familyFront.Frames[0];
-            sr.sortingLayerName = SortingLayers.Objects;
-            sr.spriteSortPoint = SpriteSortPoint.Pivot;
-            var agent = new Agent
-            {
-                IsFamily = true, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
-                T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f, Clock = (float)_random.NextDouble() * 3f,
-            };
-            _agents.Add(agent);
-            Place(agent);
-            Animate(agent, 0f);
             return true;
         }
 
@@ -378,7 +302,7 @@ namespace TownBuilder
         private bool SpawnWalker(WalkerType w)
         {
             if (w.front == null || w.front.Frames.Count == 0 || !w.front.TryGetClip("walk", out var walk) || _roadCells.Count == 0) return false;
-            // Natural spacing: a start cell at least 5 cells from the family and the other walkers (best of a few tries).
+            // Natural spacing: a start cell at least 5 cells from the other walkers (best of a few tries).
             GridCoord start = _roadCells[_random.Next(_roadCells.Count)];
             for (int tries = 0; tries < 12 && TooClose(start); tries++) start = _roadCells[_random.Next(_roadCells.Count)];
             // v0.45.28: a fixed start cell for the first of this type, when it is on the road.
@@ -465,14 +389,14 @@ namespace TownBuilder
         private bool TooClose(GridCoord cell)
         {
             foreach (var a in _agents)
-                if ((a.IsFamily || a.Walker != null) && Mathf.Abs(a.To.X - cell.X) + Mathf.Abs(a.To.Y - cell.Y) < 5)
+                if (a.Walker != null && Mathf.Abs(a.To.X - cell.X) + Mathf.Abs(a.To.Y - cell.Y) < 5)
                     return true;
             return false;
         }
 
         /// <summary>
         /// v0.45.26: the walk loops without restarting at each road cell (one clock); front or back sheet and mirroring by the
-        /// direction of travel, like the family. While turning back at a dead end the turn clip plays once, from the sheet and
+        /// direction of travel. While turning back at a dead end the turn clip plays once, from the sheet and
         /// mirroring of the direction they were walking.
         /// </summary>
         private void AnimateWalker(Agent a, float dt)
@@ -544,44 +468,10 @@ namespace TownBuilder
             a.Side = -a.Side; // the road's right-hand side flips with the direction: stay on the same pavement
         }
 
-        /// <summary>Walk frames while moving, talk frames while stopped for a chat; front or back by the direction of travel.</summary>
-        private void Animate(Agent a, float dt)
-        {
-            if (!a.IsFamily) return;
-            a.Clock += dt;
-            int dx = a.To.X - a.From.X, dy = a.To.Y - a.From.Y;
-            bool towardViewer = dx < 0 || dy < 0;
-            var anim = towardViewer || familyBack == null ? familyFront : familyBack;
-            bool chatting = a.Pause > 0f;
-            string clipName = chatting ? "talk" : "walk";
-            if (!anim.TryGetClip(clipName, out var clip) && !anim.TryGetClip("walk", out clip)) return;
-            float fps = chatting ? familyTalkFps : familyFps;
-            int n = Mathf.Max(1, clip.frameCount);
-            // Talking plays forwards then backwards (no jump back to the start); walking loops.
-            int k = (int)(a.Clock * fps);
-            int i = chatting ? (n == 1 ? 0 : Mathf.Abs((k % (2 * n - 2)) - (n - 1))) : k % n;
-            int frame = clip.firstFrame + (chatting ? n - 1 - i : i);
-            var sprite = frame >= 0 && frame < anim.Frames.Count ? anim.Frames[frame] : null;
-            if (sprite != null && a.Renderer.sprite != sprite) a.Renderer.sprite = sprite;
-            // Facing: the art walks to the left; mirror it when the street goes to the right on screen.
-            Vector2 from = grid.CellCenterWorld(a.From), to = grid.CellCenterWorld(a.To);
-            float screenDx = (to - from).x;
-            bool facesLeft = towardViewer ? familyFrontFacesLeft : familyBackFacesLeft;
-            if (Mathf.Abs(screenDx) > 0.001f) a.Renderer.flipX = facesLeft ? screenDx > 0f : screenDx < 0f;
-        }
-
         private void Update()
         {
             if (_agents.Count == 0 && _roadCells.Count == 0) return;
-            if (Time.unscaledTime >= _nextCensus) Census();
             Step(Time.unscaledDeltaTime);
-        }
-
-        /// <summary>The world point of the first family (previews), or null.</summary>
-        public Vector3? FamilyPosition()
-        {
-            foreach (var a in _agents) if (a.IsFamily) return a.Feet;
-            return null;
         }
 
         /// <summary>Moves and animates everyone by <paramref name="dt"/> seconds (Update and editor previews).</summary>
@@ -589,13 +479,6 @@ namespace TownBuilder
         {
             foreach (var a in _agents)
             {
-                if (a.Pause > 0f)
-                {
-                    a.Pause -= dt;
-                    Animate(a, dt);
-                    continue;
-                }
-
                 if (a.Walker != null && a.TurnLeft > 0f)
                 {
                     // v0.45.26: turning round on the spot (the turn clip), then on with the walk mid-step.
@@ -638,7 +521,7 @@ namespace TownBuilder
                 }
 
                 a.SideGlide = dt * CornerGlideSpeed;
-                a.T += dt * (a.IsCar ? driveSpeed : a.IsFamily ? familyWalkSpeed : a.Walker != null ? a.Speed : walkSpeed);
+                a.T += dt * (a.IsCar ? driveSpeed : a.Speed);
                 while (a.T >= 1f)
                 {
                     a.T -= 1f;
@@ -654,14 +537,10 @@ namespace TownBuilder
 
                     a.From = a.To;
                     a.To = next;
-                    if (a.Walker != null) continue; // rendered walkers keep walking (no chat clip)
-                    if (!a.IsCar && _random.NextDouble() < (a.IsFamily ? 0.12 : 0.08))
-                        a.Pause = a.IsFamily ? 2.5f + (float)_random.NextDouble() * 2.5f : 1f + (float)_random.NextDouble() * 2f; // stop for a chat
                 }
 
                 Place(a);
                 if (a.Walker != null) AnimateWalker(a, a.TurnLeft > 0f ? 0f : dt);
-                else Animate(a, dt);
             }
 
             SortAgainstBuildings();
@@ -785,12 +664,6 @@ namespace TownBuilder
                 if (alongY) centre = new Vector2(-centre.x, centre.y);
                 a.ArtLocal = new Vector3(-centre.x, -centre.y, 0f);
             }
-            else if (!a.IsFamily && a.Walker == null)
-            {
-                // Face the direction of travel: screen-left (−X or +Y moves left on screen) flips the sprite.
-                float screenDx = (to - from).x;
-                if (Mathf.Abs(screenDx) > 0.001f) a.Renderer.flipX = peopleFaceLeft ? screenDx > 0f : screenDx < 0f;
-            }
 
             a.Renderer.transform.localPosition = a.ArtLocal;
         }
@@ -801,14 +674,12 @@ namespace TownBuilder
             group.sortingLayerName = SortingLayers.Objects;
         }
 
-        /// <summary>Editor previews: a few people and a car spread along the roads.</summary>
-        public void PreviewPopulate(int people, int previewCars, int seed = 3)
+        /// <summary>Editor previews: the walkers and a few cars spread along the roads.</summary>
+        public void PreviewPopulate(int previewCars, int seed = 3)
         {
             _random = new System.Random(seed);
             BuildGraph();
-            for (int i = 0; i < previewCars; i++) Spawn(true);
-            for (int i = 0; i < people; i++) Spawn(false);
-            for (int i = 0; i < families; i++) SpawnFamily();
+            for (int i = 0; i < previewCars; i++) SpawnCar();
             SpawnWalkers();
         }
 

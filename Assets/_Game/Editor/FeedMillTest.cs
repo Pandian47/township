@@ -275,8 +275,15 @@ namespace TownBuilder.EditorTools
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);
             var newSprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritePath);
             var highlight = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CellHighlightPath);
-            var person1 = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(1));
-            var person2 = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(2));
+            // Depth-check walkers: the first frame of each rendered walker (the townsfolk pictures were deleted in v0.45.29).
+            Sprite FirstFrame(RenderedWalkerImporter.WalkerSpec spec)
+            {
+                var anim = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(spec.AnimationPath("front"));
+                return anim != null && anim.Frames.Count > 0 ? anim.Frames[0] : null;
+            }
+
+            var person1 = FirstFrame(RenderedWalkerImporter.Catwalk);
+            var person2 = FirstFrame(RenderedWalkerImporter.Texting);
 
             var gridGo = GameObject.Find("Grid");
             var grid = gridGo.GetComponent<IsoGrid>();
@@ -376,6 +383,7 @@ namespace TownBuilder.EditorTools
                 p.sortingLayerName = SortingLayers.Objects;
                 p.spriteSortPoint = SpriteSortPoint.Pivot;
                 p.transform.position = CellWorld(cell.x + 0.5f, cell.y + 0.5f);
+                p.transform.localScale = new Vector3(0.85f, 0.85f, 1f); // the walkers' size on the roads (SceneBuilder)
             }
 
             var rig = GameObject.Find("CameraRig").GetComponent<IsoCameraController>();

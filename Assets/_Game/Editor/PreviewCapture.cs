@@ -502,46 +502,10 @@ namespace TownBuilder.EditorTools
             }
         }
 
-        /// <summary>Command line (v0.44.7): the walking family, followed by the camera for 4 s at 12 fps, into &lt;-previewOut&gt;/Family.</summary>
-        public static void CaptureFamilyFromCommandLine()
-        {
-            try
-            {
-                var args = Environment.GetCommandLineArgs();
-                int i = Array.IndexOf(args, "-previewOut");
-                string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : Path.Combine(Directory.GetCurrentDirectory(), "Temp");
-                var scene = EditorSceneManager.OpenScene(SceneBuilder.TownPath, OpenSceneMode.Single);
-                var grid = UnityEngine.Object.FindAnyObjectByType<IsoGrid>();
-                grid.Build();
-                var cam = UnityEngine.Object.FindAnyObjectByType<Camera>();
-                var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
-                if (canvas != null) canvas.gameObject.SetActive(false);
-                var street = UnityEngine.Object.FindAnyObjectByType<StreetLife>();
-                street.PreviewPopulate(4, 2, 7);
-                var dir = Path.Combine(folder, "Family");
-                Directory.CreateDirectory(dir);
-                cam.orthographicSize = 1.2f;
-                for (int k = 0; k < 48; k++)
-                {
-                    var p = street.FamilyPosition() ?? Vector3.zero;
-                    cam.transform.position = new Vector3(p.x, p.y + 0.4f, -10f);
-                    Render(cam, Path.Combine(dir, $"frame_{k:000}.png"), 960, 540);
-                    street.Step(1f / 12f);
-                }
-
-                EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single);
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-                EditorApplication.Exit(1);
-            }
-        }
-
         /// <summary>
-        /// Command line (v0.45.26): the rendered walker (catwalk boy) next to the family, into &lt;-previewOut&gt;/Walker:
-        /// Close (camera fixed where he starts, 24 fps: feet against the road), Follow (camera on him, 12 fps, 20 s, includes
-        /// corners and any dead-end turn) and Together.png (the family and him side by side, for size).
+        /// Command line (v0.45.26): the rendered walker (catwalk boy), into &lt;-previewOut&gt;/Walker:
+        /// Walker_Close.png, Close (camera fixed where he starts, 24 fps: feet against the road) and Follow (camera on him,
+        /// 12 fps, 20 s, includes corners and any dead-end turn).
         /// </summary>
         public static void CaptureWalkerFromCommandLine()
         {
@@ -557,7 +521,7 @@ namespace TownBuilder.EditorTools
                 var canvas = UnityEngine.Object.FindAnyObjectByType<Canvas>();
                 if (canvas != null) canvas.gameObject.SetActive(false);
                 var street = UnityEngine.Object.FindAnyObjectByType<StreetLife>();
-                street.PreviewPopulate(0, 2, 11);
+                street.PreviewPopulate(2, 11);
                 if (street.Walkers == 0) throw new InvalidOperationException("No rendered walker: import the rendered walkers and rebuild the scenes.");
                 // v0.45.28: -walkerId texting films the texting boy (default: the first walker, the catwalk boy).
                 int wi = Array.IndexOf(args, "-walkerId");
@@ -568,14 +532,10 @@ namespace TownBuilder.EditorTools
                 Directory.CreateDirectory(Path.Combine(dir, "Close"));
                 Directory.CreateDirectory(Path.Combine(dir, "Follow"));
 
-                // Together: put the camera between the family and the walker if they are near, else two shots.
                 var w = me().feet;
-                var f = street.FamilyPosition() ?? w;
                 cam.orthographicSize = 0.6f;
                 cam.transform.position = new Vector3(w.x, w.y + 0.25f, -10f);
                 Render(cam, Path.Combine(dir, "Walker_Close.png"), 960, 540);
-                cam.transform.position = new Vector3(f.x, f.y + 0.25f, -10f);
-                Render(cam, Path.Combine(dir, "Family_Close.png"), 960, 540);
 
                 cam.orthographicSize = 0.5f;
                 var home = me().feet;
@@ -906,7 +866,7 @@ namespace TownBuilder.EditorTools
                     source.text.Replace("{version}", PlayerSettings.bundleVersion);
             }
             if (state == HudState.Idle) { var m = UnityEngine.Object.FindAnyObjectByType<TrainMover>(); m?.PreviewAt(m.StopY); } // train standing at the platform
-            if (state == HudState.Idle) UnityEngine.Object.FindAnyObjectByType<StreetLife>()?.PreviewPopulate(8, 6);
+            if (state == HudState.Idle) UnityEngine.Object.FindAnyObjectByType<StreetLife>()?.PreviewPopulate(6);
 
             if (state == HudState.Placing)
             {

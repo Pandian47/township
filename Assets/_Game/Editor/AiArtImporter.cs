@@ -226,10 +226,6 @@ namespace TownBuilder.EditorTools
             new Spec("axe", Art + "/Materials/PH_Material_axe.png", Kind.Icon, 128),
             new Spec("shovel", Art + "/Materials/PH_Material_shovel.png", Kind.Icon, 128),
             new Spec("saw", Art + "/Materials/PH_Material_saw.png", Kind.Icon, 128),
-            new Spec("person_1", Art + "/Characters/PH_Person_1.png", Kind.Prop, 64),
-            new Spec("person_2", Art + "/Characters/PH_Person_2.png", Kind.Prop, 64),
-            new Spec("person_3", Art + "/Characters/PH_Person_3.png", Kind.Prop, 64),
-            new Spec("person_4", Art + "/Characters/PH_Person_4.png", Kind.Prop, 64),
             // Car: 1.3 x 0.7 cells along X; footprint 13x7 only sets the pivot ratio (bottom corner at 7/20 across).
             // v0.44.5 / v0.44.8: vehicles are about half a road cell wide on screen (the car was a full cell, 128 px). Width = the whole picture on screen; the
             // footprint ratio (length 13 : width 7, the fire engine 15 : 7) places the pivot under the vehicle's rear corner.

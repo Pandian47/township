@@ -738,7 +738,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 
 * No road is drawn under the mountain (it stands there), so the street network was split and nobody went through the
   tunnel. `StreetLife.passageCells` (set by `SceneBuilder`: the mountain's cells on the tunnel row) join the road network
-  without drawing anything: townspeople, vehicles and the family drive and walk through, and nobody starts there. Whoever
+  without drawing anything: walkers and vehicles walk and drive through, and nobody starts there. Whoever
   is inside a building's footprint (`IsoDepth.Inside`) is hidden, so they disappear into the mountain on one side and come
   out of its road arch on the other. Test: `StreetDepthFlowTests.Tunnel_JoinsTheRoad_AndHidesWhoeverIsInsideTheMountain`.
 
@@ -805,7 +805,7 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
 * The Objects layer sorts by the screen height of each pivot; a building's pivot is its front corner, so a walker beside a
   big building (higher on screen than that corner but standing in front of it) was hidden behind it. `Domain/Grid/IsoDepth`
   decides on the grid: in front when nearer the viewer along X or Y; a building's picture height comes from its sprite.
-* Townspeople, vehicles and the family: each holder has a `SortingGroup`. `StreetLife.SortAgainstBuildings` (every step) moves
+* Walkers and vehicles: each holder has a `SortingGroup`. `StreetLife.SortAgainstBuildings` (every step) moves
   the holder down to `IsoDepth.SortUp` (just below the front corner of every building the walker stands in front of and
   overlaps) and the picture back up by the same amount, so it is drawn where the walker stands but sorted in front of those
   buildings and still behind the ones it is behind (e.g. in front of a field, behind the Dairy Shed across the road).
@@ -849,15 +849,12 @@ shows the badge, and calls back with ads or gems. `TruckPanel` + `TruckLoadView`
   `Domain/Loading/LoadingProgress` (never ahead of the real load, never backwards, at least 2.5 s on screen).
   Preview: `PreviewCapture.CaptureLoadingFromCommandLine` (16:9, 20:9, 4:3). Tests: `LoadingProgressTests`, `LoadingScreenSceneTests`.
 
-## 6g6zd. Strolling family (v0.44.7)
+## 6g6zd. Strolling family (v0.44.7, deleted in v0.45.29)
 
-* Owner sprite sheets `characters_front_spritesheet.png` / `characters_back_spritesheet_v2.png` (6 x 3 frames, man + woman + dog
-  per frame, white background) through `CharacterSheetImporter` (`FamilyFront` / `FamilyBack`): `KeyWhiteBackground` removes
-  the white touching the edges, `SpriteSheetSlicer.DetectGrid` groups the separate figures by grid cell. Clips: front walk 0-9,
-  talk 10-17; back walk 0-5, idle 6-11 (no dog in the art), talk 12-17.
-* `StreetLife` spawns `families` (1) walking the roads: front walk going down-screen, back walk going up-screen (mirrored by
-  direction), talk frames (ping-pong) when they stop for a chat. Settings on `World/StreetLife` (fps, scale, facing).
-  Preview: `PreviewCapture.CaptureFamilyFromCommandLine`. Tests: `FamilyAnimationTests`, `StreetLifeFlowTests`.
+* The family (man, woman and their dog in one sprite-sheet frame) and the four placeholder townsfolk (`PH_Person_1-4`) were
+  deleted with their sheets, importer entries (`CharacterSheetImporter.FamilyFront/Back`, the white-background key and
+  `SpriteSheetSlicer.DetectGrid`), generator and tests. The roads' pedestrians are the rendered walkers (`StreetLife.walkerTypes`);
+  the yellow street dog (`StreetDog`) is separate and stays.
 
 ## 6g6zc. Asphalt road (v0.44.6)
 

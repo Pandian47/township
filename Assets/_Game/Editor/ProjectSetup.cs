@@ -332,7 +332,6 @@ namespace TownBuilder.EditorTools
             PlaceholderArtGenerator.CreateLockIcon();
             PlaceholderArtGenerator.CreateSmokePuff();
             PlaceholderArtGenerator.CreateTrainSprite();
-            PlaceholderArtGenerator.CreatePeopleSprites();
             PlaceholderArtGenerator.CreateRewardIcons();
             PlaceholderArtGenerator.CreatePeopleIcon(); // v0.44.0: the population pill
             PlaceholderArtGenerator.CreateCarSprite(true);

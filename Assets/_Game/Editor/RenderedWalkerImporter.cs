@@ -29,7 +29,7 @@ namespace TownBuilder.EditorTools
         {
             public string Id;
             public string OutputFolder;
-            /// <summary>Sheet pixels per world unit: sets the character's size next to the buildings and the family.</summary>
+            /// <summary>Sheet pixels per world unit: sets the character's size next to the buildings.</summary>
             public float PixelsPerUnit;
 
             public string AtlasPath(string view) => $"{OutputFolder}/{Id}_{view}_sheet.png";
@@ -38,7 +38,7 @@ namespace TownBuilder.EditorTools
 
         /// <summary>
         /// The catwalk boy (3D models/C06, a Mixamo character). Rendered at 66 px per metre (about 120 px tall);
-        /// 330 px per unit makes him about 0.36 units tall, a little shorter than the family's man.
+        /// 330 px per unit makes him about 0.36 units tall.
         /// </summary>
         public static readonly WalkerSpec Catwalk = new WalkerSpec
         {
@@ -155,7 +155,7 @@ namespace TownBuilder.EditorTools
             importer.spritePixelsPerUnit = spec.PixelsPerUnit;
             importer.alphaIsTransparency = true;
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
-            // Same as the family and the dog: mipmaps against shimmering outlines when zoomed out, ASTC 4x4 on Android.
+            // Same as the dog: mipmaps against shimmering outlines when zoomed out, ASTC 4x4 on Android.
             importer.mipmapEnabled = true;
             importer.filterMode = FilterMode.Trilinear;
             importer.wrapMode = TextureWrapMode.Clamp;

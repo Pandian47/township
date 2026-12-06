@@ -107,51 +107,6 @@ namespace TownBuilder.EditorTools
             return result;
         }
 
-        /// <summary>
-        /// v0.44.7: frames on a grid where one frame is several separate figures (people and a dog): every blob belongs to the grid
-        /// cell holding its centre; frames are the cells in reading order (empty cells skipped). Pixels are relabelled per frame.
-        /// </summary>
-        public static Result DetectGrid(byte[] alpha, int width, int height, int columns, int rows)
-        {
-            if (alpha == null || alpha.Length != width * height) throw new ArgumentException("alpha must hold width * height values.");
-            var labels = new int[alpha.Length];
-            var blobs = LabelBlobs(alpha, width, height, labels);
-            var cellOf = new Dictionary<int, int>();
-            var frames = new Dictionary<int, Frame>();
-            foreach (var b in blobs)
-            {
-                if (b.Pixels < 12) { cellOf[b.Label] = -1; continue; } // specks left by the background edge
-                int col = Math.Min(columns - 1, (int)((b.X0 + b.X1) * 0.5f * columns / width));
-                int row = Math.Min(rows - 1, (int)((b.Y0 + b.Y1) * 0.5f * rows / height));
-                int cell = row * columns + col;
-                cellOf[b.Label] = cell;
-                if (!frames.TryGetValue(cell, out var f))
-                    frames[cell] = f = new Frame { X0 = int.MaxValue, Y0 = int.MaxValue, X1 = -1, Y1 = -1 };
-                f.X0 = Math.Min(f.X0, b.X0);
-                f.Y0 = Math.Min(f.Y0, b.Y0);
-                f.X1 = Math.Max(f.X1, b.X1);
-                f.Y1 = Math.Max(f.Y1, b.Y1);
-                f.Pixels += b.Pixels;
-            }
-
-            var ordered = frames.OrderBy(p => p.Key).ToList();
-            var labelOfCell = new Dictionary<int, int>();
-            for (int i = 0; i < ordered.Count; i++)
-            {
-                ordered[i].Value.Index = i;
-                labelOfCell[ordered[i].Key] = i + 1;
-            }
-
-            for (int p = 0; p < labels.Length; p++)
-            {
-                if (labels[p] == 0) continue;
-                int cell = cellOf.TryGetValue(labels[p], out var c) ? c : -1;
-                labels[p] = cell >= 0 && labelOfCell.TryGetValue(cell, out var l) ? l : 0;
-            }
-
-            return new Result { Width = width, Height = height, Labels = labels, Frames = ordered.Select(p => p.Value).ToList() };
-        }
-
         // ------------------------------------------------------------------ Registration
 
         /// <summary>

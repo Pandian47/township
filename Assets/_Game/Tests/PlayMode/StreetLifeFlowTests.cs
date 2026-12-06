@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 
 namespace TownBuilder.Tests
 {
-    /// <summary>Milestone 6 step 3: townspeople and cars on the roads.</summary>
+    /// <summary>Milestone 6 step 3: walkers and cars on the roads.</summary>
     public sealed class StreetLifeFlowTests
     {
         private string _saveDir;
@@ -31,33 +31,25 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator PeopleAndCars_MoveAlongTheRoads()
+        public IEnumerator WalkersAndCars_MoveAlongTheRoads()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             var street = scene.StreetLife;
             Assert.NotNull(street);
             Assert.Greater(street.RoadCellCount, 10, "road graph built from the road tilemap");
-            Assert.AreEqual(0, street.People, "v0.45.25: no lone townsfolk, only the family walks");
             Assert.Greater(street.Cars, 0);
             // v0.44.5: five kinds of vehicle (car, van, shop van, ambulance, fire engine).
             Assert.AreEqual(5, street.VehicleTypes.Count);
             Assert.IsTrue(street.VehicleTypes.All(v => v.front != null && v.back != null && v.length < 0.7f), "every type has both pictures; even the fire engine is under 0.7 cells long");
 
-            // v0.44.7: the animated family walks too, changing pictures as its legs move.
-            Assert.AreEqual(1, street.Families);
-            var firstPicture = street.FamilySprites().First();
+            // v0.45.29: the only pedestrians are the rendered walkers (the family and the townsfolk were deleted).
+            Assert.AreEqual(street.Walkers + street.Cars, street.Positions().Count(), "nobody else walks the roads");
+            Assert.IsNull(GameObject.Find("Family"), "no family");
             var before = street.Positions().ToList();
-            bool pictureChanged = false;
-            for (int i = 0; i < 10; i++)
-            {
-                yield return new WaitForSecondsRealtime(0.1f);
-                pictureChanged |= street.FamilySprites().First() != firstPicture;
-            }
-
+            yield return new WaitForSecondsRealtime(1f);
             var after = street.Positions().ToList();
             Assert.IsTrue(before.Zip(after, (a, b) => Vector3.Distance(a, b)).Any(d => d > 0.05f), "someone moved");
-            Assert.IsTrue(pictureChanged, "the family is animated");
 
             // Everyone stays on (or right beside) a road cell.
             var grid = Object.FindAnyObjectByType<IsoGrid>();
@@ -71,34 +63,16 @@ namespace TownBuilder.Tests
             }
         }
 
-        [UnityTest]
-        public IEnumerator MoreCottages_NoLoneTownsfolk()
-        {
-            yield return LoadTown();
-            var scene = Object.FindAnyObjectByType<TownSceneController>();
-            int people = scene.StreetLife.People;
-            GameRoot.Current.Context.Content.TryGetBuilding("cottage", out var cottage);
-            scene.Wallet.AddCoins(5_000);
-            Assert.IsTrue(scene.Placement.BeginPlacement(cottage));
-            Assert.IsTrue(scene.Placement.Confirm());
-            yield return new WaitForSecondsRealtime(2.3f); // the census runs every 2 s
-            // v0.45.25: the owner removed the townsfolk pictures, so a new home adds nobody (it used to add one walker).
-            Assert.AreEqual(0, people);
-            Assert.AreEqual(0, scene.StreetLife.People);
-        }
-
         /// <summary>
-        /// v0.45.26: the catwalk boy walks the roads as a fourth pedestrian next to the family: animated, at the speed his
+        /// v0.45.26: the catwalk boy walks the roads: animated, at the speed his
         /// render measured, always on a road cell, never moving while he turns round, never restarting his walk at a cell.
         /// v0.45.28: the texting boy (C07) the same way, next to him; he has no turn clip and stops to text.
         /// </summary>
         [UnityTest]
-        public IEnumerator RenderedWalker_WalksTheRoads_NextToTheFamily()
+        public IEnumerator RenderedWalkers_WalkTheRoads()
         {
             yield return LoadTown();
             var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
-            Assert.AreEqual(1, street.Families, "the family is still there");
-            Assert.AreEqual(0, street.People, "no lone townsfolk");
             Assert.AreEqual(2, street.Walkers, "one catwalk boy and one texting boy");
             var firsts = street.WalkerStates().ToList();
             CollectionAssert.AreEquivalent(new[] { "catwalk", "texting" }, firsts.Select(w => w.id).ToArray());
@@ -164,7 +138,6 @@ namespace TownBuilder.Tests
             }
 
             Assert.AreEqual(2, street.Walkers, "never duplicated");
-            Assert.AreEqual(1, street.Families);
         }
 
         private static IEnumerator LoadTown()

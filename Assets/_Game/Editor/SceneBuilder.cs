@@ -460,10 +460,6 @@ namespace TownBuilder.EditorTools
             }
 
             typesProp.ApplyModifiedPropertiesWithoutUndo();
-            // v0.44.7: the animated family (sprite sheets through the character importer).
-            Wire(streetLife, ("familyFront", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyFront.AnimationPath)),
-                ("familyBack", AssetDatabase.LoadAssetAtPath<CharacterAnimation>(CharacterSheetImporter.FamilyBack.AnimationPath)));
-            SetFloat(streetLife, "familyScale", 0.65f); // owner: a bit smaller, closer to the townsfolk (v0.45.25: 0.75 -> 0.65)
             // v0.45.26: the catwalk boy (a Mixamo character rendered to sprites, see RenderedWalkerImporter). Left out until imported.
             // v0.45.28: + the texting boy (C07), the same way. Each walker type is left out until its sheets are imported.
             {
@@ -485,7 +481,7 @@ namespace TownBuilder.EditorTools
                     e.FindPropertyRelative("front").objectReferenceValue = front;
                     e.FindPropertyRelative("back").objectReferenceValue = back;
                     e.FindPropertyRelative("count").intValue = count;
-                    e.FindPropertyRelative("scale").floatValue = 0.85f; // boys: a little shorter than the family's man
+                    e.FindPropertyRelative("scale").floatValue = 0.85f; // v0.45.26: the size the owner chose for the boys
                     e.FindPropertyRelative("animationSpeed").floatValue = 1f;
                     e.FindPropertyRelative("walkFrameAfterTurn").intValue = 8; // (only used with a turn clip: the catwalk boy)
                     // v0.45.27: walk 8-20 s, stop 3-8 s (the activity's loop, between its "into" and "out of" clips), repeat.
@@ -508,8 +504,6 @@ namespace TownBuilder.EditorTools
 
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
-            WireArray(streetLife, "peopleSprites", TownsfolkVariants
-                .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var mover = Go("TrainMover", world.transform).AddComponent<TrainMover>();
             Wire(mover, ("grid", isoGrid), ("train", train),
                 ("trainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.TrainSpritePath)),
@@ -573,8 +567,6 @@ namespace TownBuilder.EditorTools
                 ("grainSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.GrainPath)),
                 ("dustSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.SmokePuffPath)),
                 ("sackSprite", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CarrySackPath)));
-            WireArray(life, "workerSprites", TownsfolkVariants
-                .Select(i => AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.PersonSpritePath(i))).ToArray());
             var effectsGo = Go("TownEffects", systems.transform);
             var effects = effectsGo.AddComponent<TownEffects>();
             var outline = effectsGo.AddComponent<SelectionOutline>();
@@ -847,10 +839,6 @@ namespace TownBuilder.EditorTools
         // v0.43.0: the animated dog. v0.43.1: it runs along the starter street (road row y = 16) in front of the Town Hall, up to
         // DogRunCells each way from DogCell, sitting down and turning round at each end. Change these, or the Dog object's StreetDog
         // and SpriteSheetAnimator in the Inspector, to move or tune it.
-        // v0.45.25: which PH_Person variants walk the streets and work the factories. The owner removed all four (farmer,
-        // girl, boy, old man): only the animated family walks the roads now. Add a number (1-4) here to bring a variant back.
-        private static readonly int[] TownsfolkVariants = { };
-
         /// <summary>v0.45.26: how many catwalk boys walk the roads (StreetLife > Walker Types > Count in the Inspector).</summary>
         public const int CatwalkWalkers = 1;
         /// <summary>v0.45.28: how many texting boys (C07) walk the roads.</summary>
@@ -876,7 +864,7 @@ namespace TownBuilder.EditorTools
 
             var go = Go("Dog", parent);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sortingLayerName = SortingLayers.Objects; // depth-sorted with buildings and townsfolk by its feet (the pivot)
+            sr.sortingLayerName = SortingLayers.Objects; // depth-sorted with buildings and walkers by its feet (the pivot)
             sr.spriteSortPoint = SpriteSortPoint.Pivot;
             sr.sprite = animation.Frames[0];
             var animator = go.AddComponent<SpriteSheetAnimator>();

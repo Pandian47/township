@@ -103,7 +103,7 @@ Gaps:
 | Folder | Purpose |
 |---|---|
 | `Animations/` | **Empty.** No Animator or AnimationClip is used. |
-| `Art/` | 265 PNGs (~49 MB). Subfolders: AppIcon, Buildings/{Community, Decorations, Farming, Production, Residential}, Characters (Dog, Family), Collectibles, Crops, Effects, Environment (Tiles, Tiles/Roads, Tiles/TileAssets), Materials, Products, UI (Barn, Build, Daily, Hud, Loading, Production), Vehicles |
+| `Art/` | 265 PNGs (~49 MB). Subfolders: AppIcon, Buildings/{Community, Decorations, Farming, Production, Residential}, Characters (Catwalk, Dog, Texting), Collectibles, Crops, Effects, Environment (Tiles, Tiles/Roads, Tiles/TileAssets), Materials, Products, UI (Barn, Build, Daily, Hud, Loading, Production), Vehicles |
 | `Audio/` | 11 synthesized placeholder clips |
 | `Data/` | ScriptableObject content: Achievements 7, Buildings 31, Collections 3, Crops 6, Events 2, Materials 6, Products 13, Recipes 13, Tasks 40, Text (Credits) |
 | `Editor/` | Project setup, scene builder, art generators and importers, preview capture, build tools, economy report |
@@ -195,7 +195,7 @@ UI/Canvas (FloatingTextLayer, ClearingTimerLayer, HUD, all panels) + EventSystem
 | `LandController` | `Scripts/Land/` | Plots, buying, clearing, locked overlay |
 | `LandscapeController` | `Scripts/World/` | Painting roads, paving and ground |
 | `SeasonController` | `Scripts/World/` | Seasonal tiles, tints and particles |
-| `StreetLife`, `StreetDog` | `Scripts/World/` | Townspeople, vehicles, family, dog |
+| `StreetLife`, `StreetDog` | `Scripts/World/` | Rendered walkers, vehicles, dog |
 | `HappinessController`, `PopulationService` | `Scripts/Town/` | Home coins, residents |
 | `TownHudController` (480 lines) | `Scripts/UI/` | HUD wiring |
 | `TownEffects`, `TownAudioBridge` | `Scripts/Effects/`, `Scripts/Audio/` | Turn events into visuals and sounds |
@@ -518,15 +518,14 @@ The deepest chain is **Cake** (level 10). It needs three sub-chains: feed → eg
 
 | Agent | Count | Movement | Animation | Speed |
 |---|---|---|---|---|
-| Townspeople | min(10, 3 + number of homes), recounted every 2 s | Random walk on a 4-neighbour road-cell graph, no U-turns except at dead ends, 8% chance to stop for 1–3 s at a cell | One static sprite per person (4 variants), `flipX` for direction | 0.55 cells/s |
-| Family (man, woman and dog in one frame) | 1 | Same graph, 12% chance to stop for 2.5–5 s | Sprite-sheet frames (front: walk 0–9, talk 10–17; back: walk 0–5, idle 6–11, talk 12–17) at 5 fps, talk at 6 fps ping-pong, scale 0.75 | 0.15 cells/s |
+| Rendered walkers (catwalk boy C06, texting boy C07) | 1 of each | Random walk on a 4-neighbour road-cell graph, no U-turns except at dead ends (the catwalk boy plays a turn clip); walk 8–20 s, then stop 3–8 s for an activity | Mixamo renders as front/back sprite sheets, mirrored by direction, scale 0.85 | from the measured stride |
 | Vehicles | 4, chosen by weight: car 3, van 2, shop van 1.5, ambulance 0.8, fire engine 0.6 | Same road graph, lane offset 0.2; front or back sprite, mirrored | Static sprites | 0.9 cells/s |
 | Factory workers | 0 (switched off) | — | — | (walkSpeed 0.32 in code) |
 | Clearing-site workers | per plot | Looping motion on the site | Code-driven sprites | n/a |
 
 * **Pathfinding:** none. There is no A* or BFS; movement is a random walk on road cells. Walkers and vehicles go through the tunnel's `passageCells`.
 * **Animation technique:** all code-driven sprite swapping. `Scripts/Animation/SpriteSheetAnimator.cs` with `CharacterAnimation` assets made by `Editor/CharacterSheetImporter.cs` and `SpriteSheetSlicer.cs`. **No Animator controllers or `.anim` clips** exist. There are no sprite atlases; the sheets are self-made.
-* **Sync:** dog frames are matched to distance travelled (stride ≈ 9.5 atlas px per frame, steps capped at 20 ms). The family uses time-based frames.
+* **Sync:** dog frames are matched to distance travelled (stride ≈ 9.5 atlas px per frame, steps capped at 20 ms). Rendered walkers move at the stride measured in their render, so their feet stay planted.
 * **Depth:** every agent has a SortingGroup. `SortAgainstBuildings()` runs every frame using `IsoDepth.SortUp`.
 * **Known character issues (code observations):**
   * walkers and vehicles don't collide with or avoid each other, so they can overlap;
@@ -812,7 +811,7 @@ Items are sold only in the Barn window, at a fixed `sellPrice`. There is no dyna
 * **Naming:** `PH_<Kind>_<id>.png` (Building, Crop, Product, Material, Collectible, Vehicle, Tile, Road, Fx, Icon, UI); `UI_*` for newer UI art. **`PH_` no longer means placeholder**: owner art overwrites the file of the same name so the GUID is kept.
 * **Owner art vs generated:**
   * **Owner art:** `Editor/AiArtImporter.cs` imports **156** owner files from `D:\01-Projects\05-Township\Sources`. These cover all buildings, crops, products, materials, collectibles, decorations, walkers, vehicles, the train, icons, ground tiles, and the Build, Daily, Barn and Production UI.
-  * **Other owner importers:** app icon, loading picture and video, return wagon, dog and family sprite sheets.
+  * **Other owner importers:** app icon, loading picture and video, return wagon, dog sprite sheet, rendered walkers.
   * **Generated in code:** about 100 files, including:
     * effects;
     * seasonal grass;
@@ -1012,7 +1011,7 @@ Testing status describes **automated** tests. "Device: not verified" means the r
 | Collections | Completed | EditMode + PlayMode | `Data/Collections`, `Scripts/Collections/*` | — | — | — |
 | Weekend events | Completed | EditMode + PlayMode | `Domain/Events/WeekendEvent`, `UI/EventPanel` | — | Only 2 events | More events |
 | Seasons | Completed | EditMode + PlayMode | `Domain/Time/Seasons`, `World/SeasonController` | — | `FindObjectsByType` every 2 s | — |
-| Street life (people, vehicles, family, dog) | Completed (cosmetic) | EditMode (StreetRunner, FamilyAnimation, VehicleArt) + PlayMode (StreetLifeFlow, StreetDepthFlow, DogAnimationFlow) | `World/StreetLife`, `World/StreetDog`, `Animation/SpriteSheetAnimator` | — | No avoidance; GC allocations | — |
+| Street life (walkers, vehicles, dog) | Completed (cosmetic) | EditMode (StreetRunner, StrollSchedule, VehicleArt) + PlayMode (StreetLifeFlow, StreetDepthFlow, DogAnimationFlow) | `World/StreetLife`, `World/StreetDog`, `Animation/SpriteSheetAnimator` | — | No avoidance; GC allocations | — |
 | Settings, audio | Completed (placeholder audio) | PlayMode (SettingsFlow, AudioFlow) | `UI/SettingsPanel`, `Audio/*` | — | Synthesized placeholder sounds | Final audio |
 | Ads (rewarded, interstitial, consent) | Partially Implemented (built, disabled, test IDs) | PlayMode (TownFlow ads off, rewarded) | `Scripts/Ads/*`, `AdsConfig.asset` | Google Mobile Ads 11.6.0 | Privacy policy still describes ads | Owner decision; real IDs |
 | Tutorial | Prototype Only (guide tasks) | TasksFlow | `TaskService` | — | No guided UI | Design an FTUE |

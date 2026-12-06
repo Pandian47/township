@@ -36,7 +36,7 @@ namespace TownBuilder.Tests
             var dog = FindDog();
             var sr = dog.Animator.Renderer;
             Assert.AreEqual(SortingLayers.Objects, sr.sortingLayerName);
-            Assert.AreEqual(SpriteSortPoint.Pivot, sr.spriteSortPoint, "sorted by its feet, like townsfolk and buildings");
+            Assert.AreEqual(SpriteSortPoint.Pivot, sr.spriteSortPoint, "sorted by its feet, like the walkers and buildings");
             Assert.IsTrue(dog.Animator.DrivenExternally, "the street dog chooses the frames");
             Assert.AreEqual(24f, dog.Animator.FramesPerSecond);
 

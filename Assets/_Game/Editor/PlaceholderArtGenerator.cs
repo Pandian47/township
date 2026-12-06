@@ -1530,56 +1530,9 @@ namespace TownBuilder.EditorTools
             return tex;
         }
 
-        public const string CharactersArtFolder = "Assets/_Game/Art/Characters";
         public const string VehiclesArtFolder = "Assets/_Game/Art/Vehicles";
-        public static string PersonSpritePath(int i) => $"{CharactersArtFolder}/PH_Person_{i}.png";
         public static readonly string CarFrontPath = VehiclesArtFolder + "/PH_Vehicle_car_front.png";
         public static readonly string CarBackPath = VehiclesArtFolder + "/PH_Vehicle_car_back.png";
-        public const int PersonVariants = 4;
-
-        /// <summary>Four simple townsfolk (front view, pivot at the feet).</summary>
-        public static Sprite[] CreatePeopleSprites()
-        {
-            var shirts = new[] { new Color32(220, 80, 70, 255), new Color32(70, 130, 210, 255), new Color32(240, 190, 60, 255), new Color32(90, 170, 90, 255) };
-            var hair = new[] { new Color32(90, 60, 40, 255), new Color32(40, 36, 34, 255), new Color32(200, 150, 70, 255), new Color32(120, 70, 40, 255) };
-            var sprites = new Sprite[PersonVariants];
-            for (int i = 0; i < PersonVariants; i++)
-            {
-                int v = i;
-                sprites[i] = CreateSprite(PersonSpritePath(i + 1), () => RenderPerson(shirts[v], hair[v], v % 2 == 1), new Vector2(0.5f, 0f), SpriteMeshType.FullRect);
-            }
-
-            return sprites;
-        }
-
-        private static Texture2D RenderPerson(Color32 shirt, Color32 hairColor, bool skirt)
-        {
-            const int w = 30, h = 62;
-            var tex = NewTexture(w, h);
-            var pixels = new Color32[w * h];
-            var skin = new Color32(244, 200, 160, 255);
-            var trousers = new Color32(70, 80, 110, 255);
-            for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                float px = x + 0.5f - 15f, py = y + 0.5f;
-                Color32? c = null;
-                if (py < 20f && (Mathf.Abs(px + 4f) < 3f || Mathf.Abs(px - 4f) < 3f)) c = py < 4f ? new Color32(60, 46, 40, 255) : trousers; // legs + shoes
-                if (skirt && py >= 12f && py < 22f && Mathf.Abs(px) < 8f + (22f - py) * 0.35f) c = Scale(shirt, 0.8f);
-                if (py >= 18f && py < 40f && Mathf.Abs(px) < 8.5f) c = Scale(shirt, px < 0 ? 1.08f : 0.9f);                  // body
-                if (py >= 20f && py < 36f && Mathf.Abs(Mathf.Abs(px) - 10.5f) < 2.2f) c = Scale(shirt, 0.85f);               // arms
-                float hx = px, hy = py - 48f;
-                if (hx * hx + hy * hy < 64f) c = skin;                                                                        // head
-                if (hx * hx + hy * hy < 72f && hy > 2f) c = hairColor;                                                       // hair
-                if (c.HasValue) pixels[y * w + x] = c.Value;
-            }
-
-            AddOutline(pixels, w, h);
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            return tex;
-        }
-
         /// <summary>Small car along the grid X axis (1.3 × 0.7 cells), seen from the front (driving towards the viewer) or the back.</summary>
         public static Sprite CreateCarSprite(bool front) =>
             CreateSprite(front ? CarFrontPath : CarBackPath, () => RenderCar(front), new Vector2(0.35f, 0f), SpriteMeshType.Tight);

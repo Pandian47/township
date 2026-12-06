@@ -67,10 +67,6 @@ namespace TownBuilder.EditorTools
             public int Padding = 16;
             public float FramesPerSecond = 24f;
             public ClipSpec[] Clips;
-            /// <summary>v0.44.7: the sheet has a plain white background (no transparency): remove the white touching the edges.</summary>
-            public bool KeyWhite;
-            /// <summary>v0.44.7: frames are laid out on a grid and one frame is several separate figures: group blobs by cell.</summary>
-            public int GridColumns, GridRows;
 
             public string AtlasPath => $"{OutputFolder}/{Id}_sheet.png";
             public string AnimationPath => $"{OutputFolder}/{Id}_animation.asset";
@@ -95,39 +91,7 @@ namespace TownBuilder.EditorTools
             },
         };
 
-        /// <summary>
-        /// v0.44.7: a strolling family (man, woman and their small dog, one group per frame), seen from the front (walking towards
-        /// the viewer) and from the back (walking away). 6 x 3 frames each, white background. Front: frames 0-9 walking, 10-17
-        /// talking; back: 0-5 walking, 6-11 standing, 12-17 turning to chat.
-        /// </summary>
-        public static readonly SheetSpec FamilyFront = new SheetSpec
-        {
-            Id = "family_front",
-            Sources = new[] { "character/sptite-sheet/characters_front_spritesheet.png", "character/sprite-sheet/characters_front_spritesheet.png" },
-            OutputFolder = "Assets/_Game/Art/Characters/Family",
-            Downscale = 3, PixelsPerUnit = 200f, FramesPerSecond = 10f, KeyWhite = true, GridColumns = 6, GridRows = 3,
-            Clips = new[]
-            {
-                new ClipSpec("talk", 10, 8, false, Grounding.Feet),
-                new ClipSpec("walk", 0, 10, true, Grounding.Feet),
-            },
-        };
-
-        public static readonly SheetSpec FamilyBack = new SheetSpec
-        {
-            Id = "family_back",
-            Sources = new[] { "character/sptite-sheet/characters_back_spritesheet_v2.png", "character/sprite-sheet/characters_back_spritesheet_v2.png" },
-            OutputFolder = "Assets/_Game/Art/Characters/Family",
-            Downscale = 3, PixelsPerUnit = 200f, FramesPerSecond = 10f, KeyWhite = true, GridColumns = 6, GridRows = 3,
-            Clips = new[]
-            {
-                new ClipSpec("idle", 6, 6, false, Grounding.Feet),
-                new ClipSpec("talk", 12, 6, false, Grounding.Feet),
-                new ClipSpec("walk", 0, 6, true, Grounding.Feet),
-            },
-        };
-
-        public static readonly SheetSpec[] All = { Dog, FamilyFront, FamilyBack };
+        public static readonly SheetSpec[] All = { Dog };
 
         /// <summary>The play order the dog's animator uses.</summary>
         public static readonly string[] DogSequence = { "sit", "stand_up", "run_start", "run" };
@@ -204,10 +168,7 @@ namespace TownBuilder.EditorTools
                 for (int x = 0; x < w; x++) alpha[y * w + x] = pixels[y * w + x].a;
             }
 
-            if (spec.KeyWhite) KeyWhiteBackground(pixels, alpha, w, h);
-            var sheet = spec.GridColumns > 0 && spec.GridRows > 0
-                ? SpriteSheetSlicer.DetectGrid(alpha, w, h, spec.GridColumns, spec.GridRows)
-                : SpriteSheetSlicer.Detect(alpha, w, h);
+            var sheet = SpriteSheetSlicer.Detect(alpha, w, h);
             var layout = Arrange(spec, sheet);
             var info = WriteAtlas(spec, layout, pixels);
             var sprites = SliceAtlas(spec, layout, info);
@@ -217,43 +178,6 @@ namespace TownBuilder.EditorTools
                    $"{layout.UsedFrames} used, loop seam match {layout.LoopSeam:P0}, run stride {info.Stride:0.##} px/frame, stop frame {info.StopFrame}, cell {info.CellW}x{info.CellH} px, pivot {info.Pivot.x:0.###},{info.Pivot.y:0.###}, " +
                    $"clips {string.Join(", ", spec.Clips.Select(c => $"{c.Name} {c.First}-{c.End - 1}{(c.Loop ? " (loop)" : "")}"))} " +
                    $"→ {spec.AtlasPath} in {(DateTime.Now - started).TotalSeconds:0.0} s.";
-        }
-
-        /// <summary>
-        /// Removes a plain white background (v0.44.7): near-white pixels connected to the sheet's edge become transparent; pixels
-        /// next to them get a soft alpha with the white unmixed from their colour. White inside the drawings (eyes, shoes) stays.
-        /// </summary>
-        public static void KeyWhiteBackground(Color32[] px, byte[] alpha, int w, int h)
-        {
-            bool White(Color32 c) => Math.Min(c.r, Math.Min(c.g, c.b)) > 226 && Math.Max(c.r, Math.Max(c.g, c.b)) - Math.Min(c.r, Math.Min(c.g, c.b)) < 28;
-            var bg = new bool[w * h];
-            var stack = new Stack<int>();
-            void Seed(int i) { if (!bg[i] && White(px[i])) { bg[i] = true; stack.Push(i); } }
-            for (int x = 0; x < w; x++) { Seed(x); Seed((h - 1) * w + x); }
-            for (int y = 0; y < h; y++) { Seed(y * w); Seed(y * w + w - 1); }
-            while (stack.Count > 0)
-            {
-                int i = stack.Pop();
-                int x = i % w, y = i / w;
-                if (x > 0) Seed(i - 1);
-                if (x < w - 1) Seed(i + 1);
-                if (y > 0) Seed(i - w);
-                if (y < h - 1) Seed(i + w);
-            }
-
-            for (int i = 0; i < px.Length; i++)
-            {
-                if (bg[i]) { px[i] = new Color32(0, 0, 0, 0); alpha[i] = 0; continue; }
-                int x = i % w, y = i / w;
-                bool edge = (x > 0 && bg[i - 1]) || (x < w - 1 && bg[i + 1]) || (y > 0 && bg[i - w]) || (y < h - 1 && bg[i + w]);
-                if (!edge) { alpha[i] = 255; px[i].a = 255; continue; }
-                var c = px[i];
-                float a = Mathf.Clamp01((255f - Math.Min(c.r, Math.Min(c.g, c.b))) / 60f);
-                a = Mathf.Max(a, 0.35f);
-                byte U(byte v) => (byte)Mathf.Clamp(Mathf.RoundToInt((v - (1f - a) * 255f) / a), 0, 255);
-                px[i] = new Color32(U(c.r), U(c.g), U(c.b), (byte)Mathf.RoundToInt(a * 255f));
-                alpha[i] = px[i].a;
-            }
         }
 
         /// <summary>Lines the frames up (see the class summary). Pure maths on the detected sheet, so it is unit-tested.</summary>
