@@ -19,6 +19,7 @@ namespace TownBuilder.EditorTools
     ///
     /// Menu: Greenly > Art > Import Rendered Walkers... (pick the Sources folder).
     /// Command line: -executeMethod TownBuilder.EditorTools.RenderedWalkerImporter.ImportFromCommandLine -artSource "D:\...\Sources"
+    /// [-walkerIds couple_her,couple_him] (v0.45.34: only those walkers).
     /// </summary>
     public static class RenderedWalkerImporter
     {
@@ -63,7 +64,28 @@ namespace TownBuilder.EditorTools
             PixelsPerUnit = 330f,
         };
 
-        public static readonly WalkerSpec[] All = { Catwalk, Texting };
+        /// <summary>
+        /// v0.45.34: the talking couple. She (3D models/C09, Ch26: "Catwalk Walk Forward" In Place, "Talking") leads; he
+        /// (3D models/C10, Ch23: "Walking" In Place, "Breathing Idle") walks beside her and listens while she talks
+        /// ("talking_in" / "talking" / "talking_out" and "listening_in" / "listening" / "listening_out"). Walk-only, like the
+        /// first texting boy; same render scale and pixels per unit as the boys.
+        /// </summary>
+        public static readonly WalkerSpec CoupleHer = new WalkerSpec
+        {
+            Id = "couple_her",
+            OutputFolder = "Assets/_Game/Art/Characters/CoupleHer",
+            PixelsPerUnit = 330f,
+        };
+
+        /// <summary>v0.45.34: the man of the talking couple (see <see cref="CoupleHer"/>).</summary>
+        public static readonly WalkerSpec CoupleHim = new WalkerSpec
+        {
+            Id = "couple_him",
+            OutputFolder = "Assets/_Game/Art/Characters/CoupleHim",
+            PixelsPerUnit = 330f,
+        };
+
+        public static readonly WalkerSpec[] All = { Catwalk, Texting, CoupleHer, CoupleHim };
         public static readonly string[] Views = { "front", "back" };
 
         [Serializable]
@@ -97,7 +119,7 @@ namespace TownBuilder.EditorTools
         [MenuItem("Greenly/Art/Import Rendered Walkers...", priority = 33)]
         public static void ImportMenu()
         {
-            string folder = EditorUtility.OpenFolderPanel($"Sources folder (with {SourceSubfolder}/catwalk_front.png, texting_front.png)", "", "");
+            string folder = EditorUtility.OpenFolderPanel($"Sources folder (with {SourceSubfolder}/catwalk_front.png, texting_front.png, couple_her_front.png ...)", "", "");
             if (string.IsNullOrEmpty(folder)) return;
             EditorUtility.DisplayDialog("Rendered walkers", ImportAll(folder), "OK");
         }
@@ -109,7 +131,10 @@ namespace TownBuilder.EditorTools
                 var args = Environment.GetCommandLineArgs();
                 int i = Array.IndexOf(args, "-artSource");
                 if (i < 0 || i + 1 >= args.Length) throw new ArgumentException("Pass -artSource <folder>");
-                Debug.Log("[RenderedWalker] " + ImportAll(args[i + 1]));
+                // v0.45.34: -walkerIds a,b imports only those walkers (the others' assets stay as they are).
+                int k = Array.IndexOf(args, "-walkerIds");
+                var only = k >= 0 && k + 1 < args.Length ? args[k + 1].Split(',').Select(x => x.Trim()).ToArray() : null;
+                Debug.Log("[RenderedWalker] " + ImportAll(args[i + 1], only));
             }
             catch (Exception e)
             {
@@ -118,10 +143,11 @@ namespace TownBuilder.EditorTools
             }
         }
 
-        public static string ImportAll(string sourceFolder)
+        public static string ImportAll(string sourceFolder, string[] onlyIds = null)
         {
             var lines = new List<string>();
             foreach (var spec in All)
+            if (onlyIds == null || onlyIds.Contains(spec.Id))
             foreach (var view in Views)
             {
                 string png = Path.Combine(sourceFolder, SourceSubfolder, $"{spec.Id}_{view}.png");

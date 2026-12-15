@@ -1,0 +1,4355 @@
+fileFormatVersion: 2
+guid: 207fcd65019718346814a211c22e398a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1760788511367044121
+    second: couple_her_back_sheet_0
+  - first:
+      213: 545710243258151079
+    second: couple_her_back_sheet_1
+  - first:
+      213: -4653131680683804490
+    second: couple_her_back_sheet_2
+  - first:
+      213: 2374002612691758116
+    second: couple_her_back_sheet_3
+  - first:
+      213: -5872416617352029498
+    second: couple_her_back_sheet_4
+  - first:
+      213: -7316120654548100556
+    second: couple_her_back_sheet_5
+  - first:
+      213: 3062845775144811755
+    second: couple_her_back_sheet_6
+  - first:
+      213: -1510271762686804526
+    second: couple_her_back_sheet_7
+  - first:
+      213: 6616480358759387240
+    second: couple_her_back_sheet_8
+  - first:
+      213: -7006969066012887383
+    second: couple_her_back_sheet_9
+  - first:
+      213: -8330768374069243539
+    second: couple_her_back_sheet_10
+  - first:
+      213: 8357467155135390940
+    second: couple_her_back_sheet_11
+  - first:
+      213: 6966942073174605571
+    second: couple_her_back_sheet_12
+  - first:
+      213: 6248211402125999878
+    second: couple_her_back_sheet_13
+  - first:
+      213: -146819002981816080
+    second: couple_her_back_sheet_14
+  - first:
+      213: 1806297699956172885
+    second: couple_her_back_sheet_15
+  - first:
+      213: -312833162606960252
+    second: couple_her_back_sheet_16
+  - first:
+      213: -6563911227046425577
+    second: couple_her_back_sheet_17
+  - first:
+      213: -7248973501598625213
+    second: couple_her_back_sheet_18
+  - first:
+      213: 2164440605174562633
+    second: couple_her_back_sheet_19
+  - first:
+      213: -3594173265736248622
+    second: couple_her_back_sheet_20
+  - first:
+      213: 8730485795468401328
+    second: couple_her_back_sheet_21
+  - first:
+      213: -742026517462713110
+    second: couple_her_back_sheet_22
+  - first:
+      213: -4040952488559146572
+    second: couple_her_back_sheet_23
+  - first:
+      213: 5527783826383967210
+    second: couple_her_back_sheet_24
+  - first:
+      213: 8306227519695906802
+    second: couple_her_back_sheet_25
+  - first:
+      213: -6374870048433354419
+    second: couple_her_back_sheet_26
+  - first:
+      213: -7898249887336420988
+    second: couple_her_back_sheet_27
+  - first:
+      213: 6475744278359416120
+    second: couple_her_back_sheet_28
+  - first:
+      213: 524982082156581296
+    second: couple_her_back_sheet_29
+  - first:
+      213: -5905746659727733841
+    second: couple_her_back_sheet_30
+  - first:
+      213: -7555455373898166606
+    second: couple_her_back_sheet_31
+  - first:
+      213: 7112923998483718696
+    second: couple_her_back_sheet_32
+  - first:
+      213: 4615327650364774173
+    second: couple_her_back_sheet_33
+  - first:
+      213: -7034315742098492306
+    second: couple_her_back_sheet_34
+  - first:
+      213: -5082896898258643864
+    second: couple_her_back_sheet_35
+  - first:
+      213: -3608095309903378080
+    second: couple_her_back_sheet_36
+  - first:
+      213: -1174555721613377850
+    second: couple_her_back_sheet_37
+  - first:
+      213: -6686186559907620185
+    second: couple_her_back_sheet_38
+  - first:
+      213: 6620578205068464862
+    second: couple_her_back_sheet_39
+  - first:
+      213: 7770697520244044066
+    second: couple_her_back_sheet_40
+  - first:
+      213: 1890347476878556173
+    second: couple_her_back_sheet_41
+  - first:
+      213: 753436658807314850
+    second: couple_her_back_sheet_42
+  - first:
+      213: -4345537830512091056
+    second: couple_her_back_sheet_43
+  - first:
+      213: -7046655033156680325
+    second: couple_her_back_sheet_44
+  - first:
+      213: 1823708430506638048
+    second: couple_her_back_sheet_45
+  - first:
+      213: -449533226537472211
+    second: couple_her_back_sheet_46
+  - first:
+      213: -380892958270531045
+    second: couple_her_back_sheet_47
+  - first:
+      213: -3734583234989951190
+    second: couple_her_back_sheet_48
+  - first:
+      213: 1513052547082092172
+    second: couple_her_back_sheet_49
+  - first:
+      213: -2043524333419402066
+    second: couple_her_back_sheet_50
+  - first:
+      213: -3129255748970564179
+    second: couple_her_back_sheet_51
+  - first:
+      213: 4513543388786695623
+    second: couple_her_back_sheet_52
+  - first:
+      213: -4585783342131005026
+    second: couple_her_back_sheet_53
+  - first:
+      213: -1940199049772257359
+    second: couple_her_back_sheet_54
+  - first:
+      213: 4211835677386783536
+    second: couple_her_back_sheet_55
+  - first:
+      213: 5877873146018062304
+    second: couple_her_back_sheet_56
+  - first:
+      213: -3710977732514241614
+    second: couple_her_back_sheet_57
+  - first:
+      213: -8409230538701703296
+    second: couple_her_back_sheet_58
+  - first:
+      213: -3018681169968374619
+    second: couple_her_back_sheet_59
+  - first:
+      213: -8777070823042486516
+    second: couple_her_back_sheet_60
+  - first:
+      213: 7281971217197031676
+    second: couple_her_back_sheet_61
+  - first:
+      213: -5638518588588751971
+    second: couple_her_back_sheet_62
+  - first:
+      213: -5463648541788159043
+    second: couple_her_back_sheet_63
+  - first:
+      213: -4578753638364655842
+    second: couple_her_back_sheet_64
+  - first:
+      213: 4747362458289409377
+    second: couple_her_back_sheet_65
+  - first:
+      213: 1667725663487638267
+    second: couple_her_back_sheet_66
+  - first:
+      213: 8196749224366248514
+    second: couple_her_back_sheet_67
+  - first:
+      213: -3197528846795366422
+    second: couple_her_back_sheet_68
+  - first:
+      213: -6067621789695184729
+    second: couple_her_back_sheet_69
+  - first:
+      213: 501873011113929269
+    second: couple_her_back_sheet_70
+  - first:
+      213: 8841201155869513233
+    second: couple_her_back_sheet_71
+  - first:
+      213: -8997965017337118590
+    second: couple_her_back_sheet_72
+  - first:
+      213: 7030616406197686934
+    second: couple_her_back_sheet_73
+  - first:
+      213: 3977436759127552652
+    second: couple_her_back_sheet_74
+  - first:
+      213: 583759723358487756
+    second: couple_her_back_sheet_75
+  - first:
+      213: -543115680230305319
+    second: couple_her_back_sheet_76
+  - first:
+      213: -990320912888609148
+    second: couple_her_back_sheet_77
+  - first:
+      213: -3160530719995950399
+    second: couple_her_back_sheet_78
+  - first:
+      213: 1657085411083344337
+    second: couple_her_back_sheet_79
+  - first:
+      213: -7742480644620633615
+    second: couple_her_back_sheet_80
+  - first:
+      213: -7147496866711949294
+    second: couple_her_back_sheet_81
+  - first:
+      213: -2556911707541463148
+    second: couple_her_back_sheet_82
+  - first:
+      213: -7073225945404660047
+    second: couple_her_back_sheet_83
+  - first:
+      213: 8074325801637223654
+    second: couple_her_back_sheet_84
+  - first:
+      213: -8980652337103931956
+    second: couple_her_back_sheet_85
+  - first:
+      213: 585685056886577352
+    second: couple_her_back_sheet_86
+  - first:
+      213: -6256742614518363215
+    second: couple_her_back_sheet_87
+  - first:
+      213: -810355381385994372
+    second: couple_her_back_sheet_88
+  - first:
+      213: 101182709331642252
+    second: couple_her_back_sheet_89
+  - first:
+      213: 6252266187413043089
+    second: couple_her_back_sheet_90
+  - first:
+      213: -3999109135487121775
+    second: couple_her_back_sheet_91
+  - first:
+      213: 9200916595221557829
+    second: couple_her_back_sheet_92
+  - first:
+      213: -8326767016211554928
+    second: couple_her_back_sheet_93
+  - first:
+      213: -403198260811000925
+    second: couple_her_back_sheet_94
+  - first:
+      213: -150338285887289945
+    second: couple_her_back_sheet_95
+  - first:
+      213: 3848483132580889802
+    second: couple_her_back_sheet_96
+  - first:
+      213: 4786324511004507380
+    second: couple_her_back_sheet_97
+  - first:
+      213: -3955857633797458027
+    second: couple_her_back_sheet_98
+  - first:
+      213: -4992243037494339653
+    second: couple_her_back_sheet_99
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 330
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: couple_her_back_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8858458f0e06a16428b56b1ca64b52df
+      internalID: 361821832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_01
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9682ab5fbb046bf45b6f5309d8319fd9
+      internalID: -2078245942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_02
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9baef02ef2925b7459846300509c89e5
+      internalID: -88223122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_03
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce7aee8674d09cb43a11ee3061d9b73e
+      internalID: -717072198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_04
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00d8450ae24727b43a94cfd3b66490d8
+      internalID: 1063057050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_05
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2060641da0f4d004e95e7135e473d702
+      internalID: 253165752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_06
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94b7097b98532104c88cd35916acbb20
+      internalID: 1357641313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_07
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64832b91070ab27458f5cd2455576ac6
+      internalID: 908953298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_08
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3e77083bc862dd43babd90fd10eeac9
+      internalID: -668521233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_09
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa286ed9fc8561a439c0a1f7eacabe1a
+      internalID: 648832124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_10
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2443779ade278e8489fed5dd48d51852
+      internalID: -1561398989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_11
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0b79315c9d735a4386374e8cedc60b2
+      internalID: -2037977092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_12
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68bb3f18f0cf1144a904019844d8bcd0
+      internalID: -738151633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_13
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80c1172e3f92c704e84e053a8711a3b4
+      internalID: 2054424677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_14
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e33129342f6e82548ba007cf5ae16d12
+      internalID: -1259512343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_15
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1840
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6576797f73f535f4faaa0a066372ad21
+      internalID: 436401924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8e35014aa072e1498311c61b4518ccf
+      internalID: 1527188934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_17
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2ffa19517ea30b47ba4fe7d14a9b7f4
+      internalID: 1715085816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_18
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 889759d16f317a04e87542dc3dac9de8
+      internalID: -881043525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d18dc5e48ac554a8d96704d39ed59f
+      internalID: 1290894544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_20
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 241ab11ec850a4443b7f0d4a1185dfd6
+      internalID: -2134182120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_21
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca46b7538a48bc94c9e4a86729225f00
+      internalID: -1346880470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_22
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58a8e4a53e39bbc4f9148300614af697
+      internalID: 195257079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_23
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af16789429c0ec74b8dd7e9cf8f465ad
+      internalID: -168514272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_24
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08dfc8fb77e3aef48b68a01812d4cac6
+      internalID: -1695057226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_25
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e243cefeb8c85d642892cd7f480b3b6b
+      internalID: -1946516485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_26
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23962fa9f1f676d4b81422590cd44835
+      internalID: 1209468434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_27
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7aa204a938b66747acf1b936c170303
+      internalID: 530576221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_28
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24f7491cdfefeea41abab7eb27e7e685
+      internalID: -1264019488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_29
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b68bf69ca190d0b4da5106bef36c0d7d
+      internalID: -1405282669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_30
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2511370fbe4dca043b35de5f05d6897b
+      internalID: 1396843702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_31
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1656
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a812bcc0163edcc42ba944ca8c220fa5
+      internalID: -1537541127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23bb39afb6bd45c40bef045fbce542d8
+      internalID: 350514162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_33
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42152c42601551b47b65a5c688b47c4e
+      internalID: 1348401009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_34
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3c26e0cb8632be4fbc4eccddd665adf
+      internalID: -561475165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_35
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9606087d53293bd4a8d1ce74d0e690ab
+      internalID: -2006956305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_36
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abce0688abd90ce40bdd4103be8d584e
+      internalID: -1238881965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_37
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0584e6a37017c654eb7a945bc33a02a2
+      internalID: -1977846611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_38
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3334a95f2a3c5b46aeac4a9b9fd50ae
+      internalID: -179523192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_39
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ac54e1c9b3c30449bdb8e0c6d96fb4f
+      internalID: 1081116368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_40
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa7a042e536cf394fb25fb1251a68253
+      internalID: 2126670737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_41
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3dfda2d7a1a9c449b9cb0f021019914
+      internalID: 337695105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_42
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d66ff69c185ba7a448013c570c512256
+      internalID: -1623984452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_43
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85d31ed8e26eb2e4d990308bcddb7f28
+      internalID: 736132795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_44
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 866d789b704ee554ea0711e0c0c6df42
+      internalID: 1254569669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_45
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af0d1daef10a2ba4d9a9dda62c307b1c
+      internalID: -1625379322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_46
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa32470cf9c1ec647a9b5b0fdd7d3e20
+      internalID: 1913555707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_47
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68537309105fc8b4dbcfc3f262bfbf66
+      internalID: -1666947200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e19264f7520e41f41a08c8f74f1e8342
+      internalID: -1163402022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_49
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 698be47c5625b7b45b31d27aef316f37
+      internalID: -1992543748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_50
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3beeb1d7bb87e5f4bb11320a4ac54bd3
+      internalID: 1468002303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_51
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3774bf3688a2bb47bcfdc162a3538cb
+      internalID: -1882269450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_52
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e6d67402ebbe6a4282bd241c01b3081
+      internalID: -1477068756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_53
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad5bd37bf9529674590915e845860b6c
+      internalID: -1169900200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_54
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8081f9865b0ac3947856d66cfbba9dcb
+      internalID: -297498471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_55
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48f00cb81421f75428a1e636eebe5817
+      internalID: 1346610105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_56
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6204abec4e2e1da4db558c2c39756274
+      internalID: 1282120736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_57
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18fadfd99d1ded24b80b66968983f917
+      internalID: -1785265125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_58
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48241014133753748aa87035f751d1b2
+      internalID: 165867306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_59
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7080c76f3127f8c459deead543238005
+      internalID: -1608059347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_60
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff4fb5b3f6f7e7c4298ba5ac5cc8190d
+      internalID: -1319797725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_61
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2262d61f8bf5b214495a291043baf49e
+      internalID: 1291135490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_62
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dce0177cfcb0b546a40132228f70035
+      internalID: -460985062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_63
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fc1e4ed5649d144297e1e0c84b3b542
+      internalID: 2008851233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_64
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b42058bfbaf5da47bdc1d18301169f3
+      internalID: -1134627125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_65
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3cf43c049b7a41419ec7844e5455518
+      internalID: 1336015548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_66
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ed9742d4f9fef44bae06460a0fca779
+      internalID: 890900806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_67
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 180580441bfcba24bb2e468d25fadd72
+      internalID: 1836465689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_68
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9cf6e36f7bb7354d867a69f3fa6763d
+      internalID: -1775821510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_69
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efc8f8a6b99b19443ad372d468ddb6c2
+      internalID: -1378398028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_70
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c92e8b6d1417f4a459e2ec1c4f0e03a6
+      internalID: 1623385560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_71
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f0604af447341a46994526fd9fe2da0
+      internalID: 1727593199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_72
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4370fb4bf1ce2984bb8bb98b9523005c
+      internalID: 979939117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_73
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 075c2af2f10ef674fb47d43c1612aeb3
+      internalID: 1425224525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_74
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 160a5b00a12102141b1827d804ce72ed
+      internalID: 336522930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_75
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19f528f2a6230ef468d402400be54fdd
+      internalID: 2133837529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_76
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6664a83429946c746a11e7e5a23a5366
+      internalID: -1919733496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_77
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b88af0828e2f1b4bab6d0051254d4ec
+      internalID: -1344575527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_78
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f12e16929c69d7e4591c66e4e3d8c4ac
+      internalID: -588912283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_79
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4832f6f36390a1f428e851ce7abdf6d8
+      internalID: 425520543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_80
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 327ab46528b87134db8a1200c61d3456
+      internalID: -168051360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_81
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed2927183ecf88b42b65a897ed12acbf
+      internalID: -594479511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_82
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e66198276510cf044b73538454e9b2f1
+      internalID: -511732063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_83
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac58f2ce8e18554db4aa88889d93745
+      internalID: 2113605587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_84
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e16f06fbca23544cb5623791e8f7d29
+      internalID: 1940032659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_85
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 262813d320b05e34fbde6f43315b4d12
+      internalID: -1440122264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_86
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e9987d0a6ca5fa498be8c5ace45510c
+      internalID: 1597616507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_87
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6688dab707fe5dc41a8a4908ca857a02
+      internalID: 893078807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_88
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c69cc2536ab59d642a932393e67f96d7
+      internalID: -575478882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_89
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c7921b3fb45d346b06f79150e703c7
+      internalID: 173636517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_90
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d903e8d0624494fb7d4caacbf29b3c
+      internalID: -833033660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_91
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99d033f7ab587ab4389fd932032d7408
+      internalID: 5431552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_92
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47cd3982fe32b784fad24491bcef7acf
+      internalID: -1037969685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_93
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bda627e9b4f79a4a89b446cb9bdffcc
+      internalID: -825320075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_94
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb900b92df8ecd84bb46cf22a002db7d
+      internalID: 11656798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_95
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf6957b922217d0489c25cf9b3ff44e5
+      internalID: 376273933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_96
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91b979fc706ab524fb1859d52e7a2f38
+      internalID: 973291843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_97
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 359c492c4633cf148b237b9886453f92
+      internalID: -2018538325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_98
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dacfa659ad0fcaf4984a685acee67c0c
+      internalID: -1868093302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_99
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94d95902e3f475d4cad6b7f432ed7c25
+      internalID: -181972508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_100
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57afb36dd8896a544b1432af71a68a82
+      internalID: -608405489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_101
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56660b6c2175d5d44b38222f5c093528
+      internalID: 207277954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_102
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 474e3d2ced8f5f346a0436cbd81a1b7c
+      internalID: -1922662455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_103
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b609490ab4c0c984390ef6f0ea0699ba
+      internalID: 1022229301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_104
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cb7738cf11c71b4ba597058f2a8289c
+      internalID: 806229688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_105
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d004abfa20bcf5246bf2b0f94cb29a64
+      internalID: 1089729281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_106
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 448817c47abcf4c4590b838b4277e28b
+      internalID: 65562398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_107
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d2d43df385da2446a60b599a41790fa
+      internalID: 1556460394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_108
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d79808e50945da04bafb6076bdd740f3
+      internalID: 1090766045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_109
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b17857a09ff866499e3aa830af74ce2
+      internalID: -1804871459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_110
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40bc86ccb57033b4781233b52fc6cbdd
+      internalID: -631904858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_111
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dd7da65984f6904b981af8a2fc69680
+      internalID: -1718080215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_112
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74c2e09c99f72ce4980817ade0f7ef9b
+      internalID: -404320135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_113
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ec4f32bb30cec94193e94ffcdde44bf
+      internalID: 69261477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_114
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51e30e80bf1868049941df61d46bf708
+      internalID: 2048230002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_115
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58423bbfbb4a18346b6500e635592505
+      internalID: -1836845977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_116
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a071f1daf88c44742b2d8cad866e7683
+      internalID: 91908663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_117
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 659aee9e791b0214baeedeef5f9317e0
+      internalID: 1110945651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_118
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bf974ba8b37dc44caf43bbeb6ed79b6
+      internalID: -2008639878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_119
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3800f05d66d2e540a6aaa43616c8b5d
+      internalID: -935810305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_120
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd42865b35e4de942872d74dadafcd24
+      internalID: 385311546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_121
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 684916e4e1b99dd41ae87dacbba664c5
+      internalID: -147737274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_122
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 853fe3c46617f964d881a928f779e069
+      internalID: 1722051184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_123
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf1dc463cc7acf408da678bc8744e18
+      internalID: -1700299943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_124
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0558e3faa0bb494286c6790e15c88ee
+      internalID: -170034404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_125
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5789842c5f90d64498fe0dc84fbf0e4
+      internalID: 308925817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_126
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b6d304191c18284c89031c4ecf2d41c
+      internalID: 28491103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_127
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa180fe3cbb913a47be935221b5824c2
+      internalID: -1958155444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_128
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b276c1e69e24a57439b17f3951c399cf
+      internalID: 1993333996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_129
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7979f93fbba6c246975e76f8ec19ef3
+      internalID: -985049819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_130
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d52c0e17f6cb4a4388ae5a3d7394bc4
+      internalID: 1487234297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_131
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 163ca51dc83d1734295bd2248cf3889b
+      internalID: 475766843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_132
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 668f7f8811c3a584db0159ac752ec547
+      internalID: -1664348447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_133
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cb1e80526d228043ba3e35edcead67a
+      internalID: 204274771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_134
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03f7f40ba96bbff4a8ab9a5889667e08
+      internalID: -695079216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_135
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 801e85e99449a9c4f8f68ac90446c63b
+      internalID: 312530554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_136
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c149af4146e06b4ab191b85ca305aee
+      internalID: 1559483791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_137
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3dbf968b88b41a49984047abd2980e8
+      internalID: 1956086412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_138
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c0cd26a983840442b191fc6a855a351
+      internalID: -1479591271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_139
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afa96c2d1aea1b54196a832a9699f231
+      internalID: -86339641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_140
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 938edd64b74241b4bbb003e628ce0766
+      internalID: -1710301413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_141
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ccfb61717066f44ab8a290a659178b
+      internalID: -923144114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_142
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ecb719e494dcc240a8a55ae70912440
+      internalID: -643631065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_143
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88bc0eebffbfacc46998bc7bedd425a2
+      internalID: -315218105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_144
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2ae90c0c5bf4e947b4e0306ac1519cb
+      internalID: -699161046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_145
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd84b7abc0639db4189b5786f06b41ff
+      internalID: -598288001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_146
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d210b822ea5a1541bb617a31a0645f0
+      internalID: 284203599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_147
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35224243680938848b1a75bf8bfb4017
+      internalID: -1019676487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_148
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d79b24a4d36ea5429f624f37911d56d
+      internalID: -571813683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_149
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d917a5e2f637c748a09e68d8fc2291b
+      internalID: -1981722394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_150
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c26b8c66ecda8d4494b3ceddf51d60d
+      internalID: 1747727495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_151
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddabf7c80f44d374393ded12e297dd3d
+      internalID: -1033912768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_152
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bea0d2f151da184e84aac8b4df2c49d
+      internalID: -332292232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_153
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eaa7979fa4164b4db84d16cf6b66b91
+      internalID: 1444967946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_154
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b37473d3d8c87a84bae54d0e13fed1fb
+      internalID: 2140211420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_155
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2d87b90fd9a77345a16a984ed682253
+      internalID: -2062563249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_156
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d30cf80025d41458d3bc78afea5831
+      internalID: 1396431548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_157
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92f8364b2f410b641b47deede698b532
+      internalID: 560352748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_158
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0ec2d57ce7a4ef40a93ffcc7f09365d
+      internalID: 257825865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_159
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d66cbf7c9ca96d47a78d00e37c2621f
+      internalID: 1342013088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_160
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b2f77697f8119b4497678b46056497c
+      internalID: -1366711765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_161
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b10f41e4bc45d24080b263a9e4bb237
+      internalID: 1580764301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_162
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 376134320c8b4c7458bd3eecc3b91fa4
+      internalID: -2143028758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_163
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 401c8f7139d529644a5d3d4e041d2194
+      internalID: 1570458899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_164
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f575590dfcb68ae448068e81a3f383cc
+      internalID: 1144792178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_165
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4dc8062130a47d4c8cbfe8537b91ff8
+      internalID: 118179095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_166
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c54ec2e6b1cff744b733b8c25a0e45a
+      internalID: -231317471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_167
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 687b11fe85131d44eb6f2ba5a7686909
+      internalID: 728471770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_168
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1456ec7db8730b479b271f5906ad7ce
+      internalID: -195775474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_her_back_169
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e299435aa64d3f74bb5c3f4f86877f51
+      internalID: 497128355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 100f6b5ddf7b73449b07abb9c774791e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      couple_her_back_00: 361821832
+      couple_her_back_01: -2078245942
+      couple_her_back_02: -88223122
+      couple_her_back_03: -717072198
+      couple_her_back_04: 1063057050
+      couple_her_back_05: 253165752
+      couple_her_back_06: 1357641313
+      couple_her_back_07: 908953298
+      couple_her_back_08: -668521233
+      couple_her_back_09: 648832124
+      couple_her_back_10: -1561398989
+      couple_her_back_100: -608405489
+      couple_her_back_101: 207277954
+      couple_her_back_102: -1922662455
+      couple_her_back_103: 1022229301
+      couple_her_back_104: 806229688
+      couple_her_back_105: 1089729281
+      couple_her_back_106: 65562398
+      couple_her_back_107: 1556460394
+      couple_her_back_108: 1090766045
+      couple_her_back_109: -1804871459
+      couple_her_back_11: -2037977092
+      couple_her_back_110: -631904858
+      couple_her_back_111: -1718080215
+      couple_her_back_112: -404320135
+      couple_her_back_113: 69261477
+      couple_her_back_114: 2048230002
+      couple_her_back_115: -1836845977
+      couple_her_back_116: 91908663
+      couple_her_back_117: 1110945651
+      couple_her_back_118: -2008639878
+      couple_her_back_119: -935810305
+      couple_her_back_12: -738151633
+      couple_her_back_120: 385311546
+      couple_her_back_121: -147737274
+      couple_her_back_122: 1722051184
+      couple_her_back_123: -1700299943
+      couple_her_back_124: -170034404
+      couple_her_back_125: 308925817
+      couple_her_back_126: 28491103
+      couple_her_back_127: -1958155444
+      couple_her_back_128: 1993333996
+      couple_her_back_129: -985049819
+      couple_her_back_13: 2054424677
+      couple_her_back_130: 1487234297
+      couple_her_back_131: 475766843
+      couple_her_back_132: -1664348447
+      couple_her_back_133: 204274771
+      couple_her_back_134: -695079216
+      couple_her_back_135: 312530554
+      couple_her_back_136: 1559483791
+      couple_her_back_137: 1956086412
+      couple_her_back_138: -1479591271
+      couple_her_back_139: -86339641
+      couple_her_back_14: -1259512343
+      couple_her_back_140: -1710301413
+      couple_her_back_141: -923144114
+      couple_her_back_142: -643631065
+      couple_her_back_143: -315218105
+      couple_her_back_144: -699161046
+      couple_her_back_145: -598288001
+      couple_her_back_146: 284203599
+      couple_her_back_147: -1019676487
+      couple_her_back_148: -571813683
+      couple_her_back_149: -1981722394
+      couple_her_back_15: 436401924
+      couple_her_back_150: 1747727495
+      couple_her_back_151: -1033912768
+      couple_her_back_152: -332292232
+      couple_her_back_153: 1444967946
+      couple_her_back_154: 2140211420
+      couple_her_back_155: -2062563249
+      couple_her_back_156: 1396431548
+      couple_her_back_157: 560352748
+      couple_her_back_158: 257825865
+      couple_her_back_159: 1342013088
+      couple_her_back_16: 1527188934
+      couple_her_back_160: -1366711765
+      couple_her_back_161: 1580764301
+      couple_her_back_162: -2143028758
+      couple_her_back_163: 1570458899
+      couple_her_back_164: 1144792178
+      couple_her_back_165: 118179095
+      couple_her_back_166: -231317471
+      couple_her_back_167: 728471770
+      couple_her_back_168: -195775474
+      couple_her_back_169: 497128355
+      couple_her_back_17: 1715085816
+      couple_her_back_18: -881043525
+      couple_her_back_19: 1290894544
+      couple_her_back_20: -2134182120
+      couple_her_back_21: -1346880470
+      couple_her_back_22: 195257079
+      couple_her_back_23: -168514272
+      couple_her_back_24: -1695057226
+      couple_her_back_25: -1946516485
+      couple_her_back_26: 1209468434
+      couple_her_back_27: 530576221
+      couple_her_back_28: -1264019488
+      couple_her_back_29: -1405282669
+      couple_her_back_30: 1396843702
+      couple_her_back_31: -1537541127
+      couple_her_back_32: 350514162
+      couple_her_back_33: 1348401009
+      couple_her_back_34: -561475165
+      couple_her_back_35: -2006956305
+      couple_her_back_36: -1238881965
+      couple_her_back_37: -1977846611
+      couple_her_back_38: -179523192
+      couple_her_back_39: 1081116368
+      couple_her_back_40: 2126670737
+      couple_her_back_41: 337695105
+      couple_her_back_42: -1623984452
+      couple_her_back_43: 736132795
+      couple_her_back_44: 1254569669
+      couple_her_back_45: -1625379322
+      couple_her_back_46: 1913555707
+      couple_her_back_47: -1666947200
+      couple_her_back_48: -1163402022
+      couple_her_back_49: -1992543748
+      couple_her_back_50: 1468002303
+      couple_her_back_51: -1882269450
+      couple_her_back_52: -1477068756
+      couple_her_back_53: -1169900200
+      couple_her_back_54: -297498471
+      couple_her_back_55: 1346610105
+      couple_her_back_56: 1282120736
+      couple_her_back_57: -1785265125
+      couple_her_back_58: 165867306
+      couple_her_back_59: -1608059347
+      couple_her_back_60: -1319797725
+      couple_her_back_61: 1291135490
+      couple_her_back_62: -460985062
+      couple_her_back_63: 2008851233
+      couple_her_back_64: -1134627125
+      couple_her_back_65: 1336015548
+      couple_her_back_66: 890900806
+      couple_her_back_67: 1836465689
+      couple_her_back_68: -1775821510
+      couple_her_back_69: -1378398028
+      couple_her_back_70: 1623385560
+      couple_her_back_71: 1727593199
+      couple_her_back_72: 979939117
+      couple_her_back_73: 1425224525
+      couple_her_back_74: 336522930
+      couple_her_back_75: 2133837529
+      couple_her_back_76: -1919733496
+      couple_her_back_77: -1344575527
+      couple_her_back_78: -588912283
+      couple_her_back_79: 425520543
+      couple_her_back_80: -168051360
+      couple_her_back_81: -594479511
+      couple_her_back_82: -511732063
+      couple_her_back_83: 2113605587
+      couple_her_back_84: 1940032659
+      couple_her_back_85: -1440122264
+      couple_her_back_86: 1597616507
+      couple_her_back_87: 893078807
+      couple_her_back_88: -575478882
+      couple_her_back_89: 173636517
+      couple_her_back_90: -833033660
+      couple_her_back_91: 5431552
+      couple_her_back_92: -1037969685
+      couple_her_back_93: -825320075
+      couple_her_back_94: 11656798
+      couple_her_back_95: 376273933
+      couple_her_back_96: 973291843
+      couple_her_back_97: -2018538325
+      couple_her_back_98: -1868093302
+      couple_her_back_99: -181972508
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,3559 @@
+fileFormatVersion: 2
+guid: 8696c5babf4378b4c9004fab55248347
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -338634620652236327
+    second: couple_him_front_sheet_0
+  - first:
+      213: -3795403338811383101
+    second: couple_him_front_sheet_1
+  - first:
+      213: -8122229147359400531
+    second: couple_him_front_sheet_2
+  - first:
+      213: -23504004106357195
+    second: couple_him_front_sheet_3
+  - first:
+      213: -8416381204783218616
+    second: couple_him_front_sheet_4
+  - first:
+      213: -1279077406082147449
+    second: couple_him_front_sheet_5
+  - first:
+      213: -5870816913545406542
+    second: couple_him_front_sheet_6
+  - first:
+      213: 5285608152758112892
+    second: couple_him_front_sheet_7
+  - first:
+      213: 5787430152254158121
+    second: couple_him_front_sheet_8
+  - first:
+      213: -3012685784278943763
+    second: couple_him_front_sheet_9
+  - first:
+      213: -5524321330152747175
+    second: couple_him_front_sheet_10
+  - first:
+      213: -2714314381491410050
+    second: couple_him_front_sheet_11
+  - first:
+      213: 5026318247667374692
+    second: couple_him_front_sheet_12
+  - first:
+      213: -1470361627288657623
+    second: couple_him_front_sheet_13
+  - first:
+      213: 3565663205545339246
+    second: couple_him_front_sheet_14
+  - first:
+      213: -3219860238299808367
+    second: couple_him_front_sheet_15
+  - first:
+      213: -6135398553772492980
+    second: couple_him_front_sheet_16
+  - first:
+      213: -2762184597531791795
+    second: couple_him_front_sheet_17
+  - first:
+      213: 4681703897162304495
+    second: couple_him_front_sheet_18
+  - first:
+      213: -7941919731003884535
+    second: couple_him_front_sheet_19
+  - first:
+      213: 516873437039362245
+    second: couple_him_front_sheet_20
+  - first:
+      213: -7443990404621393581
+    second: couple_him_front_sheet_21
+  - first:
+      213: -4689198420103771399
+    second: couple_him_front_sheet_22
+  - first:
+      213: 4565556429467105552
+    second: couple_him_front_sheet_23
+  - first:
+      213: 8908483088176236107
+    second: couple_him_front_sheet_24
+  - first:
+      213: -4769587195098199046
+    second: couple_him_front_sheet_25
+  - first:
+      213: -6445579414062183554
+    second: couple_him_front_sheet_26
+  - first:
+      213: -6529717291515941651
+    second: couple_him_front_sheet_27
+  - first:
+      213: 6453337696603554774
+    second: couple_him_front_sheet_28
+  - first:
+      213: 2022923723503739838
+    second: couple_him_front_sheet_29
+  - first:
+      213: -7793444170802891646
+    second: couple_him_front_sheet_30
+  - first:
+      213: 4004347008873649189
+    second: couple_him_front_sheet_31
+  - first:
+      213: -2903246344963281001
+    second: couple_him_front_sheet_32
+  - first:
+      213: 1237663631967825435
+    second: couple_him_front_sheet_33
+  - first:
+      213: 7265550363614803609
+    second: couple_him_front_sheet_34
+  - first:
+      213: 1899736494374146783
+    second: couple_him_front_sheet_35
+  - first:
+      213: 863418472237547277
+    second: couple_him_front_sheet_36
+  - first:
+      213: 3633530038598299597
+    second: couple_him_front_sheet_37
+  - first:
+      213: 248602295827226913
+    second: couple_him_front_sheet_38
+  - first:
+      213: -5825948864856457224
+    second: couple_him_front_sheet_39
+  - first:
+      213: -5170995489896560011
+    second: couple_him_front_sheet_40
+  - first:
+      213: -98691073613582324
+    second: couple_him_front_sheet_41
+  - first:
+      213: -8594036364235352014
+    second: couple_him_front_sheet_42
+  - first:
+      213: -1162879464181446947
+    second: couple_him_front_sheet_43
+  - first:
+      213: -8921516201896403677
+    second: couple_him_front_sheet_44
+  - first:
+      213: 7273403796906076931
+    second: couple_him_front_sheet_45
+  - first:
+      213: 4903125542907552848
+    second: couple_him_front_sheet_46
+  - first:
+      213: -3685435154472084918
+    second: couple_him_front_sheet_47
+  - first:
+      213: 3022028952223335503
+    second: couple_him_front_sheet_48
+  - first:
+      213: 3632486201402078348
+    second: couple_him_front_sheet_49
+  - first:
+      213: -272184351895607501
+    second: couple_him_front_sheet_50
+  - first:
+      213: 342697910761779369
+    second: couple_him_front_sheet_51
+  - first:
+      213: 3357859054192194960
+    second: couple_him_front_sheet_52
+  - first:
+      213: 9121529026451083742
+    second: couple_him_front_sheet_53
+  - first:
+      213: 1966068286027969754
+    second: couple_him_front_sheet_54
+  - first:
+      213: 1261678094999621568
+    second: couple_him_front_sheet_55
+  - first:
+      213: 8326466182476187212
+    second: couple_him_front_sheet_56
+  - first:
+      213: 2948966374205166631
+    second: couple_him_front_sheet_57
+  - first:
+      213: -4773255093288228530
+    second: couple_him_front_sheet_58
+  - first:
+      213: 4081124333918137126
+    second: couple_him_front_sheet_59
+  - first:
+      213: 89641622788988087
+    second: couple_him_front_sheet_60
+  - first:
+      213: 4324621328017800649
+    second: couple_him_front_sheet_61
+  - first:
+      213: 1432405428065553122
+    second: couple_him_front_sheet_62
+  - first:
+      213: -3076046604542969157
+    second: couple_him_front_sheet_63
+  - first:
+      213: -3960333573944394728
+    second: couple_him_front_sheet_64
+  - first:
+      213: -2910266647964465708
+    second: couple_him_front_sheet_65
+  - first:
+      213: -1107976086172551905
+    second: couple_him_front_sheet_66
+  - first:
+      213: 2594349350681180398
+    second: couple_him_front_sheet_67
+  - first:
+      213: 2507478973431896438
+    second: couple_him_front_sheet_68
+  - first:
+      213: 3083717256569685814
+    second: couple_him_front_sheet_69
+  - first:
+      213: -2010387108443494148
+    second: couple_him_front_sheet_70
+  - first:
+      213: 4702246424940923250
+    second: couple_him_front_sheet_71
+  - first:
+      213: 4877208821668117693
+    second: couple_him_front_sheet_72
+  - first:
+      213: -4424046903509976496
+    second: couple_him_front_sheet_73
+  - first:
+      213: -3329968836361486370
+    second: couple_him_front_sheet_74
+  - first:
+      213: 7862906670574604095
+    second: couple_him_front_sheet_75
+  - first:
+      213: 4359634717284608319
+    second: couple_him_front_sheet_76
+  - first:
+      213: 5275080069977841432
+    second: couple_him_front_sheet_77
+  - first:
+      213: 3609599092226223920
+    second: couple_him_front_sheet_78
+  - first:
+      213: -3185842319569370997
+    second: couple_him_front_sheet_79
+  - first:
+      213: 514940546610775344
+    second: couple_him_front_sheet_80
+  - first:
+      213: 7195623321898374755
+    second: couple_him_front_sheet_81
+  - first:
+      213: 7409465485779791684
+    second: couple_him_front_sheet_82
+  - first:
+      213: 1405430021140474687
+    second: couple_him_front_sheet_83
+  - first:
+      213: -1371429127485060954
+    second: couple_him_front_sheet_84
+  - first:
+      213: -3454730926392687926
+    second: couple_him_front_sheet_85
+  - first:
+      213: -6762237462239735500
+    second: couple_him_front_sheet_86
+  - first:
+      213: 8949150772833408568
+    second: couple_him_front_sheet_87
+  - first:
+      213: 4827651402976556009
+    second: couple_him_front_sheet_88
+  - first:
+      213: 1539233083382684568
+    second: couple_him_front_sheet_89
+  - first:
+      213: -1930543177135405583
+    second: couple_him_front_sheet_90
+  - first:
+      213: 4186576998900873908
+    second: couple_him_front_sheet_91
+  - first:
+      213: 4862733057117743118
+    second: couple_him_front_sheet_92
+  - first:
+      213: -7664770327905447854
+    second: couple_him_front_sheet_93
+  - first:
+      213: 450446530986869534
+    second: couple_him_front_sheet_94
+  - first:
+      213: 6279445528625668381
+    second: couple_him_front_sheet_95
+  - first:
+      213: 7602714654233602025
+    second: couple_him_front_sheet_96
+  - first:
+      213: -394567085558933785
+    second: couple_him_front_sheet_97
+  - first:
+      213: -7238078619767823872
+    second: couple_him_front_sheet_98
+  - first:
+      213: 955223334170348874
+    second: couple_him_front_sheet_99
+  - first:
+      213: 8368302172031300305
+    second: couple_him_front_sheet_100
+  - first:
+      213: -5611280018692019058
+    second: couple_him_front_sheet_101
+  - first:
+      213: 4433795691883649032
+    second: couple_him_front_sheet_102
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 330
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: couple_him_front_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c8fbd66f29ed2d42bc6c3a0d529f1da
+      internalID: -1913030071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_01
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d86023919624f74a97f2afae21bd2db
+      internalID: 1283019909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_02
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c146bec6fc705fd4896fdf5f1dc8848e
+      internalID: -1614233214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_03
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30cd2fe18cd633e4da38f50299ea8afd
+      internalID: 1656661167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_04
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118148dbd4055e1439ddcf6d49e8af10
+      internalID: 883983475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_05
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1ac54709d5d1b34190bf0dcd4fca349
+      internalID: -107371618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_06
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a47993f8f70d9ea4b86a2bafe327b4e4
+      internalID: 768186452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_07
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a52dc981aecf7845b867d5168890bac
+      internalID: -2110226313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_08
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72556a461f303a44c8c8fea745d2b9e9
+      internalID: -264769182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_09
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422776b5f5fd6804db5621e8afb553b8
+      internalID: 1450851952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_10
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47d2846e61697d34586ed41863b5e905
+      internalID: -1450496203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_11
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36d3f43144565e14586e1f9d04f68d7c
+      internalID: 1513012794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_12
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f4aa112cf1b96f49a485002b9f28432
+      internalID: -295556953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_13
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a715df9a56619664ebe0de1524489368
+      internalID: 660437907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_14
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37eac9db417e93e409c84c8c7c76037c
+      internalID: 574972236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_15
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1472
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09e45d7439e7d7442af472c6e4b6d3c6
+      internalID: -1269141297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c7ccbe3ab522ac40893cb56217fe80a
+      internalID: -1125732233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_17
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd6db9d58eefc64e99bade025fe3487
+      internalID: 1523412410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_18
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7ba6b1b17d050a4498cd55917490f57
+      internalID: 1657368664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2849a7188fb8c248aaf5415bd8321dc
+      internalID: 1143087296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_20
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db270d2e6dcd4f64598130a81ea2d44c
+      internalID: 1764950655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_21
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df5b327f674aff046a429a26009df325
+      internalID: -733195007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_22
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a15d9d710011124d8ba969e2cc84381
+      internalID: 752090853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_23
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39ea510f1bdfe7b47b2cb55872058162
+      internalID: 273039938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_24
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44d09ae403ff48544a14437b22bab014
+      internalID: -2141850958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_25
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21774c4cbcca20e488ae5000ad8d4126
+      internalID: 484477499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_26
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90ab18ee31a697646b4a3b66bb5eeda1
+      internalID: -477812861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_27
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e3a7c674092baa408e9591fc9f1f678
+      internalID: 700268939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_28
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28114784cb2050f4bb16d3980c0d6990
+      internalID: 226588177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_29
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 202fe3c96e1c8c84ca0762892dec47a9
+      internalID: 245100594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_30
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c3e6d843c070a489744ce9a48ee3d5
+      internalID: -383787577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_31
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1288
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b8a4732d9f1eb948b41edc35455cc7c
+      internalID: -792132426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f60c10ff55c0c784bb5ff75041c6c122
+      internalID: 1701092885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_33
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78712261a49807a4cbab7c3718c40b2e
+      internalID: 1855231340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_34
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7a4a24663c7f3e4f8710ed3584c17bb
+      internalID: 964620310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_35
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32aec873a1a2fda429b09e7139334cc0
+      internalID: -667265604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_36
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 104ec6c90c7818c4399170a12076ce44
+      internalID: 1767046320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_37
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb26defae22d73142b881c0c0740aa11
+      internalID: 479673407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_38
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a17d99d0765ba754dbe84e1ed04266a6
+      internalID: -736269551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_39
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f2f1663d35895043bf3d212c0c0a332
+      internalID: 2126832529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_40
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f481da852c26004f8f410e9393bf348
+      internalID: -1418231505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_41
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ca8474effa50ce46b0dc918382bf10b
+      internalID: -837807089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_42
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fae40fba4d8f87498b364908be6fbb5
+      internalID: -2137621624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_43
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5087b8c6c0c97414b80abddd9c9a1b20
+      internalID: -1081859533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_44
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be4332f16728fce4a9ceb9b5d4dce950
+      internalID: 1136726558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_45
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09fb74b29b283e74d80a8dbcc6de2705
+      internalID: 1002307220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_46
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f2c48a096727ae4ebc2c432795a43b8
+      internalID: 1949382150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_47
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 1104
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6e62bf8cb414774ea8e741f4c45c9ba
+      internalID: -1873519534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1488b071e79a4641a519c603667f081
+      internalID: 1256341771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_49
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac8d3e2843524f46be3401d267f5bb3
+      internalID: -759938143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_50
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a919eaa55161f8949b0a813540378011
+      internalID: 717942462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_51
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 416708e34409e684691488ff85442fc7
+      internalID: 1496510598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_52
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c55b57341598aef41b79254404061b46
+      internalID: -1591384952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_53
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b89f3fddaf40824f98a82dcd866bd9d
+      internalID: -1358344081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_54
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a7ffd15e5b68964c8f9a86aed093315
+      internalID: -1013581210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_55
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6b7e7ad015a145429a24d029fcf4576
+      internalID: 35120981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_56
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c71a6fab929efde43a5b79e520d8a0a1
+      internalID: -2051233512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_57
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc2b9d1a7eb9ae948bc2e657965af339
+      internalID: 1953319282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_58
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5255f97d12b340e46b90ad5b5703d39b
+      internalID: -1705745909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_59
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c4f64cc7fe99464498cb195796c2d08
+      internalID: -312949153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_60
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e0a1aea7d298f42bf1b3f9d65e1d91
+      internalID: 239927036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_61
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2741d4cb14b904d9841769f0c82651
+      internalID: -1480995176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_62
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cbbcaee3e26666489c6c749ba8ddbeb
+      internalID: -2007489187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_63
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 920
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f919248f63031747bb84b504627a07f
+      internalID: -696021223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_64
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26de44b2a39c40f49a4c715f514fd621
+      internalID: -927473472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_65
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7db2f9cbb64aa9d4c9533c1c8b42c209
+      internalID: -882934188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_66
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c83637657ef2d90498454d5d3918edd0
+      internalID: 857032621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_67
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffd9625b4c1122e4fac711a4f20501e3
+      internalID: -1759085765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_68
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8cfaa66127a45f4cb7bfda63ef4c175
+      internalID: -1389531775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_69
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13f07591323224449acdcbe49cc96a46
+      internalID: 1948702570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_70
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7d0a9bba3970814c863b9213c940b92
+      internalID: 999034723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_71
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27ed12e0e277fb6478c949175a98ea1a
+      internalID: -1527451950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_72
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 838a739dbd694ff4ca2c78f5a49facce
+      internalID: 1647664709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_73
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87bcc7734a05df344ba78a587269f3b0
+      internalID: 1019909887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_74
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eac044735c70774d9f5f22ec18b96ff
+      internalID: 562463821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_75
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07ca6b7d950dac440ace5f2f9a122608
+      internalID: -647719848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_76
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dd7c03db86a6c24aa453f6b6704b446
+      internalID: -1556350930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_77
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f16308e064c5f874d85c5d6cfb19c01c
+      internalID: -2012371181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_78
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1148f7ad3151c4648b35d64f15df4943
+      internalID: 123933095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_79
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 736
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48544e4463efd7640a156b054490ab51
+      internalID: -236986442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_80
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8318a3d55c656004fa3dc589ed7de0c4
+      internalID: -394761088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_81
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5056c3600a5c8b43a4ed8ff3824fd03
+      internalID: 1754809398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_82
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7c3f461aa7ddbd47af7e99743b52bb3
+      internalID: 71198724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_83
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72a1bd857662e2d4d807fb0e402deb2e
+      internalID: -1084026391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_84
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2cdad2f72667da4c8906fa9924f1e6d
+      internalID: -657880069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_85
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d85da9f683c6f2a48876e3075f9aecaf
+      internalID: 349095460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_86
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c0d306d77a813e42aa8394d7ea9b7f5
+      internalID: 907173938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_87
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1a0197b583d27b45b5379f49a008b42
+      internalID: -43263278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_88
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2c684dff6dcc6e40a9086b65c721a82
+      internalID: 716072046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_89
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbe080e2133904a4ca49512ba0dca7ba
+      internalID: 1293123380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_90
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40339d7a3eff59a47a1f291e8c2a5c67
+      internalID: 1715427476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_91
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fee593fba9e138458d6f3b6fcf5f685
+      internalID: 1049755905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_92
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad79a03750fea7746bd6aacdcc6092c4
+      internalID: 973048373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_93
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bbea2872f3d1a040807d7ad6248014a
+      internalID: 2127603719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_94
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff406ee8f13fd2044bfc5d4781597070
+      internalID: -2135849168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_95
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 552
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fb74df819d8a00498b394237462d4d7
+      internalID: -1120203364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_96
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85ff9521071d30546b574b6ed2fad907
+      internalID: -1825056661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_97
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a8d3073267c246488605d44914d76b4
+      internalID: 2114273833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_98
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03a0012aed8b5e24a8d5a7da34f7a6b9
+      internalID: 710751727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_99
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a205a84a6f9cb64c8e937be0c21d920
+      internalID: -279670425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_100
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d793c2bd3a683419f761e26e4f4b6d
+      internalID: -647909537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_101
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23c77ab40162a044bb1b7412203149b3
+      internalID: 374923735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_102
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a4faed92a812fa42b489fe81eda7ab3
+      internalID: -2011147734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_103
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0cb90edf622ec409943ce40ebee9e7
+      internalID: 320862420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_104
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9664999f0f155fa4f8abb707d61e9e8a
+      internalID: 2139569275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_105
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2300a6aeae5211d4b838ca1428a5efa7
+      internalID: 942252653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_106
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f353705861e40674099a1965c6492e90
+      internalID: 1824709969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_107
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa8bd22078310734b95d161cb8eb1f59
+      internalID: -820314823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_108
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33fdcb44cc0b82e4081a05cdea467e76
+      internalID: -1882720067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_109
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd9cda789900a574b8eafe07273f5410
+      internalID: -1225208761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_110
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 427ecc216bdef4d42a59669b514a704c
+      internalID: 741416813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_111
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 368
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d2addfa068abfb449a5c4eefe1c205d
+      internalID: 1207038001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_112
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6960e71da8c4c0c4c9148880b5711a71
+      internalID: 780643555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_113
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0963259f261ceba429b4bdb02edb568a
+      internalID: -1623158054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_114
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 402aa801ab5c4fd4bbbd8a8e0453dc0f
+      internalID: 1231216105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_115
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bde1cdf29c57f34ca273b25296c1054
+      internalID: -1927518565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_116
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 176833a33d64afd4dbeecbbec2bebd60
+      internalID: 627008515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_117
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51323ac956cddd34d80c527c805f85dc
+      internalID: 513194845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_118
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55798bc61f1342d47b38187b7a1003d3
+      internalID: 612318988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_119
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d7092d150836274680321a718efb26d
+      internalID: -1836374959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_120
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e8209b2026da764ca514cdfcded6036
+      internalID: -927061766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_121
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a64269109aac6b244ad48a32e0de3823
+      internalID: -976979999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_122
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de3a71fc72614764695199cf1625866b
+      internalID: -762320607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_123
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 073e522a4569c5949a21332977ff6bcb
+      internalID: -884167442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_124
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 525f18b24ceeea44b9b0cde7ec4264c7
+      internalID: 2034921980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_125
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e07d6f4e3b0af245a6b4a649e40aadf
+      internalID: 1380428082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_126
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3d98db113444024cb6b205abf68bcbc
+      internalID: 1116233273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_127
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 184
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d5cc57c08757734e9338912928c7c19
+      internalID: -495548038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_128
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9c46946a5c392749a106640c23485cc
+      internalID: 1209736292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_129
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10dbd0a29f288d84eb762bc014784542
+      internalID: -1027628845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_130
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89d2a7d8c3198c940834d1dca0c21c94
+      internalID: -214644050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_131
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a0b2f7dbe2ff314a9be08c0b6b6f7eb
+      internalID: 395583536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_132
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41b69f7080983b34cb44f0191ace41cd
+      internalID: 1576610305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_133
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bf1ad3da95d27e4eb4f89de69b3f3a3
+      internalID: 409667770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: couple_him_front_134
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 112
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44730f3bb78b5414299337dcf1bfc30e
+      internalID: 146324738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b657c3b98fbe7894e8c9a9908590362e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      couple_him_front_00: -1913030071
+      couple_him_front_01: 1283019909
+      couple_him_front_02: -1614233214
+      couple_him_front_03: 1656661167
+      couple_him_front_04: 883983475
+      couple_him_front_05: -107371618
+      couple_him_front_06: 768186452
+      couple_him_front_07: -2110226313
+      couple_him_front_08: -264769182
+      couple_him_front_09: 1450851952
+      couple_him_front_10: -1450496203
+      couple_him_front_100: -647909537
+      couple_him_front_101: 374923735
+      couple_him_front_102: -2011147734
+      couple_him_front_103: 320862420
+      couple_him_front_104: 2139569275
+      couple_him_front_105: 942252653
+      couple_him_front_106: 1824709969
+      couple_him_front_107: -820314823
+      couple_him_front_108: -1882720067
+      couple_him_front_109: -1225208761
+      couple_him_front_11: 1513012794
+      couple_him_front_110: 741416813
+      couple_him_front_111: 1207038001
+      couple_him_front_112: 780643555
+      couple_him_front_113: -1623158054
+      couple_him_front_114: 1231216105
+      couple_him_front_115: -1927518565
+      couple_him_front_116: 627008515
+      couple_him_front_117: 513194845
+      couple_him_front_118: 612318988
+      couple_him_front_119: -1836374959
+      couple_him_front_12: -295556953
+      couple_him_front_120: -927061766
+      couple_him_front_121: -976979999
+      couple_him_front_122: -762320607
+      couple_him_front_123: -884167442
+      couple_him_front_124: 2034921980
+      couple_him_front_125: 1380428082
+      couple_him_front_126: 1116233273
+      couple_him_front_127: -495548038
+      couple_him_front_128: 1209736292
+      couple_him_front_129: -1027628845
+      couple_him_front_13: 660437907
+      couple_him_front_130: -214644050
+      couple_him_front_131: 395583536
+      couple_him_front_132: 1576610305
+      couple_him_front_133: 409667770
+      couple_him_front_134: 146324738
+      couple_him_front_14: 574972236
+      couple_him_front_15: -1269141297
+      couple_him_front_16: -1125732233
+      couple_him_front_17: 1523412410
+      couple_him_front_18: 1657368664
+      couple_him_front_19: 1143087296
+      couple_him_front_20: 1764950655
+      couple_him_front_21: -733195007
+      couple_him_front_22: 752090853
+      couple_him_front_23: 273039938
+      couple_him_front_24: -2141850958
+      couple_him_front_25: 484477499
+      couple_him_front_26: -477812861
+      couple_him_front_27: 700268939
+      couple_him_front_28: 226588177
+      couple_him_front_29: 245100594
+      couple_him_front_30: -383787577
+      couple_him_front_31: -792132426
+      couple_him_front_32: 1701092885
+      couple_him_front_33: 1855231340
+      couple_him_front_34: 964620310
+      couple_him_front_35: -667265604
+      couple_him_front_36: 1767046320
+      couple_him_front_37: 479673407
+      couple_him_front_38: -736269551
+      couple_him_front_39: 2126832529
+      couple_him_front_40: -1418231505
+      couple_him_front_41: -837807089
+      couple_him_front_42: -2137621624
+      couple_him_front_43: -1081859533
+      couple_him_front_44: 1136726558
+      couple_him_front_45: 1002307220
+      couple_him_front_46: 1949382150
+      couple_him_front_47: -1873519534
+      couple_him_front_48: 1256341771
+      couple_him_front_49: -759938143
+      couple_him_front_50: 717942462
+      couple_him_front_51: 1496510598
+      couple_him_front_52: -1591384952
+      couple_him_front_53: -1358344081
+      couple_him_front_54: -1013581210
+      couple_him_front_55: 35120981
+      couple_him_front_56: -2051233512
+      couple_him_front_57: 1953319282
+      couple_him_front_58: -1705745909
+      couple_him_front_59: -312949153
+      couple_him_front_60: 239927036
+      couple_him_front_61: -1480995176
+      couple_him_front_62: -2007489187
+      couple_him_front_63: -696021223
+      couple_him_front_64: -927473472
+      couple_him_front_65: -882934188
+      couple_him_front_66: 857032621
+      couple_him_front_67: -1759085765
+      couple_him_front_68: -1389531775
+      couple_him_front_69: 1948702570
+      couple_him_front_70: 999034723
+      couple_him_front_71: -1527451950
+      couple_him_front_72: 1647664709
+      couple_him_front_73: 1019909887
+      couple_him_front_74: 562463821
+      couple_him_front_75: -647719848
+      couple_him_front_76: -1556350930
+      couple_him_front_77: -2012371181
+      couple_him_front_78: 123933095
+      couple_him_front_79: -236986442
+      couple_him_front_80: -394761088
+      couple_him_front_81: 1754809398
+      couple_him_front_82: 71198724
+      couple_him_front_83: -1084026391
+      couple_him_front_84: -657880069
+      couple_him_front_85: 349095460
+      couple_him_front_86: 907173938
+      couple_him_front_87: -43263278
+      couple_him_front_88: 716072046
+      couple_him_front_89: 1293123380
+      couple_him_front_90: 1715427476
+      couple_him_front_91: 1049755905
+      couple_him_front_92: 973048373
+      couple_him_front_93: 2127603719
+      couple_him_front_94: -2135849168
+      couple_him_front_95: -1120203364
+      couple_him_front_96: -1825056661
+      couple_him_front_97: 2114273833
+      couple_him_front_98: 710751727
+      couple_him_front_99: -279670425
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

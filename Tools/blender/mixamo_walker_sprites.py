@@ -61,6 +61,17 @@ v0.45.33 (the texting boy's turns, C07):
   --idle-seconds 12 --clip-blend 6, turn_left / turn_right = "Catwalk Walk Forward Turn 90L/90R", walk_stop =
   "Catwalk Walk Stop Twist L", turn_back = "Catwalk Twist R To Walk 180".
 
+v0.45.34 (the talking couple, C09 + C10, walk-only like the first texting boy, walking as a pair in the game):
+  her:  --mesh "C09\\Ch26_nonPBR.fbx" --walk "C09\\Catwalk Walk Forward.fbx" --idle "C09\\Talking.fbx" --activity talking
+        --idle-seconds 8 --face 8 --id couple_her
+  him:  --mesh "C10\\Ch23_nonPBR.fbx" --walk "C10\\Walking.fbx" --idle "C10\\Breathing Idle.fbx" --activity listening
+        --idle-seconds 8 --face 8 --id couple_him
+  Each render uses its own temporary folder (<out>/_tmp_<id>), so both can run at the same time.
+v0.45.35: --face N (the couple, with --idle-seconds 8): they turn to face each other while talking. Instead of
+  <act>_in / <act> / <act>_out the sheets get, for each side (_L = a quarter turn to the walker's own left, _R = right),
+  <act>_in_<side> (N frames: the walk turns on the spot while easing into the standing clip), <act>_<side> (the clip,
+  turned) and <act>_out_<side> (turning back into the walk). The couple use --face 8.
+
 Run (Blender closed or open, it does not matter; the FBX is only read, never changed):
   blender -b --factory-startup --python mixamo_walker_sprites.py -- [--turn "<turn fbx>"] [--walk "<walk fbx>"]
           [--idle "<idle fbx>"] [--activity idle] [--idle-seconds N] --out "<folder>" [--id catwalk] [--log "<file>"]
@@ -82,7 +93,7 @@ def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     opts = {"--id": "catwalk", "--walk": None, "--turn": None, "--idle": None, "--out": None, "--log": None,
             "--activity": "idle", "--idle-seconds": None, "--mesh": None, "--walk-frames": None, "--walk-step": None, "--clip": [],
-            "--clip-blend": "0"}
+            "--clip-blend": "0", "--face": None}
     i = 0
     while i < len(argv):
         if argv[i] == "--clip" and i + 1 < len(argv):
@@ -475,7 +486,7 @@ def write_sheet(cells, out_png, cols=None):
 def main():
     out = OPTS["--out"]
     os.makedirs(out, exist_ok=True)
-    tmp = os.path.join(out, "_tmp")
+    tmp = os.path.join(out, f"_tmp_{OPTS['--id']}")  # v0.45.34: one per walker, so two renders can run at once
     os.makedirs(tmp, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cam, sun = setup_scene()
@@ -718,7 +729,38 @@ def main():
             cells.append(render_to_cell(os.path.join(tmp, f"{view}_turn_{k:02d}.png")))
         if turn:
             clips.append({"name": "turn", "first": t0, "count": len(cells) - t0, "loop": False})
-        if idle is not None:
+        if idle is not None and OPTS["--face"]:
+            # v0.45.35: the activity done facing someone beside them (the talking couple): for each side, the walk turns on the
+            # spot 90 degrees to the walker's own left ("_L") or right ("_R") while it eases into the standing clip, the clip
+            # plays turned, then they turn back into the walk. Clips <act>_in_L, <act>_L, <act>_out_L and the same with _R.
+            act = OPTS["--activity"]
+            nturn = int(OPTS["--face"])
+            here = track(stop_i)
+            place_camera(cam, sun, here, base_yaw + yaw_fix)
+            m_arm = arm.matrix_world
+            for side, yaw in (("L", 90.0), ("R", -90.0)):
+                def turned(pose, deg):
+                    w = Matrix.Translation(here) @ Matrix.Rotation(math.radians(deg), 4, "Z") @ Matrix.Translation(-here)
+                    a = m_arm.inverted() @ w @ m_arm
+                    return {k: a @ m for k, m in pose.items()}
+                s0 = len(cells)
+                for k in range(nturn):
+                    t = smooth((k + 1) / (nturn + 1))
+                    apply_pose(arm, turned(blend(order, cycle[stop_i], idle[0], t), yaw * t), order)
+                    cells.append(render_to_cell(os.path.join(tmp, f"{view}_{side}_in_{k:02d}.png")))
+                clips.append({"name": f"{act}_in_{side}", "first": s0, "count": len(cells) - s0, "loop": False})
+                s0 = len(cells)
+                for k, i in enumerate(range(0, len(idle), IDLE_STEP)):
+                    apply_pose(arm, turned(idle[i], yaw), order)
+                    cells.append(render_to_cell(os.path.join(tmp, f"{view}_{side}_idle_{k:02d}.png")))
+                clips.append({"name": f"{act}_{side}", "first": s0, "count": len(cells) - s0, "loop": True})
+                s0 = len(cells)
+                for k in range(nturn):
+                    t = smooth((k + 1) / (nturn + 1))
+                    apply_pose(arm, turned(blend(order, idle[0], cycle[stop_i], t), yaw * (1 - t)), order)
+                    cells.append(render_to_cell(os.path.join(tmp, f"{view}_{side}_out_{k:02d}.png")))
+                clips.append({"name": f"{act}_out_{side}", "first": s0, "count": len(cells) - s0, "loop": False})
+        elif idle is not None:
             act = OPTS["--activity"]
             loop_name = act
             enter_name, exit_name = ("stop", "start") if act == "idle" else (f"{act}_in", f"{act}_out")

@@ -466,10 +466,15 @@ namespace TownBuilder.EditorTools
                 var so = new SerializedObject(streetLife);
                 var walkers = so.FindProperty("walkerTypes");
                 walkers.arraySize = 0;
-                foreach (var (spec, count, activity) in new[]
+                // v0.45.34: + the talking couple (C09 + C10). She leads and stops to talk; he (Count 0: never alone) walks beside her
+                // and listens: his activity has her activity's id, with his own clips.
+                foreach (var (spec, count, activity, companion) in new[]
                          {
-                             (RenderedWalkerImporter.Catwalk, CatwalkWalkers, (id: "idle", clip: "idle", enter: "stop", exit: "start")),
-                             (RenderedWalkerImporter.Texting, TextingWalkers, (id: "texting", clip: "texting", enter: "texting_in", exit: "texting_out")),
+                             (RenderedWalkerImporter.Catwalk, CatwalkWalkers, (id: "idle", clip: "idle", enter: "stop", exit: "start"), ""),
+                             (RenderedWalkerImporter.Texting, TextingWalkers, (id: "texting", clip: "texting", enter: "texting_in", exit: "texting_out"), ""),
+                             (RenderedWalkerImporter.CoupleHer, Couples, (id: "talking", clip: "talking", enter: "talking_in", exit: "talking_out"),
+                                 RenderedWalkerImporter.CoupleHim.Id),
+                             (RenderedWalkerImporter.CoupleHim, 0, (id: "talking", clip: "listening", enter: "listening_in", exit: "listening_out"), ""),
                          })
                 {
                     var front = AssetDatabase.LoadAssetAtPath<CharacterAnimation>(spec.AnimationPath("front"));
@@ -481,13 +486,20 @@ namespace TownBuilder.EditorTools
                     e.FindPropertyRelative("front").objectReferenceValue = front;
                     e.FindPropertyRelative("back").objectReferenceValue = back;
                     e.FindPropertyRelative("count").intValue = count;
-                    e.FindPropertyRelative("scale").floatValue = 0.85f; // v0.45.26: the size the owner chose for the boys
-                    e.FindPropertyRelative("animationSpeed").floatValue = 1f;
+                    // v0.45.26: 0.85, the size the owner chose for the boys. v0.45.35: the couple a little bigger (owner's correction).
+                    bool couple = spec == RenderedWalkerImporter.CoupleHer || spec == RenderedWalkerImporter.CoupleHim;
+                    e.FindPropertyRelative("scale").floatValue = couple ? CoupleScale : 0.85f;
+                    // v0.45.34: she walks a touch slower (0.92), so his walk, played to keep up with her, is not hurried (1.09x).
+                    e.FindPropertyRelative("animationSpeed").floatValue = spec == RenderedWalkerImporter.CoupleHer ? 0.92f : 1f;
                     e.FindPropertyRelative("walkFrameAfterTurn").intValue = 8; // (only used with a turn clip: the catwalk boy)
                     // v0.45.27: walk 8-20 s, stop 3-8 s (the activity's loop, between its "into" and "out of" clips), repeat.
                     e.FindPropertyRelative("walkSeconds").vector2Value = new Vector2(8f, 20f);
+                    // v0.45.34: the pair: he walks beside her across the pavement (she on the outer side). v0.45.35: 0.18 cells (was 0.1), room to face each other.
+                    e.FindPropertyRelative("companionId").stringValue = companion;
+                    e.FindPropertyRelative("companionGap").floatValue = 0.18f;
                     var acts = e.FindPropertyRelative("activities");
-                    bool has = front.TryGetClip(activity.clip, out _);
+                    // v0.45.35: the couple's clips come turned to each side only ("talking_L", "talking_R").
+                    bool has = front.TryGetClip(activity.clip, out _) || front.TryGetClip(activity.clip + "_L", out _);
                     acts.arraySize = has ? 1 : 0;
                     if (has)
                     {
@@ -843,6 +855,10 @@ namespace TownBuilder.EditorTools
         public const int CatwalkWalkers = 1;
         /// <summary>v0.45.28: how many texting boys (C07) walk the roads.</summary>
         public const int TextingWalkers = 1;
+        /// <summary>v0.45.34: how many talking couples (C09 + C10) walk the roads (she leads; he walks beside her).</summary>
+        public const int Couples = 1;
+        /// <summary>v0.45.35: the couple's size on screen (the boys are 0.85).</summary>
+        public const float CoupleScale = 1f;
 
         public static readonly Vector2Int DogCell = new Vector2Int(19, 16);
         public const float DogSideOffsetCells = -0.42f;

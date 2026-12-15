@@ -73,9 +73,20 @@ namespace TownBuilder.Tests
         {
             yield return LoadTown();
             var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
-            Assert.AreEqual(2, street.Walkers, "one catwalk boy and one texting boy");
+            // v0.45.34: + the talking couple (she leads, he walks beside her).
+            Assert.AreEqual(4, street.Walkers, "one catwalk boy, one texting boy and one couple");
             var firsts = street.WalkerStates().ToList();
-            CollectionAssert.AreEquivalent(new[] { "catwalk", "texting" }, firsts.Select(w => w.id).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "catwalk", "texting", "couple_her", "couple_him" }, firsts.Select(w => w.id).ToArray());
+            var pair = street.Pairs().Single();
+            Assert.AreEqual(("couple_her", "couple_him"), (pair.leader, pair.companion), "she leads, he is her companion");
+            var talking = ClipSprites(street, "couple_her", "talking");
+            var listening = ClipSprites(street, "couple_him", "listening");
+            Assert.Greater(talking.Count, 20, "her Talking loop");
+            Assert.Greater(listening.Count, 20, "his Breathing Idle loop");
+            int her = firsts.FindIndex(w => w.id == "couple_her"), him = firsts.FindIndex(w => w.id == "couple_him");
+            int pairActivityFrames = 0;
+            float widest = 0f, gapSum = 0f;
+            int gapCount = 0;
             foreach (var w in firsts)
             {
                 Assert.Greater(w.speed, 0.05f, $"{w.id}: speed from the measured stride");
@@ -122,7 +133,30 @@ namespace TownBuilder.Tests
                     last[i] = s.feet;
                     i++;
                 }
+
+                // v0.45.34: the couple: always side by side, stopped together; while stopped she talks and he listens.
+                var now = street.WalkerStates().ToList();
+                Assert.AreEqual(now[her].state, now[him].state, "they walk and stop together");
+                Assert.AreEqual(now[her].stops, now[him].stops);
+                var p = street.Pairs().Single();
+                float gap = Vector2.Distance(street.GridPoint(p.leaderFeet), street.GridPoint(p.companionFeet));
+                Assert.Less(gap, 0.3f, "side by side, never apart");
+                widest = Mathf.Max(widest, gap);
+                if (now[her].state == StrollState.Walking) { gapSum += gap; gapCount++; }
+                if (now[her].state == StrollState.Activity)
+                {
+                    Assert.IsTrue(talking.Contains(now[her].sprite), "she talks");
+                    Assert.IsTrue(listening.Contains(now[him].sprite), "he listens");
+                    // v0.45.35: they turn to face each other: always opposite quarter turns (same sheet, same mirroring).
+                    var sides = street.PairFaceSides().Single();
+                    Assert.IsTrue(sides.leaderSide != "" && sides.companionSide != "" && sides.leaderSide != sides.companionSide,
+                        $"face each other: she {sides.leaderSide}, he {sides.companionSide}");
+                    pairActivityFrames++;
+                }
             }
+
+            Assert.Greater(pairActivityFrames, 0, "the couple stopped to talk");
+            Debug.Log($"[StreetLife] couple: {StopsOf(street, "couple_her")} stops, gap {gapSum / Mathf.Max(1, gapCount):0.###} cells on average walking, widest {widest:0.###}");
 
             // v0.45.27: walk 8-20 s, stop 3-8 s: in 120 s they stop several times and walk on again.
             var ends = street.WalkerStates().ToList();
@@ -151,7 +185,22 @@ namespace TownBuilder.Tests
             Debug.Log($"[StreetLife] walker turns: left {street.MovesPlayed("turn_left")}, right {street.MovesPlayed("turn_right")}, " +
                       $"dead-end stops {stops}, turn backs {backs}, corners skipped {street.TurnsSkipped}, worst entry {street.WorstEntryError:0.##} frames; furthest past a road cell's edge {worstOff:0.###} cells");
 
-            Assert.AreEqual(2, street.Walkers, "never duplicated");
+            Assert.AreEqual(4, street.Walkers, "never duplicated");
+        }
+
+        private static int StopsOf(StreetLife street, string id) => street.WalkerStates().First(w => w.id == id).stops;
+
+        /// <summary>v0.45.34: every picture of a walker type's clip, in both sheets (v0.45.35: and its turned versions).</summary>
+        private static System.Collections.Generic.HashSet<Sprite> ClipSprites(StreetLife street, string walkerId, string clip)
+        {
+            var set = new System.Collections.Generic.HashSet<Sprite>();
+            var type = street.WalkerTypes.First(t => t.id == walkerId);
+            foreach (var sheet in new[] { type.front, type.back })
+            foreach (var name in new[] { clip, clip + "_L", clip + "_R" }) // v0.45.35: turned to face each other
+                if (sheet != null && sheet.TryGetClip(name, out var c))
+                    for (int f = c.firstFrame; f < c.firstFrame + c.frameCount; f++)
+                        set.Add(sheet.Frames[f]);
+            return set;
         }
 
         /// <summary>v0.45.32: how far (cells) a ground point is from the nearest walkable cell (0 on one).</summary>

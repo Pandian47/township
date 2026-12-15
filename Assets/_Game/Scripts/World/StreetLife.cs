@@ -72,6 +72,12 @@ namespace TownBuilder
             public string crossingActivity = "idle";
             [Tooltip("v0.45.33: how long they wait before crossing, in seconds (a random time between X and Y each time).")]
             public Vector2 crossingWaitSeconds = new Vector2(1f, 2.5f);
+            [Tooltip("v0.45.34: the walker type (by id) that walks beside each of these as a pair (the talking couple); its own " +
+                     "Count is usually 0. They go where this one goes and stop when it stops, each doing their own clips of the " +
+                     "same activity id. Empty = walks alone. A pair turns corners the plain way (no root-motion turns).")]
+            public string companionId = "";
+            [Tooltip("v0.45.34: how far apart the pair walk across the pavement, in cells (this one on the outer side).")]
+            [Min(0f)] public float companionGap = 0.1f;
         }
 
         /// <summary>
@@ -155,6 +161,11 @@ namespace TownBuilder
             public WalkTurn MoveTurn;
             public bool SkipTurnAtTo;         // the clip at To could not start cleanly: round the corner the old way
             public bool WaitedAtTo;           // v0.45.33: already stood at the kerb before crossing at To
+            // v0.45.34: walking as a pair (the talking couple).
+            public float PathOffset;          // distance from the road's middle, in cells (sidewalkOffset when walking alone)
+            public Agent Partner;             // the leader's companion
+            public Agent Leader;              // the companion's leader (he goes where she goes, on her schedule)
+            public string FaceSide = "";      // v0.45.35: "_L" / "_R": the activity's clips turned to face the partner (sheet's own left/right)
         }
 
         /// <summary>v0.45.32: the clips a walker needs (in both sheets) to turn with root motion.</summary>
@@ -212,6 +223,25 @@ namespace TownBuilder
 
         /// <summary>v0.45.26: rendered walkers (the catwalk boy) on the roads.</summary>
         public int Walkers => _agents.FindAll(a => a.Walker != null).Count;
+
+        /// <summary>v0.45.34: the walker types (tests, previews).</summary>
+        public IReadOnlyList<WalkerType> WalkerTypes => walkerTypes;
+
+        /// <summary>v0.45.35: which way (sheet's own "_L" / "_R") each of a pair turned for their last stop (tests).</summary>
+        public IEnumerable<(string leaderSide, string companionSide)> PairFaceSides()
+        {
+            foreach (var a in _agents)
+                if (a.Partner != null)
+                    yield return (a.FaceSide, a.Partner.FaceSide);
+        }
+
+        /// <summary>v0.45.34: where each walking pair stand now: the leader's and the companion's feet (tests).</summary>
+        public IEnumerable<(string leader, string companion, Vector3 leaderFeet, Vector3 companionFeet)> Pairs()
+        {
+            foreach (var a in _agents)
+                if (a.Partner != null)
+                    yield return (a.Walker.id, a.Partner.Walker.id, a.Feet, a.Partner.Feet);
+        }
 
         /// <summary>v0.45.26: each rendered walker: its type, picture, where it stands, whether it is turning, how often it turned (tests, previews).</summary>
         public IEnumerable<(string id, Sprite sprite, bool flipX, Vector3 feet, bool turning, int turns, float speed, StrollState state, int stops)> WalkerStates()
@@ -286,6 +316,7 @@ namespace TownBuilder
             {
                 bool lost = !_road.Contains(a.From) || !_road.Contains(a.To);
                 a.Renderer.enabled = _roadCells.Count > 0;
+                if (a.Leader != null) continue; // v0.45.34: a companion follows his leader wherever she is put
                 if (a.Maneuvers && (lost || a.Route.Exists(c => !_road.Contains(c))))
                 {
                     // v0.45.32: the road ahead changed: drop the planned route (and any turn in progress).
@@ -378,16 +409,7 @@ namespace TownBuilder
             if (_road.Contains(fixedCell) && !_agents.Exists(o => o.Walker == w)) start = fixedCell;
             var next = Neighbours(start);
             if (next.Count == 0) return false;
-            var holder = new GameObject("Walker_" + w.id);
-            holder.transform.SetParent(transform, false);
-            AddSortingGroup(holder);
-            var art = new GameObject("Sprite");
-            art.transform.SetParent(holder.transform, false);
-            art.transform.localScale = new Vector3(w.scale, w.scale, 1f);
-            var sr = art.AddComponent<SpriteRenderer>();
-            sr.sprite = w.front.Frames[walk.firstFrame];
-            sr.sortingLayerName = SortingLayers.Objects;
-            sr.spriteSortPoint = SpriteSortPoint.Pivot;
+            var sr = CreateWalkerRenderer(w, walk);
             float fps = Mathf.Max(1f, w.front.FramesPerSecond * w.animationSpeed);
             float axis = grid.AxisX.magnitude;
             // The render's stride (sheet pixels per frame) at this size and frame rate, in cells per second: the feet stay planted.
@@ -400,12 +422,117 @@ namespace TownBuilder
                 Clock = (float)_random.NextDouble() * walk.frameCount / fps, // not in step with anyone else
             };
             agent.Schedule = BuildSchedule(w, fps);
-            agent.Maneuvers = HasManeuvers(w);
+            agent.PathOffset = sidewalkOffset;
+            var companion = FindWalkerType(w.companionId);
+            // v0.45.34: a pair turns corners the plain way (the companion cannot follow her root-motion clips).
+            agent.Maneuvers = companion == null && HasManeuvers(w);
             if (agent.Maneuvers) EnsureRoute(agent);
             _agents.Add(agent);
             Place(agent);
             AnimateWalker(agent, 0f);
+            if (companion != null) SpawnCompanion(agent, companion);
             return true;
+        }
+
+        private SpriteRenderer CreateWalkerRenderer(WalkerType w, CharacterAnimation.Clip walk)
+        {
+            var holder = new GameObject("Walker_" + w.id);
+            holder.transform.SetParent(transform, false);
+            AddSortingGroup(holder);
+            var art = new GameObject("Sprite");
+            art.transform.SetParent(holder.transform, false);
+            art.transform.localScale = new Vector3(w.scale, w.scale, 1f);
+            var sr = art.AddComponent<SpriteRenderer>();
+            sr.sprite = w.front.Frames[walk.firstFrame];
+            sr.sortingLayerName = SortingLayers.Objects;
+            sr.spriteSortPoint = SpriteSortPoint.Pivot;
+            return sr;
+        }
+
+        /// <summary>v0.45.34: the walker type with this id (not alone: null for an empty id or an unknown one).</summary>
+        private WalkerType FindWalkerType(string id)
+        {
+            if (string.IsNullOrEmpty(id) || walkerTypes == null) return null;
+            foreach (var t in walkerTypes)
+                if (t != null && t.id == id && t.front != null && t.front.Frames.Count > 0 && t.front.TryGetClip("walk", out _))
+                    return t;
+            return null;
+        }
+
+        /// <summary>
+        /// v0.45.34: the companion of a walking pair, beside <paramref name="leader"/> across the pavement (she on the outer
+        /// side). His walk plays at the frame rate that makes his stride cover her speed, so neither slides.
+        /// </summary>
+        private void SpawnCompanion(Agent leader, WalkerType w)
+        {
+            if (!w.front.TryGetClip("walk", out var walk)) return;
+            float strideWorld = w.front.RunStrideWorld * w.scale;
+            float fps = (float)WalkingPair.CompanionFps(leader.Speed * grid.AxisX.magnitude, strideWorld);
+            if (fps <= 0f) fps = Mathf.Max(1f, w.front.FramesPerSecond * w.animationSpeed);
+            float half = leader.Walker.companionGap * 0.5f;
+            leader.PathOffset = sidewalkOffset + half;
+            var f = new Agent
+            {
+                Walker = w, Renderer = CreateWalkerRenderer(w, walk), From = leader.From, To = leader.To, T = leader.T, Side = leader.Side,
+                Fps = fps, Speed = leader.Speed, Schedule = leader.Schedule, Leader = leader, PathOffset = sidewalkOffset - half,
+                Clock = (float)_random.NextDouble() * walk.frameCount / fps,
+            };
+            leader.Partner = f;
+            _agents.Add(f);
+            Place(leader);
+            Place(f);
+            AnimateWalker(f, 0f);
+        }
+
+        /// <summary>v0.45.34: the walk frame (from the walk clip's first) a walker's stop clip starts from, or -1.</summary>
+        private static int StopWalkFrame(WalkerType w) =>
+            w.front.StopFrame >= 0 && w.front.TryGetClip("walk", out var clip) ? w.front.StopFrame - clip.firstFrame : -1;
+
+        private static int WalkCycle(WalkerType w) => w.front.TryGetClip("walk", out var clip) ? clip.frameCount : 0;
+
+        /// <summary>
+        /// v0.45.34: the companion goes exactly where his leader goes (her route, her T, her side of the road; his own line
+        /// across the pavement) and stops when she stops, doing his own clips of her activity, from his own stop frame. While
+        /// she looks for a spot to stop, his walk is lined up with hers (<see cref="WalkingPair.CompanionRate"/>).
+        /// </summary>
+        private void StepFollower(Agent f, float dt)
+        {
+            var l = f.Leader;
+            var s = l.Schedule;
+            f.From = l.From;
+            f.To = l.To;
+            f.T = l.T;
+            f.Side = l.Side;
+            f.SideGlide = dt * CornerGlideSpeed;
+            if (s != null && !s.Moves)
+            {
+                if (f.Doing == null)
+                {
+                    f.Doing = FindActivity(f.Walker, s.Activity != null ? s.Activity.Id : null);
+                    f.StopSheet = l.StopSheet == l.Walker.back && f.Walker.back != null ? f.Walker.back : f.Walker.front;
+                    f.StopFlip = l.StopFlip;
+                    f.FaceSide = FaceSuffix(!(l.Side > 0f), f.StopFlip); // v0.45.35: turn to her
+                }
+
+                AnimateWalker(f, 0f); // standing where he stopped, like her
+                return;
+            }
+
+            if (f.Doing != null)
+            {
+                // Back into the walk on his stop frame (where his "out of" transition ends), as she does on hers.
+                f.Doing = null;
+                int stop = StopWalkFrame(f.Walker);
+                if (stop >= 0) f.Clock = (stop + 0.5f) / f.Fps;
+            }
+
+            f.ClockRate = s != null && s.WantsToStop
+                // (her walk has already moved on by this step: line him up from where she was when his step starts)
+                ? (float)WalkingPair.CompanionRate((l.Clock - dt * l.ClockRate) * l.Fps, StopWalkFrame(l.Walker), WalkCycle(l.Walker), l.Fps,
+                    f.Clock * f.Fps, StopWalkFrame(f.Walker), WalkCycle(f.Walker), f.Fps)
+                : 1f;
+            Place(f);
+            AnimateWalker(f, l.TurnLeft > 0f ? 0f : dt);
         }
 
         /// <summary>
@@ -418,14 +545,31 @@ namespace TownBuilder
             if (w.activities != null)
                 foreach (var act in w.activities)
                 {
-                    if (act == null || !w.front.TryGetClip(act.clip, out _)) continue;
-                    float enter = w.front.TryGetClip(act.enterClip, out var e) ? e.frameCount / fps : 0f;
-                    float exit = w.front.TryGetClip(act.exitClip, out var x) ? x.frameCount / fps : 0f;
+                    if (act == null || !TryActivityClip(w.front, act.clip, "_L", out _)) continue;
+                    float enter = TryActivityClip(w.front, act.enterClip, "_L", out var e) ? e.frameCount / fps : 0f;
+                    float exit = TryActivityClip(w.front, act.exitClip, "_L", out var x) ? x.frameCount / fps : 0f;
                     list.Add(new StrollActivity(act.id, act.seconds.x, act.seconds.y, act.weight, enter, exit));
                 }
 
             return new StrollSchedule(w.walkSeconds.x, w.walkSeconds.y, list, new System.Random(_random.Next()));
         }
+
+        /// <summary>
+        /// v0.45.35: an activity clip, turned to one side when the sheet has that version (the couple turn to face each other:
+        /// "talking_L" / "talking_in_R" ...), otherwise the plain one.
+        /// </summary>
+        private static bool TryActivityClip(CharacterAnimation sheet, string name, string side, out CharacterAnimation.Clip clip)
+        {
+            if (!string.IsNullOrEmpty(side) && sheet.TryGetClip(name + side, out clip)) return true;
+            return sheet.TryGetClip(name, out clip);
+        }
+
+        /// <summary>
+        /// v0.45.35: the turned clips that face a walking pair towards each other. She walks on the outer line (further to the
+        /// right-hand side of the road for Side +1), so on Side +1 she turns to her left and he to his right. The renders turn
+        /// to the character's own left or right; a mirrored sheet (flipX) swaps them.
+        /// </summary>
+        private static string FaceSuffix(bool turnsLeft, bool flip) => turnsLeft != flip ? "_L" : "_R";
 
         private WalkerActivity FindActivity(WalkerType w, string id)
         {
@@ -452,8 +596,11 @@ namespace TownBuilder
             if (stop >= 0 && a.Walker.front.TryGetClip("walk", out var clip) && WalkFrame(a) != stop - clip.firstFrame) return false;
             if (Neighbours(a.From).Count > 2 || Neighbours(a.To).Count > 2) return false;
             if (a.Maneuvers && NextManeuver(a, out _, out _) < StopClearOfTurnCells) return false; // v0.45.32
+            // v0.45.34: a pair stop together only when he is on his stop frame too (his stop clip starts from that pose).
+            var p = a.Partner;
+            if (p != null && !WalkingPair.InStep(p.Clock * p.Fps, StopWalkFrame(p.Walker), WalkCycle(p.Walker))) return false;
             foreach (var o in _agents)
-                if (o != a && !o.IsCar && (o.Feet - a.Feet).sqrMagnitude < StopClearance * StopClearance) return false;
+                if (o != a && o != p && !o.IsCar && (o.Feet - a.Feet).sqrMagnitude < StopClearance * StopClearance) return false;
             return true;
         }
 
@@ -517,7 +664,7 @@ namespace TownBuilder
             var sheet = a.StopSheet != null ? a.StopSheet : a.Walker.front;
             if (act == null) return;
             string name = s.State == StrollState.Stopping ? act.enterClip : s.State == StrollState.Starting ? act.exitClip : act.clip;
-            if (!sheet.TryGetClip(name, out var clip) || clip.frameCount <= 0) return;
+            if (!TryActivityClip(sheet, name, a.FaceSide, out var clip) || clip.frameCount <= 0) return;
             int k = s.State == StrollState.Activity
                 ? (int)(s.TimeInState * act.fps) % clip.frameCount
                 : Mathf.Min(clip.frameCount - 1, (int)(s.TimeInState * a.Fps));
@@ -550,6 +697,7 @@ namespace TownBuilder
         {
             foreach (var a in _agents)
             {
+                if (a.Leader != null) continue; // v0.45.34: companions follow their leader (below)
                 if (a.Walker != null && a.Move != null)
                 {
                     StepMove(a, dt); // v0.45.32: a root-motion clip moves them
@@ -588,6 +736,7 @@ namespace TownBuilder
                         a.StopFlip = a.Renderer.flipX;
                         a.Schedule.Stop();
                         a.Doing = FindActivity(a.Walker, a.Schedule.Activity.Id);
+                        if (a.Partner != null) a.FaceSide = FaceSuffix(a.Side > 0f, a.StopFlip); // v0.45.35: turn to him
                     }
 
                     if (!a.Schedule.Moves)
@@ -625,6 +774,9 @@ namespace TownBuilder
                 Place(a);
                 if (a.Walker != null) AnimateWalker(a, a.TurnLeft > 0f ? 0f : dt);
             }
+
+            foreach (var a in _agents)
+                if (a.Leader != null) StepFollower(a, dt);
 
             SortAgainstBuildings();
         }
@@ -717,7 +869,8 @@ namespace TownBuilder
             int dx = a.To.X - a.From.X, dy = a.To.Y - a.From.Y;
             // Right-hand side of the direction of travel (in grid space), turned into a world offset.
             Vector2 right = (dx != 0 ? grid.AxisY * -dx : grid.AxisX * dy);
-            float offset = a.IsCar ? laneOffset : sidewalkOffset * a.Side;
+            // v0.45.34: each walker on their own line along the pavement (a pair side by side; alone: sidewalkOffset).
+            float offset = a.IsCar ? laneOffset : (a.Walker != null && a.PathOffset > 0f ? a.PathOffset : sidewalkOffset) * a.Side;
             Vector2 side = right * offset;
             if (a.Walker != null)
             {
