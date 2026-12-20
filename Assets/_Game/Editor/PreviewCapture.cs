@@ -1091,8 +1091,8 @@ namespace TownBuilder.EditorTools
                 var bar = CropBar.Create(fieldContainer, TMPro.TMP_Settings.defaultFontAsset,
                     AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath),
                     AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png"),
-                    AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath));
-                bar.Bind(content.Crops.Where(c => !c.GrowsOnTree), null, null, null, null);
+                    AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.UIGrayscaleMaterialPath));
+                bar.Bind(content.Crops.Where(c => !c.GrowsOnTree), null, null, null);
                 bar.SetShown(true);
                 Canvas.ForceUpdateCanvases();
                 bar.ShowCard(bar.Buttons.First(btn => btn.Crop.Id == "corn"));

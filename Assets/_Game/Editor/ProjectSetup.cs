@@ -37,6 +37,8 @@ namespace TownBuilder.EditorTools
         public const string SilhouetteMaterialPath = Root + "/Materials/SpriteSilhouette.mat";
         public const string SwayShaderPath = Root + "/Shaders/SpriteSway.shader";
         public const string SwayMaterialPath = Root + "/Materials/CropSway.mat";
+        public const string UIGrayscaleShaderPath = Root + "/Shaders/UIGrayscale.shader";
+        public const string UIGrayscaleMaterialPath = Root + "/Materials/UIGrayscale.mat";
 
         /// <summary>Chimney tops measured on the v0.1 AI art (0-1 from the sprite's bottom-left). Re-measure if the art changes.</summary>
         private static readonly Dictionary<string, Vector2> ChimneyPoints = new Dictionary<string, Vector2>
@@ -1361,6 +1363,14 @@ namespace TownBuilder.EditorTools
                 var sway = AssetDatabase.LoadAssetAtPath<Shader>(SwayShaderPath);
                 if (sway != null) AssetDatabase.CreateAsset(new Material(sway) { name = "CropSway" }, SwayMaterialPath);
                 else Debug.LogError($"[Setup] Missing shader {SwayShaderPath}");
+            }
+
+            // v0.45.36: grey icons for crops of the next level in the crop bar.
+            if (AssetDatabase.LoadAssetAtPath<Material>(UIGrayscaleMaterialPath) == null)
+            {
+                var grey = AssetDatabase.LoadAssetAtPath<Shader>(UIGrayscaleShaderPath);
+                if (grey != null) AssetDatabase.CreateAsset(new Material(grey) { name = "UIGrayscale" }, UIGrayscaleMaterialPath);
+                else Debug.LogError($"[Setup] Missing shader {UIGrayscaleShaderPath}");
             }
 
             if (AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath) != null) return;

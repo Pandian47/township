@@ -9,7 +9,7 @@ namespace TownBuilder
 {
     /// <summary>
     /// Shown above the selection bar while a field or fruit tree is selected (a tree is never empty: its fruit regrows).
-    ///   Empty field   -> crop buttons (tap to plant).
+    ///   Empty field   -> crop bar: drag a crop over the fields to plant every empty one it passes (v0.45.36; no tap to plant).
     ///   Growing field -> time left, progress bar, "Finish now" (rewarded ad).
     ///   Ready field   -> "Harvest" button (tapping the field itself also harvests).
     /// </summary>
@@ -22,7 +22,8 @@ namespace TownBuilder
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private Sprite coinIcon;
         [SerializeField] private Sprite barnIcon;
-        [SerializeField] private Sprite lockIcon;
+        [Tooltip("v0.45.36: UIGrayscale material: crops of the next level are drawn in grey (no lock).")]
+        [SerializeField] private Material grayscaleMaterial;
 
         [Header("Growing / ready field")]
         [SerializeField] private GameObject growingView;
@@ -41,6 +42,7 @@ namespace TownBuilder
         private Wallet _wallet;
         private IAdService _ads;
         private Action _onPlanted;
+        private SowingStroke _stroke;
         private string _plotId;
         private PlotStage _shownStage;
         private float _nextRefresh;
@@ -63,10 +65,18 @@ namespace TownBuilder
             var fieldCrops = new List<CropDefinition>();
             foreach (var crop in content.Crops)
                 if (crop != null && !crop.GrowsOnTree) fieldCrops.Add(crop); // tree fruit isn't planted on fields
-            _cropBar = CropBar.Create((RectTransform)transform, font, coinIcon, barnIcon, lockIcon);
-            _cropBar.Bind(fieldCrops, farming, wallet, inventory, OnCropClicked);
+            if (grayscaleMaterial == null)
+            {
+                // Scene not rebuilt yet: make the material from the shader (works in the Editor; builds need the rebuilt scene).
+                var shader = Shader.Find("TownBuilder/UIGrayscale");
+                if (shader != null) grayscaleMaterial = new Material(shader) { name = "UIGrayscale (runtime)" };
+            }
+
+            _cropBar = CropBar.Create((RectTransform)transform, font, coinIcon, barnIcon, grayscaleMaterial);
+            _cropBar.Bind(fieldCrops, farming, wallet, inventory);
             _cropBar.CanDropAt = screen => EmptyFieldAt(screen) != null;
-            _cropBar.Dropped += OnCropDropped;
+            _cropBar.Sowing += OnSowing;
+            _cropBar.SowingEnded += OnSowingEnded;
 
             actionButton.onClick.AddListener(OnActionClicked);
             if (gemsButton != null)
@@ -103,6 +113,8 @@ namespace TownBuilder
 
         private void Refresh(bool force)
         {
+            // While a seed is being dragged the bar stays up, even after the selected field itself got planted.
+            if (_cropBar.IsDraggingCrop) return;
             if (_farming.GetStage(_plotId) == PlotStage.Empty) _farming.EnsureTreeGrowing(_plotId);
             var stage = _farming.GetStage(_plotId);
             if (force || stage != _shownStage)
@@ -162,20 +174,36 @@ namespace TownBuilder
             return _farming.GetStage(id) == PlotStage.Empty ? id : null;
         }
 
-        /// <summary>A crop icon was dragged out of the bar and let go: plant the empty field under it (any field, not only the selected one).</summary>
-        private void OnCropDropped(CropDefinition crop, Vector2 screen)
+        /// <summary>
+        /// The dragged crop passed over this screen point: plant the empty field there (any field, not only the selected one),
+        /// each field once per stroke. Running out of coins ends the stroke.
+        /// </summary>
+        private void OnSowing(CropDefinition crop, Vector2 screen)
         {
+            if (_stroke == null || _stroke.CropId != crop.Id) _stroke = new SowingStroke(crop.Id);
             string id = EmptyFieldAt(screen);
-            if (id == null) return; // dropped on nothing plantable: the icon simply goes back
-            if (_farming.Plant(id, crop) == PlantResult.Planted) _onPlanted?.Invoke();
-            else Refresh(force: true);
+            if (!_stroke.ShouldTry(id)) return;
+            _stroke.Record(ToOutcome(_farming.Plant(id, crop)));
         }
 
-        private void OnCropClicked(CropDefinition crop)
+        /// <summary>The finger lifted: if anything was planted the selection ends (the bar goes away), else the bar stays.</summary>
+        private void OnSowingEnded(CropDefinition crop)
         {
-            if (_plotId == null) return;
-            if (_farming.Plant(_plotId, crop) == PlantResult.Planted) _onPlanted?.Invoke();
-            else Refresh(force: true);
+            int planted = _stroke != null ? _stroke.Planted : 0;
+            _stroke = null;
+            if (planted > 0) _onPlanted?.Invoke();
+            else if (_plotId != null) Refresh(force: true);
+        }
+
+        private static SowOutcome ToOutcome(PlantResult result)
+        {
+            switch (result)
+            {
+                case PlantResult.Planted: return SowOutcome.Planted;
+                case PlantResult.NotEnoughCoins:
+                case PlantResult.Locked: return SowOutcome.StopStroke;
+                default: return SowOutcome.Skipped;
+            }
         }
 
         private void OnActionClicked()
