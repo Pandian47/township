@@ -206,7 +206,7 @@ UI/Canvas (FloatingTextLayer, ClearingTimerLayer, HUD, all panels) + EventSystem
 | Definition class | Path | Key fields |
 |---|---|---|
 | `ItemDefinition` (base) | `Scripts/Inventory/ItemDefinition.cs` | `id`, `displayName`, `icon`, `sellPrice` |
-| `CropDefinition` | `Scripts/Farming/CropDefinition.cs` | `growthStages[]`, `growSeconds`, `harvestYield`, `seedCoinCost`, `harvestXp`, `unlockLevel`, `growsOnTree` |
+| `CropDefinition` | `Scripts/Farming/CropDefinition.cs` | `growthStages[]`, `growSeconds`, `nearlyRipeSeconds`, `harvestYield`, `seedCoinCost`, `harvestXp`, `unlockLevel`, `growsOnTree` |
 | `ProductDefinition` | `Scripts/Factory/ProductDefinition.cs` | item fields |
 | `MaterialDefinition` | `Scripts/Inventory/MaterialDefinition.cs` | item fields, gem price, `expansionTool` |
 | `RecipeDefinition` | `Scripts/Factory/RecipeDefinition.cs` | `id`, `output`, `outputAmount`, `ingredients[]`, `durationSeconds`, `xp`, `unlockLevel` |
@@ -373,16 +373,21 @@ Source: `GameContent.asset → landExpansion`. The level-100 row is unreachable,
 | wheat | Wheat | 1 | 120 s (2 min) | 0 (free) | 2 | 1 | 2 | Field |
 | corn | Corn | 2 | 300 s (5 min) | 3 coins | 3 | 2 | 4 | Field |
 | soybean | Soybean | 4 | 480 s (8 min) | 4 coins | 3 | 2 | 6 | Field |
-| sugarcane | Sugarcane | 7 | 720 s (12 min) | 5 coins | 3 | 3 | 8 | Field |
+| sugarcane | Sugarcane | 7 | 1140 s (19 min) | 5 coins | 3 | 3 | 8 | Field |
 | apple | Apple | 8 | 1800 s (30 min) | – (tree) | 2 | 3 | 18 | Apple Tree |
 | cherry | Cherry | 10 | 3600 s (1 h) | – (tree) | 2 | 5 | 26 | Cherry Tree |
 
 * **Seeds** cost coins (`seedCoinCost`). There is no seed item in the inventory.
 * **Growth stages.**
-  * Field crops have 4 sprites (`Art/Crops/PH_Crop_<id>_1..4.png`): 3 growing stages plus 1 ready (`CropDefinition.SpriteForProgress`).
+  * Field crops have 5 pictures: 4 growing stages plus 1 ready (`CropDefinition.SpriteForProgress`, rule in `Domain/Farming/GrowthStages.cs`).
+  * Wheat has 5 (v0.45.41): the 4th shows for the last 30 seconds (`nearlyRipeSeconds` on the crop), the 5th only when it is ready. Drawn in `Sources/wheat_stage1..5.svg`, 512 px per unit.
+  * Corn has 5 (v0.45.42): four growing ones of 75 seconds each, the 5th only when it is ready (`Sources/corn_stage1..3.svg`). Pictures 4 and 5 are 9 plants in 3x3 lines.
+  * Sugarcane has 5 (v0.45.47, 19 minutes): the 2nd from 13 minutes left, the 3rd from 7, the 4th for the last minute, the 5th only when it is ready. Six clumps of canes, green to golden (`Sources/sugarcane_stage1..3.svg`, `Sources/crop_plants/sugarcane_4..5.svg`).
+  * Soybean has 5 (v0.45.48): four growing ones of 2 minutes each, the 5th only when it is ready. 9 bushes in 3x3 lines: sprouts, leaves, flowers with green pods, golden pods (`Sources/soybean_stage1..3.svg`, `Sources/crop_plants/soybean_4..5.svg`).
+  * Pictures 4 and 5 of every field crop are sprites made of separate plants (v0.45.43, `Art/Crops/Plants/*.asset`, built by **Greenly > Art > Rebuild swaying crop sprites**, `Editor/CropPlantSprites.cs`), so each plant bends from its own root and the roots never move.
   * Trees have 2 sprites (growing, ready).
 * **Animation.**
-  * Field crops sway in the wind with the `TownBuilder/SpriteSway` shader (`Materials/CropSway.mat`). Trees do not sway.
+  * Full-grown field crops (ripe, and the 4th picture) sway in the wind; younger ones stand still (v0.45.41). They use the `TownBuilder/SpriteSway` shader (`Materials/CropSway.mat`). Trees do not sway.
   * There is no frame-by-frame crop animation. Visuals refresh every 0.25 s.
 * **Planned crop "Carrot":** listed only in GameEconomy.md "Planned (examples)". Not implemented.
 
@@ -402,7 +407,7 @@ Source: `GameContent.asset → landExpansion`. The level-100 row is unreachable,
   Crops can be planted by tapping the crop bar or by **dragging the crop icon onto empty fields**.
 * **Harvest:** `TryHarvest` needs a ready crop and room in the barn (`Inventory.CanAdd(yield)`). If the barn is full, a toast appears and the crop stays on the field. Otherwise it adds the yield and XP, raises the reward events and autosaves.
 
-  Tapping a ready field or tree harvests it directly. Trees regrow straight away (`TryHarvestAndRegrow`).
+  Tapping a ready field or tree shows the sickle; **dragging the sickle** harvests every ripe field and tree the finger passes over, once per stroke (v0.45.37, `HarvestBar.cs`, `HarvestStroke.cs`). A full barn ends the stroke. Trees regrow straight away (`TryHarvestAndRegrow`).
 * **Finish early:**
   * with gems: **1 gem per started minute left**, minimum 1 (`Scripts/Domain/Economy/TimeSkip.cs`);
   * or by watching a rewarded ad (ads are currently off).
@@ -864,7 +869,7 @@ Items are sold only in the Barn window, at a fixed `sellPrice`. There is no dyna
 | Placement / edit bar (info, Remove, Rotate, Cancel, Place) and "Edit mode" pill | `TownHudController`, `PlacementSystem` | Shop purchase, or long press 0.45 s on a building |
 | Selection bar (Move / Rotate / Remove / Close) | `TownHudController` | Tap a building without its own window |
 | Factory window (baskets queue, padlock slot purchase, collect tray, recipes, conveyor belt, gem finish) | `FactoryPanel.cs`, `QueueSlotView.cs`, `RecipeButtonView.cs`, `BeltScroller.cs` | Tap a factory |
-| Field crop bar (scrolling icons, info card, drag onto fields; timer and Finish now; Harvest) | `FieldPanel.cs`, `CropBar.cs` | Tap a field or tree |
+| Field crop bar (scrolling icons, info card, drag onto fields; timer and Finish now; sickle to drag for harvesting) | `FieldPanel.cs`, `CropBar.cs`, `HarvestBar.cs` | Tap a field or tree |
 | Construction panel | `ConstructionPanel.cs` | Tap a site |
 | Barn window (item grid, capacity, Upgrade, Sell 1 / Sell all) | `BarnPanel.cs`, `BarnItemView.cs` | Barn pill or Barn building |
 | Orders board | `OrdersPanel.cs`, `OrderCardView.cs` | Orders button |

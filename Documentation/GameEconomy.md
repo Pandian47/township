@@ -258,7 +258,7 @@ Reward per level-up: 100 × new level coins + 1 gem (`levelUpCoinsPerLevel`: 50 
 | wheat | 2 min | 2 | free | 1 | 1 |
 | corn | 5 min | 3 | 3 coins | 2 | 2 |
 | soybean | 8 min | 3 | 4 coins | 2 | 4 |
-| sugarcane | 12 min | 3 | 5 coins | 3 | 7 |
+| sugarcane | 19 min | 3 | 5 coins | 3 | 7 |
 
 ## Planned (examples)
 

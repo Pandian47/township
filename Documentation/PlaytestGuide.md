@@ -29,7 +29,7 @@ Start with **Menu → New Game**. Play normally and follow the Tasks panel; don'
 |---|---|
 | First minute | Landscape, no notch overlap, music plays, text sharp, Tasks panel top-left shows 3 tasks |
 | Camera | One-finger pan with a fling, pinch zoom, stops at the map edge; dragging on a panel never moves the map |
-| Farming | Plant wheat on a field, wait 2 min, tap to harvest: bounce, "+2 Wheat" floats up, sound, task counts up |
+| Farming | Plant wheat on a field, wait 2 min, tap the field and drag the sickle over the ripe fields: bounce, "+2 Wheat" floats up, sound, task counts up |
 | Building | Build → swipe the shop sideways → Bakery: hammer badge, finishes after 2 min, "+10 XP" |
 | Bakery | Queue bread, "+1 slot" card in the queue, collect: "+1 Bread" |
 | Orders | Deliver an order, coins pill pops |
@@ -77,7 +77,7 @@ Use developer mode (Unlock everything, +coins, Max barn) so everything is availa
 
 | Check | Look for |
 |---|---|
-| Crops | Growing and ripe crops sway gently; the soil and wooden border stay still |
+| Crops | Ripe field crops (and wheat in its last 30 seconds, corn in its last 75, soybean in its last 2 minutes, sugarcane in its last minute) bend gently in the wind; the foot of every plant, younger crops and the soil stay still |
 | Smoke | Queue products in the Bakery, Feed Mill, Sugar Mill, Creamery: smoke rises from the chimney top, stops when done |
 | Badges | "Ready" product icons, construction hammer and station padlock float up and down |
 | Train | Send the train, then DEV → Finish all timers: it rolls in from the lower right and stays standing at the platform (one train, in front of the station); Send: it pulls away to the upper left |

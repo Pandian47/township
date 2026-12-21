@@ -132,7 +132,7 @@ Validation always goes through `Town.CanPlace(origin, size, ignoreId)`, which re
   `BuildingDefinition.isFarmPlot` is set. Storage buildings add `storageCapacityBonus`.
 * **Runtime:** `FarmingController` applies costs, yields and XP. It recalculates barn capacity when buildings change,
   draws the crop as a child sprite of the field view (0.001 units lower, so it always sorts just in front of its own field),
-  and hooks `PlacementSystem.BuildingTapInterceptor` so a tap on a ready field harvests instead of selecting.
+  and harvests ripe fields and trees when the sickle is dragged over them (`HarvestBar` → `FieldPanel` → `Harvest`, v0.45.37; a tap only selects).
 * **UI:** `FieldPanel` (crop picker / timer / Finish now via `IAdService`), barn pill in `TopBarView`, `ToastView`.
 * **Items and barn:** every storable thing derives from `ItemDefinition` (id, name, icon, sell price); `CropDefinition`
   now, products next. `GameContent.TryGetItem` finds any item. `StorageService` owns the barn: capacity = base +
@@ -151,7 +151,7 @@ Validation always goes through `Town.CanPlace(origin, size, ignoreId)`, which re
   A building is a factory when `BuildingDefinition.recipes` is not empty. `productionSlots` sets the queue size.
 * **Runtime:** `ProductionController` takes ingredients from the barn when a recipe is queued. It collects finished
   products into the barn (stopping when the barn is full) and grants XP, and shows a floating product icon above
-  factories with something ready. `PlacementSystem` supports several tap interceptors: a ready field harvests and a
+  factories with something ready. `PlacementSystem` supports several tap interceptors: for example, a
   ready factory collects.
 * **UI:** `FactoryPanel` (recipe cards, queue slots, Collect, Finish now via `IAdService`).
 * **Saving:** `SaveData.productionJobs` (factory id, recipe id, start time), in queue order.
@@ -296,9 +296,10 @@ Placeholder tree art is drawn from `tree.png` by `PlaceholderArtGenerator.Create
 
 ## 6g7. Ambient life (Milestone 6 step 1)
 
-* **Crop sway:** crop sprites use `Materials/CropSway.mat` (`Shaders/SpriteSway.shader`, Universal2D pass): vertices move
-  sideways by `uv.y^1.5 × amplitude × sin(time + world position)`, so the bottom stays put. Relies on each crop sprite
-  being its own texture (no atlas). `FarmingController.cropMaterial`.
+* **Crop sway (v0.45.43):** full-grown crops with `CropDefinition.swaysWhenGrown` (all field crops; rule in `GrowthStages.SwaysAt`) use
+  `Materials/CropSway.mat` (`Shaders/SpriteSway.shader`, Universal2D pass). Their sprites (`Art/Crops/Plants/*.asset`, built by
+  `Editor/CropPlantSprites.cs`) have one mesh strip per plant, all with the root on the same texture line (`_Root`): only what is
+  above that line bends, so roots never move. Relies on each crop sprite being its own texture (no atlas).
 * **Chimney smoke:** `BuildingDefinition.chimney` = chimney top on the sprite (0–1 from bottom-left; 0,0 = none), set by
   setup from measurements of the AI art (`ProjectSetup.ChimneyPoints`) and editable in the Inspector. `ChimneySmoke`
   (World/ChimneySmoke) scans for factories with an active job twice a second and emits pooled puff sprites on the Effects layer.
@@ -915,7 +916,9 @@ All UI text is TextMeshPro (`TMP_Text` fields, `TextMeshProUGUI` components). Ne
 daily reward again);
 `DevPanel` is the purple DEV button + panel in the HUD. `DevTools.Enabled` is true only in the Editor and when compiled
 with `TOWNBUILDER_DEVTOOLS`, which `BuildTools.BuildApk` passes (`extraScriptingDefines`). `BuildAab` does not, so the
-Google Play bundle has no DEV button. Shortcuts use the normal systems (rewards, events, saving).
+Google Play bundle has no DEV button. With a field or tree selected the button opens `DevLevelBar` (v0.45.45): pick a crop and a
+growth level, and the field shows it at once (`FarmingController.DevShowLevel` → `FarmPlots.JumpTo`). "Show grid lines" (`DevGridOverlay`,
+v0.45.49) draws every cell, land plot and building footprint. Shortcuts use the normal systems (rewards, events, saving).
 
 ## 7. Save system
 

@@ -37,6 +37,8 @@ namespace TownBuilder.EditorTools
         public const string SilhouetteMaterialPath = Root + "/Materials/SpriteSilhouette.mat";
         public const string SwayShaderPath = Root + "/Shaders/SpriteSway.shader";
         public const string SwayMaterialPath = Root + "/Materials/CropSway.mat";
+        public const string UIGrayscaleShaderPath = Root + "/Shaders/UIGrayscale.shader";
+        public const string UIGrayscaleMaterialPath = Root + "/Materials/UIGrayscale.mat";
 
         /// <summary>Chimney tops measured on the v0.1 AI art (0-1 from the sprite's bottom-left). Re-measure if the art changes.</summary>
         private static readonly Dictionary<string, Vector2> ChimneyPoints = new Dictionary<string, Vector2>
@@ -87,7 +89,7 @@ namespace TownBuilder.EditorTools
         {
             public string Id, Name;
             public PlaceholderArtGenerator.CropStyle Style;
-            public int GrowSeconds, Yield, SeedCost, Xp, Unlock, SellPrice;
+            public int GrowSeconds, NearlyRipeSeconds, Yield, SeedCost, Xp, Unlock, SellPrice;
             /// <summary>Tree fruit: growth sprites are the whole tree; the icon is drawn separately.</summary>
             public PlaceholderArtGenerator.FruitStyle? Tree;
             public PlaceholderArtGenerator.ProductStyle Icon;
@@ -97,15 +99,15 @@ namespace TownBuilder.EditorTools
         private static readonly CropSeed[] CropSeeds =
         {
             new CropSeed { Id = "wheat", Name = "Wheat", Style = PlaceholderArtGenerator.CropStyle.Wheat,
-                GrowSeconds = 120, Yield = 2, SeedCost = 0, Xp = 1, Unlock = 1, SellPrice = 2 },
+                GrowSeconds = 120, NearlyRipeSeconds = 30, Yield = 2, SeedCost = 0, Xp = 1, Unlock = 1, SellPrice = 2 },
             new CropSeed { Id = "corn", Name = "Corn", Style = PlaceholderArtGenerator.CropStyle.Corn,
-                GrowSeconds = 300, Yield = 3, SeedCost = 3, Xp = 2, Unlock = 2, SellPrice = 4 },
+                GrowSeconds = 300, NearlyRipeSeconds = 75, Yield = 3, SeedCost = 3, Xp = 2, Unlock = 2, SellPrice = 4 },
             // Milestone 4 step 1: feed ingredient.
             new CropSeed { Id = "soybean", Name = "Soybean", Style = PlaceholderArtGenerator.CropStyle.Soybean,
-                GrowSeconds = 480, Yield = 3, SeedCost = 4, Xp = 2, Unlock = 4, SellPrice = 6 },
+                GrowSeconds = 480, NearlyRipeSeconds = 120, Yield = 3, SeedCost = 4, Xp = 2, Unlock = 4, SellPrice = 6 },
             // Milestone 4 step 3: sugar ingredient.
             new CropSeed { Id = "sugarcane", Name = "Sugarcane", Style = PlaceholderArtGenerator.CropStyle.Sugarcane,
-                GrowSeconds = 720, Yield = 3, SeedCost = 5, Xp = 3, Unlock = 7, SellPrice = 8 },
+                GrowSeconds = 1140, NearlyRipeSeconds = 60, Yield = 3, SeedCost = 5, Xp = 3, Unlock = 7, SellPrice = 8 },
             // Milestone 7 step 3: orchard fruit (grows on trees, regrows after every harvest, no seeds).
             new CropSeed { Id = "apple", Name = "Apple", Tree = PlaceholderArtGenerator.FruitStyle.Apple, Icon = PlaceholderArtGenerator.ProductStyle.Apple,
                 GrowSeconds = 1800, Yield = 2, SeedCost = 0, Xp = 3, Unlock = 8, SellPrice = 18 },
@@ -1172,9 +1174,22 @@ namespace TownBuilder.EditorTools
                     var stages = s.Tree != null
                         ? PlaceholderArtGenerator.CreateFruitStages(s.Id, s.Tree.Value)
                         : PlaceholderArtGenerator.CreateCropStages(s.Id, s.Style);
-                    crop.EditorConfigure(s.Id, s.Name, stages, s.GrowSeconds, s.Yield, s.SeedCost, s.Xp, s.Unlock, s.SellPrice);
+                    // Field crops: pictures 4 and 5 are made of separate plants that move in the wind (v0.45.43).
+                    var grown = AssetDatabase.LoadAssetAtPath<Sprite>(CropPlantSprites.PathFor(s.Id, 4));
+                    var ripe = AssetDatabase.LoadAssetAtPath<Sprite>(CropPlantSprites.PathFor(s.Id, 5));
+                    bool sways = grown != null && ripe != null;
+                    if (sways) stages = new[] { stages[0], stages[1], stages[2], grown, ripe };
+                    crop.EditorConfigure(s.Id, s.Name, stages, s.GrowSeconds, s.Yield, s.SeedCost, s.Xp, s.Unlock, s.SellPrice, s.NearlyRipeSeconds, sways);
                     if (s.Tree != null) crop.EditorConfigureTreeFruit(PlaceholderArtGenerator.CreateProductIcon(s.Id, s.Icon));
                     AssetDatabase.CreateAsset(crop, path);
+                }
+
+                // v0.45.38: a drawn icon (Art/Crops/PH_Icon_<id>.png) replaces the shrunk picture of the ripe field.
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Crops/PH_Icon_{s.Id}.png");
+                if (icon != null && crop.Icon != icon)
+                {
+                    crop.EditorSetIcon(icon);
+                    EditorUtility.SetDirty(crop);
                 }
 
                 crops.Add(crop);
@@ -1361,6 +1376,14 @@ namespace TownBuilder.EditorTools
                 var sway = AssetDatabase.LoadAssetAtPath<Shader>(SwayShaderPath);
                 if (sway != null) AssetDatabase.CreateAsset(new Material(sway) { name = "CropSway" }, SwayMaterialPath);
                 else Debug.LogError($"[Setup] Missing shader {SwayShaderPath}");
+            }
+
+            // v0.45.36: grey icons for crops of the next level in the crop bar.
+            if (AssetDatabase.LoadAssetAtPath<Material>(UIGrayscaleMaterialPath) == null)
+            {
+                var grey = AssetDatabase.LoadAssetAtPath<Shader>(UIGrayscaleShaderPath);
+                if (grey != null) AssetDatabase.CreateAsset(new Material(grey) { name = "UIGrayscale" }, UIGrayscaleMaterialPath);
+                else Debug.LogError($"[Setup] Missing shader {UIGrayscaleShaderPath}");
             }
 
             if (AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath) != null) return;

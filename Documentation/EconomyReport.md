@@ -19,7 +19,7 @@ Coins/min for recipes is the value added (product value minus the ingredients' s
 | Egg | Chicken Coop | 5 | 6 | 1.67 | 0.67 |
 | Cow Feed | Feed Mill | 5 | 7 | 2.00 | 0.71 |
 | Milk | Dairy Shed | 6 | 10 | 1.80 | 0.60 |
-| Sugarcane | Crop (per field) | 7 | 12 | 1.58 | 0.25 |
+| Sugarcane | Crop (per field) | 7 | 19 | 1.00 | 0.16 |
 | Sugar | Sugar Mill | 7 | 8 | 2.00 | 0.63 |
 | Cookies | Bakery | 8 | 10 | 1.80 | 0.70 |
 | Butter | Creamery | 8 | 8 | 2.50 | 0.75 |
@@ -32,20 +32,20 @@ Coins/min for recipes is the value added (product value minus the ingredients' s
 
 ## Level pacing (efficiency 50%, orders ignored)
 
-| Level | New key buildings, first land plots (cost) | Coins after buying | Fields | XP to next | Coins/min (of which train) | XP/min | Minutes to next | Coins earned | Coins at level end | Materials earned (Planks / Bricks / Nails) |
+| Level | New key buildings, first land plots (cost) | Coins after buying | Fields | XP to next | Coins/min (of which train) | XP/min | Minutes to next | Coins earned | Coins at level end | Materials earned (Planks / Bricks / Nails / Axe / Shovel / Saw) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Barn, Bakery (750) | 750 | 3 | 15 | 4.3 | 1.25 | 12 | 52 | 802 | 0.0 / 0.0 / 0.0 |
-| 2 | - | 1,002 | 4 | 30 | 5.3 | 1.50 | 20 | 106 | 1,108 | 0.0 / 0.0 / 0.0 |
-| 3 | Silo, Land ring 1 (650) | 758 | 5 | 50 | 6.3 | 1.75 | 29 | 180 | 938 | 2.2 / 0.0 / 1.2 |
-| 4 | Feed Mill (600) | 738 | 6 | 80 | 8.3 | 2.38 | 34 | 280 | 1,018 | 0.9 / 0.9 / 0.9 |
-| 5 | Chicken Coop, Train Station (800) | 718 | 7 | 120 | 13.2 (3.0) | 3.64 | 33 | 434 | 1,152 | 3.0 / 1.8 / 1.0 |
-| 6 | Dairy Shed (1,000) | 752 | 8 | 170 | 15.4 (3.3) | 4.26 | 40 | 613 | 1,365 | 1.1 / 2.0 / 1.1 |
-| 7 | Sugar Mill (1,000) | 1,065 | 9 | 230 | 17.7 (3.6) | 4.89 | 47 | 831 | 1,896 | 1.3 / 2.2 / 1.3 |
-| 8 | Creamery (1,400) | 1,296 | 10 | 300 | 20.4 (4.1) | 5.64 | 53 | 1,088 | 2,384 | 1.2 / 2.1 / 1.2 |
-| 9 | Juice Press, Land ring 2 (2,400) | 884 | 11 | 380 | 24.3 (5.1) | 6.54 | 58 | 1,412 | 2,296 | 1.3 / 2.1 / 1.3 |
-| 10 | - | 3,296 | 12 | 470 | 26.9 (6.6) | 6.98 | 67 | 1,810 | 5,106 | 1.4 / 2.3 / 1.4 |
-| 11 | Truck Depot (2,500) | 3,706 | 12 | 570 | 33.3 (6.6) | 8.46 | 67 | 2,242 | 5,948 | 1.4 / 2.3 / 1.4 |
-| 12 | - | 7,148 | 12 | 670 | 33.3 (6.6) | 8.46 | 79 | 2,635 | 9,783 | 1.7 / 2.7 / 1.7 |
+| 1 | Barn, Bakery (750) | 750 | 3 | 15 | 4.3 | 1.25 | 12 | 52 | 802 | 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 |
+| 2 | - | 1,002 | 4 | 30 | 5.3 | 1.50 | 20 | 106 | 1,108 | 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 |
+| 3 | Silo, Land ring 1, Land ring 2 (470) | 938 | 5 | 50 | 6.3 | 1.75 | 29 | 180 | 1,118 | 2.2 / 0.0 / 1.2 / 0.0 / 0.0 / 0.0 |
+| 4 | Feed Mill (600) | 918 | 6 | 80 | 8.3 | 2.38 | 34 | 280 | 1,198 | 0.9 / 0.9 / 0.9 / 0.0 / 0.0 / 0.0 |
+| 5 | Chicken Coop, Train Station (800) | 898 | 7 | 120 | 13.2 (3.0) | 3.64 | 33 | 434 | 1,332 | 2.9 / 1.6 / 0.9 / 0.1 / 0.1 / 0.1 |
+| 6 | Dairy Shed (1,000) | 932 | 8 | 170 | 15.4 (3.3) | 4.26 | 40 | 613 | 1,545 | 1.0 / 1.8 / 1.0 / 0.2 / 0.2 / 0.2 |
+| 7 | Sugar Mill (1,000) | 1,245 | 9 | 230 | 17.7 (3.6) | 4.89 | 47 | 831 | 2,076 | 1.1 / 2.0 / 1.1 / 0.2 / 0.2 / 0.2 |
+| 8 | Creamery (1,400) | 1,476 | 10 | 300 | 20.4 (4.1) | 5.64 | 53 | 1,088 | 2,564 | 1.0 / 1.9 / 1.0 / 0.2 / 0.2 / 0.2 |
+| 9 | Juice Press, Land ring 3, Land ring 4 (1,820) | 1,644 | 11 | 380 | 24.3 (5.1) | 6.54 | 58 | 1,412 | 3,056 | 1.0 / 1.8 / 1.0 / 0.2 / 0.2 / 0.2 |
+| 10 | - | 4,056 | 12 | 470 | 26.9 (6.6) | 6.98 | 67 | 1,810 | 5,866 | 1.1 / 2.0 / 1.1 / 0.3 / 0.3 / 0.3 |
+| 11 | Truck Depot (2,500) | 4,466 | 12 | 570 | 33.3 (6.6) | 8.46 | 67 | 2,242 | 6,708 | 1.1 / 2.0 / 1.1 / 0.3 / 0.3 / 0.3 |
+| 12 | - | 7,908 | 12 | 670 | 33.3 (6.6) | 8.46 | 79 | 2,635 | 10,543 | 1.4 / 2.4 / 1.4 / 0.3 / 0.3 / 0.3 |
 
 ## Bonus income and gems (45 min of play a day, daily reward every day, first 2 prizes of each weekend event, home coins: level/3 homes at 50% happiness emptied 2x a day)
 
@@ -60,16 +60,18 @@ gems left over can finish crops and factory products at the same price (1 gem pe
 | 4 | 94 min | 3 | 118 | 21% | Rising Star 1 | 5 | 29 | 8 |
 | 5 | 127 min | 3 | 0 | 13% | Green Fingers 2, Busy Workshops 1, Town Planner 1 | 10 | 39 | 11 |
 | 6 | 167 min | 4 | 213 | 15% | - | 3 | 42 | 15 |
-| 7 | 214 min | 5 | 94 | 12% | - | 3 | 45 | 20 |
-| 8 | 267 min | 6 | 293 | 13% | Freight Master 1 | 4 | 49 | 26 |
-| 9 | 325 min | 8 | 609 | 16% | Land Owner 1, Rising Star 2 | 11 | 60 | 31 |
-| 10 | 393 min | 9 | 209 | 14% | Green Fingers 3 | 11 | 71 | 31 |
-| 11 | 460 min | 11 | 439 | 14% | Busy Workshops 2 | 8 | 79 | 41 |
-| 12 | 539 min | 12 | 166 | 12% | - | 2 | 81 | 41 |
+| 7 | 214 min | 5 | 344 | 17% | - | 5 | 47 | 20 |
+| 8 | 267 min | 6 | 143 | 14% | Freight Master 1 | 4 | 51 | 26 |
+| 9 | 325 min | 8 | 399 | 15% | Rising Star 2 | 7 | 58 | 31 |
+| 10 | 393 min | 9 | 249 | 14% | Green Fingers 3 | 11 | 69 | 31 |
+| 11 | 460 min | 11 | 559 | 14% | Busy Workshops 2 | 10 | 79 | 41 |
+| 12 | 539 min | 12 | 246 | 13% | - | 2 | 81 | 41 |
 
 ## Land: when the first plot of each ring is affordable
 
 | Ring | Unlocks at level | Price | Materials earned by level |
 |---|---|---|---|
-| 1 | 3 | 400 coins + 2 Planks + 1 Nails | 3 |
-| 2 | 9 | 1,200 coins + 3 Planks + 2 Bricks + 2 Nails | 9 |
+| 1 | 3 | 100 coins + 1 Planks | 3 |
+| 2 | 3 | 120 coins + 1 Nails | 3 |
+| 3 | 9 | 300 coins + 1 Planks + 1 Bricks | 9 |
+| 4 | 9 | 320 coins + 1 Bricks + 1 Nails | 9 |

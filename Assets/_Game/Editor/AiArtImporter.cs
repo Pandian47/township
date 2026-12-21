@@ -161,7 +161,8 @@ namespace TownBuilder.EditorTools
             new Spec("sunflower_patch", Art + "/Buildings/Decorations/PH_Building_sunflower_patch.png", Kind.Prop, 160),
             new Spec("pumpkin_pile", Art + "/Buildings/Decorations/PH_Building_pumpkin_pile.png", Kind.Building, 128),
             new Spec("snowman", Art + "/Buildings/Decorations/PH_Building_snowman.png", Kind.Prop, 160),
-            new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128),
+            new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128)
+                { NudgeCells = -2f * ArtConventions.FieldSoilDrop * Vector2.one }, // v0.45.50: soil top on the cell, not the rim below it
             // Milestone 7 step 3: the orchard. Trees are drawn from tree.png by setup; these names replace them if supplied.
             new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 256),
             new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 256),
@@ -192,22 +193,10 @@ namespace TownBuilder.EditorTools
             new Spec("cherry", Art + "/Products/PH_Product_cherry.png", Kind.Icon, 128),
             new Spec("apple_juice", Art + "/Products/PH_Product_apple_juice.png", Kind.Icon, 128),
             new Spec("cherry_juice", Art + "/Products/PH_Product_cherry_juice.png", Kind.Icon, 128),
-            new Spec("wheat_1", Art + "/Crops/PH_Crop_wheat_1.png", Kind.Crop, 128),
-            new Spec("wheat_2", Art + "/Crops/PH_Crop_wheat_2.png", Kind.Crop, 128),
-            new Spec("wheat_3", Art + "/Crops/PH_Crop_wheat_3.png", Kind.Crop, 128),
-            new Spec("wheat_4", Art + "/Crops/PH_Crop_wheat_4.png", Kind.Crop, 128),
-            new Spec("corn_1", Art + "/Crops/PH_Crop_corn_1.png", Kind.Crop, 128),
-            new Spec("corn_2", Art + "/Crops/PH_Crop_corn_2.png", Kind.Crop, 128),
-            new Spec("corn_3", Art + "/Crops/PH_Crop_corn_3.png", Kind.Crop, 128),
-            new Spec("corn_4", Art + "/Crops/PH_Crop_corn_4.png", Kind.Crop, 128),
-            new Spec("soybean_1", Art + "/Crops/PH_Crop_soybean_1.png", Kind.Crop, 128),
-            new Spec("soybean_2", Art + "/Crops/PH_Crop_soybean_2.png", Kind.Crop, 128),
-            new Spec("soybean_3", Art + "/Crops/PH_Crop_soybean_3.png", Kind.Crop, 128),
-            new Spec("soybean_4", Art + "/Crops/PH_Crop_soybean_4.png", Kind.Crop, 128),
-            new Spec("sugarcane_1", Art + "/Crops/PH_Crop_sugarcane_1.png", Kind.Crop, 128),
-            new Spec("sugarcane_2", Art + "/Crops/PH_Crop_sugarcane_2.png", Kind.Crop, 128),
-            new Spec("sugarcane_3", Art + "/Crops/PH_Crop_sugarcane_3.png", Kind.Crop, 128),
-            new Spec("sugarcane_4", Art + "/Crops/PH_Crop_sugarcane_4.png", Kind.Crop, 128),
+            // wheat_1..5: drawn at 512 px per unit since v0.45.41 (Sources/wheat_stage1..5.svg); not imported, so an art import can not bring the old ones back.
+            // corn_1..5: drawn at 512 px per unit since v0.45.42 (Sources/corn_stage1..5.svg); not imported either.
+            // soybean_1..5: drawn at 512 px per unit since v0.45.48 (Sources/soybean_stage1..3.svg, Sources/crop_plants); not imported either.
+            // sugarcane_1..5: drawn at 512 px per unit since v0.45.44 (Sources/sugarcane_stage1..3.svg, Sources/crop_plants); not imported either.
             new Spec("bread", Art + "/Products/PH_Product_bread.png", Kind.Icon, 128),
             new Spec("corn_bread", Art + "/Products/PH_Product_corn_bread.png", Kind.Icon, 128),
             new Spec("chicken_feed", Art + "/Products/PH_Product_chicken_feed.png", Kind.Icon, 128),

@@ -568,7 +568,7 @@ namespace TownBuilder.EditorTools
             Wire(construction, ("buildings", buildingController), ("placement", placement),
                 ("constructionIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.ConstructionIconPath)));
             Wire(production, ("buildings", buildingController), ("placement", placement));
-            Wire(farming, ("buildings", buildingController), ("placement", placement),
+            Wire(farming, ("buildings", buildingController),
                 ("cropMaterial", AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.SwayMaterialPath)));
             var smoke = Go("ChimneySmoke", world.transform).AddComponent<ChimneySmoke>();
             Wire(smoke, ("buildings", buildingController), ("production", production),
@@ -1986,7 +1986,7 @@ namespace TownBuilder.EditorTools
                 ("font", UIFontAsset),
                 ("coinIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath)),
                 ("barnIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png")),
-                ("lockIcon", AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath)));
+                ("grayscaleMaterial", AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.UIGrayscaleMaterialPath)));
             root.gameObject.SetActive(false);
             return panel;
         }

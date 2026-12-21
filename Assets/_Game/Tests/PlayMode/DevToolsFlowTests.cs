@@ -76,6 +76,94 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
+        public IEnumerator DevButton_WithAFieldSelected_ShowsEveryLevelOfACrop()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            string field = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
+            var panel = Object.FindAnyObjectByType<DevPanel>();
+            var open = panel.transform.Find("DevButton").GetComponent<UnityEngine.UI.Button>();
+            var window = panel.transform.Find("Root").gameObject;
+
+            open.onClick.Invoke();
+            Assert.IsTrue(window.activeSelf, "nothing selected: the usual list");
+            open.onClick.Invoke();
+            Assert.IsFalse(window.activeSelf);
+
+            scene.Placement.SelectBuilding(field);
+            yield return null;
+            open.onClick.Invoke();
+            Assert.IsTrue(panel.Levels.IsShown, "a field selected: the level bar");
+            Assert.IsFalse(window.activeSelf);
+
+            long coins = scene.Wallet.Coins;
+            var view = Object.FindObjectsByType<BuildingView>().First(v => v.InstanceId == field);
+            foreach (var crop in GameRoot.Current.Context.Content.Crops.Where(c => !c.GrowsOnTree))
+            {
+                panel.Levels.transform.Find("Crops/Crop_" + crop.Id).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Assert.AreEqual(crop.LevelCount, panel.Levels.LevelButtons.Count);
+                for (int level = 0; level < crop.LevelCount; level++)
+                {
+                    panel.Levels.LevelButtons[level].onClick.Invoke();
+                    yield return null;
+                    var shown = view.transform.Find("Crop").GetComponent<SpriteRenderer>();
+                    Assert.IsTrue(shown.enabled);
+                    Assert.AreEqual(crop.SpriteForProgress(level == crop.LevelCount - 1 ? 1f : crop.LevelStart(level) + 0.001f), shown.sprite, $"{crop.Id} {level + 1}");
+                    Assert.AreEqual(level == crop.LevelCount - 1 ? PlotStage.Ready : PlotStage.Growing, scene.Farming.GetStage(field));
+                }
+            }
+
+            Assert.AreEqual(coins, scene.Wallet.Coins, "previews are free");
+            Assert.AreEqual(field, scene.Placement.TargetInstanceId, "the field stays selected");
+
+            panel.Levels.transform.Find("Top/AllTools").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsTrue(window.activeSelf && !panel.Levels.IsShown, "All tools opens the usual list");
+            open.onClick.Invoke();
+            open.onClick.Invoke();
+            Assert.IsTrue(panel.Levels.IsShown);
+            scene.Placement.Cancel();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(panel.Levels.IsShown, "it goes away with the selection");
+        }
+
+        [UnityTest]
+        public IEnumerator GridButton_ShowsAndHidesTheBoxes()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var panel = Object.FindAnyObjectByType<DevPanel>();
+            var window = panel.transform.Find("Root").gameObject;
+            var button = panel.transform.Find("Root/Window/DevGridButton").GetComponent<UnityEngine.UI.Button>();
+            var label = button.GetComponentInChildren<TMPro.TMP_Text>(true);
+            Assert.IsFalse(panel.GridLines.IsShown, "off when the town opens");
+            Assert.AreEqual("Show grid lines", label.text);
+
+            panel.transform.Find("DevButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            var rect = (RectTransform)window.transform.Find("Window");
+            foreach (RectTransform row in rect)
+                if (row.gameObject.activeSelf) Assert.GreaterOrEqual(row.localPosition.y + row.rect.yMin, rect.rect.yMin, row.name + " fits in the window");
+
+            button.onClick.Invoke();
+            Assert.IsTrue(panel.GridLines.IsShown);
+            Assert.IsFalse(window.activeSelf, "the panel closes so the map can be seen");
+            Assert.AreEqual("Hide grid lines", label.text);
+
+            // The purple boxes cover exactly the cells of the buildings, and follow a change in the town.
+            var footprints = panel.GridLines.transform.Find("Footprints").GetComponent<MeshFilter>().sharedMesh;
+            int Expected() => scene.Town.Buildings.Sum(b => b.Size.X + b.Size.Y + 2 + 4) * 4;
+            Assert.AreEqual(Expected(), footprints.vertexCount);
+            string field = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
+            scene.Town.Remove(field);
+            Assert.AreEqual(Expected(), footprints.vertexCount);
+
+            button.onClick.Invoke();
+            Assert.IsFalse(panel.GridLines.IsShown);
+            Assert.AreEqual("Show grid lines", label.text);
+        }
+
+        [UnityTest]
         public IEnumerator DevNewTown_AsksFirst_ThenReplacesTheTown()
         {
             yield return LoadTown();

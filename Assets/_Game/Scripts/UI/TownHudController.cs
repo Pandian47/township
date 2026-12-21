@@ -107,7 +107,7 @@ namespace TownBuilder
 
             topBar.Bind(wallet, progress, storage.Inventory);
             if (rewardFlyer != null) rewardFlyer.Initialize(wallet, progress);
-            fieldPanel.Initialize(farming, content, wallet, ads, onPlanted: () => _placement.Cancel(), storage.Inventory,
+            fieldPanel.Initialize(farming, content, wallet, ads, onStrokeDone: () => _placement.Cancel(), storage.Inventory,
                 plotAt: screen => _placement.TryPickBuildingAt(screen, out var picked) ? picked.InstanceId : null);
             farming.Notification += toast.Show;
             storage.Notification += toast.Show;
@@ -225,7 +225,8 @@ namespace TownBuilder
         /// <summary>Developer-mode shortcuts (Editor and test APKs only; hidden otherwise).</summary>
         public void InitializeDev(TownSceneController scene, GameContent content)
         {
-            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show, confirmDialog);
+            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show, confirmDialog,
+                () => fieldPanel != null ? fieldPanel.PlotId : null);
         }
 
         /// <summary>Daily reward calendar (opens by itself when a reward is waiting).</summary>

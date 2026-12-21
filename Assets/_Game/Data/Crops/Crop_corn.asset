@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.CropDefinition
   id: corn
   displayName: Corn
+  icon: {fileID: 21300000, guid: 92b71cb9e1fa48a59eb69a7389ac0182, type: 3}
   sellPrice: 4
-  icon: {fileID: 21300000, guid: 3fb752e787539ab45b3c3ec952fed040, type: 3}
   growthStages:
   - {fileID: 21300000, guid: adb16267d7fe90c4ead9ada9abd1f788, type: 3}
   - {fileID: 21300000, guid: 8b9db14509a2cc14683ba91393dbf871, type: 3}
   - {fileID: 21300000, guid: 3b7897f501e9a5347a3ea71190769085, type: 3}
-  - {fileID: 21300000, guid: 3fb752e787539ab45b3c3ec952fed040, type: 3}
+  - {fileID: 21300000, guid: 8f429ae9ef5d1734a964ff353f758b3e, type: 2}
+  - {fileID: 21300000, guid: 5c9489563f7a12f43a1e662cf69161dd, type: 2}
   growSeconds: 300
+  nearlyRipeSeconds: 75
+  swaysWhenGrown: 1
   harvestYield: 3
   seedCoinCost: 3
   harvestXp: 2
   unlockLevel: 2
+  growsOnTree: 0

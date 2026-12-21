@@ -29,8 +29,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Amplitude: 0.035
-    - _Speed: 1.7
+    - _Amplitude: 0.025
+    - _Root: 0.125
+    - _Speed: 1.25
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

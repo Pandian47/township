@@ -19,6 +19,7 @@ namespace TownBuilder
         private static Sprite _statPill;
         private static Sprite _chevron;
         private static Sprite _clock;
+        private static Sprite _sickle;
 
         /// <summary>Width of <see cref="CornerArrow"/> in world units at scale 1.</summary>
         public const float CornerArrowWidth = 0.72f;
@@ -51,6 +52,7 @@ namespace TownBuilder
             _ = StatPill;
             _ = Chevron;
             _ = Clock;
+            _ = Sickle;
         }
 
         /// <summary>A soft round dust cloud, pivot in the middle, 0.64 world units at scale 1. Tint it.</summary>
@@ -73,6 +75,83 @@ namespace TownBuilder
 
         /// <summary>A small gold clock (ring, face and two hands).</summary>
         public static Sprite Clock => _clock != null ? _clock : (_clock = MakeClock());
+
+        /// <summary>v0.45.37: a chunky sickle (steel crescent blade, wooden handle, cream edge) for the <see cref="HarvestBar"/>.</summary>
+        public static Sprite Sickle => _sickle != null ? _sickle : (_sickle = MakeSickle());
+
+        private static Sprite MakeSickle()
+        {
+            const int n = 256;
+            const float rim = 11f; // cream sticker edge, like the crop icons
+            const float outerR = 84f, innerR = 68f;
+            var outline = new Color(0.27f, 0.2f, 0.2f);
+            var woodLine = new Color(0.42f, 0.2f, 0.06f);
+            var outer = new Vector2(130f, 158f); // the blade is this circle...
+            var inner = new Vector2(97f, 143f);  // ...minus this one: open to the left, thickest on the right
+            CircleCrossings(outer, outerR, inner, innerR, out var tipA, out var tipB);
+            var gripTop = new Vector2(128f, 78f);
+            var gripEnd = new Vector2(106f, 34f);
+            var along = (gripTop - gripEnd).normalized;
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float cutting = (p - inner).magnitude - innerR; // distance from the sharp inner edge
+                    float blade = Mathf.Max((p - outer).magnitude - outerR, -cutting);
+                    if (blade > 0f) blade = CrescentDistance(p, outer, outerR, inner, innerR, tipA, tipB);
+                    float grip = SdSegment(p, gripTop, gripEnd) - 20f;
+                    float d = Mathf.Min(blade, grip);
+                    float a = Mathf.Clamp01(0.7f - (d - rim));
+                    if (a <= 0f) continue;
+                    Color c;
+                    if (grip < 0f)
+                    {
+                        float t = Vector2.Dot(p - gripEnd, along);
+                        float side = (p.x - gripEnd.x) * along.y - (p.y - gripEnd.y) * along.x; // negative = lit left side
+                        c = t > 44f ? new Color(1f, 0.8f, 0.3f)                                  // brass ring where the blade goes in
+                            : Color.Lerp(new Color(0.96f, 0.64f, 0.28f), new Color(0.72f, 0.38f, 0.13f), Mathf.InverseLerp(-12f, 14f, side));
+                        if (Mathf.Abs(t - 44f) < 2f || grip > -5f) c = woodLine;
+                    }
+                    else
+                    {
+                        float shade = Mathf.InverseLerp(0f, 50f, cutting);
+                        c = cutting < 12f ? new Color(0.96f, 0.98f, 1f) : Color.Lerp(new Color(0.78f, 0.85f, 0.93f), new Color(0.55f, 0.64f, 0.76f), shade);
+                        if (blade > -5f) c = outline;
+                    }
+
+                    c = Color.Lerp(c, new Color(1f, 0.96f, 0.84f), Mathf.Clamp01(d + 0.5f)); // outside the sickle itself: the edge
+                    pixels[y * n + x] = new Color(c.r, c.g, c.b, a);
+                }
+            }
+
+            return ToSprite(pixels, n, n, new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        /// <summary>The two points where the circles cross (the tips of the crescent).</summary>
+        private static void CircleCrossings(Vector2 a, float ra, Vector2 b, float rb, out Vector2 first, out Vector2 second)
+        {
+            var ab = b - a;
+            float dist = ab.magnitude;
+            float x = (dist * dist + ra * ra - rb * rb) / (2f * dist);
+            float h = Mathf.Sqrt(Mathf.Max(0f, ra * ra - x * x));
+            var dir = ab / dist;
+            var side = new Vector2(-dir.y, dir.x);
+            first = a + dir * x + side * h;
+            second = a + dir * x - side * h;
+        }
+
+        /// <summary>Distance from a point outside the crescent (outer circle minus inner circle) to its edge, round at the tips.</summary>
+        private static float CrescentDistance(Vector2 p, Vector2 outer, float outerR, Vector2 inner, float innerR, Vector2 tipA, Vector2 tipB)
+        {
+            float d = Mathf.Min((p - tipA).magnitude, (p - tipB).magnitude);
+            var onOuter = outer + (p - outer).normalized * outerR;
+            if ((onOuter - inner).magnitude >= innerR) d = Mathf.Min(d, (p - onOuter).magnitude);
+            var onInner = inner + (p - inner).normalized * innerR;
+            if ((onInner - outer).magnitude <= outerR) d = Mathf.Min(d, (p - onInner).magnitude);
+            return d;
+        }
 
         private static Sprite MakeCard()
         {

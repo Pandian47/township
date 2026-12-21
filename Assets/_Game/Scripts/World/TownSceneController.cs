@@ -65,6 +65,7 @@ namespace TownBuilder
         private float _saveDueAt = -1f;
 
         public Town Town => _town;
+        public IsoGrid Grid => grid;
         public Wallet Wallet => _wallet;
         public PlayerProgress Progress => _progress;
         public PlacementSystem Placement => placement;

@@ -68,7 +68,7 @@ namespace TownBuilder
 
         /// <summary>
         /// Optional hook asked when a placed building is tapped in Idle/Selected mode. Return true to consume the tap
-        /// (e.g. farming harvests a ready field instead of selecting it).
+        /// (e.g. a factory with finished products collects them instead of opening its window).
         /// </summary>
         public void AddTapInterceptor(Func<PlacedBuilding, bool> interceptor)
         {

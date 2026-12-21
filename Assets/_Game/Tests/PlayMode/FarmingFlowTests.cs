@@ -49,6 +49,71 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
+        public IEnumerator TappingAField_PicksThatField_NotTheOneInFront()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var town = scene.Town;
+            var size = new GridCoord(1, 1);
+            // Two fields one behind the other (the back one is one row further up the screen).
+            GridCoord front = default;
+            bool found = false;
+            for (int x = 0; x < 60 && !found; x++)
+            for (int y = 0; y < 60 && !found; y++)
+            {
+                var o = new GridCoord(x, y);
+                if (town.CanPlace(o, size) == PlacementResult.Valid && town.CanPlace(new GridCoord(x + 1, y + 1), size) == PlacementResult.Valid)
+                {
+                    front = o;
+                    found = true;
+                }
+            }
+
+            Assert.IsTrue(found, "room for two fields");
+            Assert.AreEqual(PlacementResult.Valid, town.TryAdd("front", "field", front, size, out _));
+            Assert.AreEqual(PlacementResult.Valid, town.TryAdd("back", "field", new GridCoord(front.X + 1, front.Y + 1), size, out _));
+            yield return null;
+
+            foreach (var (id, origin) in new[] { ("front", front), ("back", new GridCoord(front.X + 1, front.Y + 1)) })
+            {
+                var centre = (Vector2)scene.Grid.CellCenterWorld(origin);
+                var cam = Camera.main;
+                // The middle of the field, and points near its front and back corners.
+                foreach (float dy in new[] { 0f, -0.15f, 0.15f })
+                {
+                    var screen = (Vector2)cam.WorldToScreenPoint(new Vector3(centre.x, centre.y + dy, 0f));
+                    Assert.IsTrue(scene.Placement.TryPickBuildingAt(screen, out var picked), $"{id} {dy}");
+                    Assert.AreEqual(id, picked.InstanceId, $"a tap at {dy} from the middle of the {id} field picks it");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MovingAField_KeepsItsCropsOnTopOfTheSoil()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            GameRoot.Current.Context.Content.TryGetCrop("wheat", out var wheat);
+            var fieldId = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
+            Assert.AreEqual(PlantResult.Planted, scene.Farming.Plant(fieldId, wheat));
+            yield return null;
+            var view = Object.FindObjectsByType<BuildingView>().First(v => v.InstanceId == fieldId);
+            var crop = view.transform.Find("Crop").GetComponent<SpriteRenderer>();
+            Assert.AreEqual(view.SpriteRenderer.sortingOrder, crop.sortingOrder);
+
+            scene.Placement.SelectBuilding(fieldId);
+            Assert.IsTrue(scene.Placement.BeginMoveSelected());
+            yield return null;
+            Assert.Greater(view.SpriteRenderer.sortingOrder, 0, "the carried field is drawn in front of everything");
+            Assert.AreEqual(view.SpriteRenderer.sortingOrder, crop.sortingOrder, "its crops are lifted with it, still in front of the soil");
+
+            scene.Placement.Cancel();
+            yield return new WaitForSecondsRealtime(1f); // put down
+            Assert.AreEqual(0, view.SpriteRenderer.sortingOrder);
+            Assert.AreEqual(0, crop.sortingOrder, "back down, the crops go back down too");
+        }
+
+        [UnityTest]
         public IEnumerator PlantGrowHarvest_FillsBarn_GivesXp_AndSurvivesRestart()
         {
             yield return LoadTown();

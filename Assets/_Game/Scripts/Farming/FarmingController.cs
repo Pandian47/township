@@ -14,6 +14,13 @@ namespace TownBuilder
         NotEnoughCoins,
     }
 
+    public enum HarvestResult
+    {
+        Harvested,
+        NotReady,
+        BarnFull,
+    }
+
     /// <summary>
     /// Farming in the Town scene: plant / grow / harvest on field buildings, fruit trees that regrow by themselves,
     /// crop sprites on top of fields (for trees: the whole tree with its fruit, in place of the plain tree sprite). Rules live in <see cref="FarmPlots"/> and <see cref="Inventory"/>;
@@ -24,12 +31,12 @@ namespace TownBuilder
         public const float CropSortOffset = 0.001f;
 
         [SerializeField] private TownBuildingController buildings;
-        [SerializeField] private PlacementSystem placement;
-        [Tooltip("Material for crop sprites (TownBuilder/SpriteSway: plants move in the wind). Empty = default sprite material.")]
+        [Tooltip("Material for crop sprites (TownBuilder/SpriteSway: full-grown plants move in the wind). Empty = default sprite material.")]
         [SerializeField] private Material cropMaterial;
         [Tooltip("How often growing crops refresh their sprite (seconds).")]
         [SerializeField] private float visualRefreshInterval = 0.25f;
 
+        private Material _stillMaterial;
         private readonly Dictionary<string, SpriteRenderer> _cropRenderers = new Dictionary<string, SpriteRenderer>();
         private Town _town;
         private FarmPlots _plots;
@@ -71,7 +78,6 @@ namespace TownBuilder
             _town.BuildingAdded += OnBuildingAdded;
             _town.BuildingRemoved += OnBuildingRemoved;
             _plots.PlotChanged += RefreshPlot;
-            placement.AddTapInterceptor(OnBuildingTapped);
 
             foreach (var b in _town.Buildings) OnBuildingAdded(b);
         }
@@ -128,21 +134,24 @@ namespace TownBuilder
         }
 
         /// <summary>Harvests a ready field into the barn and grants XP. False if not ready or the barn is full.</summary>
-        public bool TryHarvest(string plotId)
+        public bool TryHarvest(string plotId) => Harvest(plotId) == HarvestResult.Harvested;
+
+        /// <summary>Same as <see cref="TryHarvest"/>, and says why nothing was harvested.</summary>
+        public HarvestResult Harvest(string plotId)
         {
-            if (!_plots.TryGetCrop(plotId, out var state) || !state.IsReady(NowUnixMs)) return false;
+            if (!_plots.TryGetCrop(plotId, out var state) || !state.IsReady(NowUnixMs)) return HarvestResult.NotReady;
             if (!_content.TryGetCrop(state.CropId, out var crop))
             {
                 // Crop removed from the game: clear the field rather than leaving it stuck.
                 _plots.Clear(plotId);
-                return false;
+                return HarvestResult.NotReady;
             }
 
             if (!_inventory.CanAdd(crop.HarvestYield))
             {
                 Notification?.Invoke($"Barn is full ({_inventory.Total}/{_inventory.Capacity}). Sell items or expand the barn.");
                 Failed?.Invoke();
-                return false;
+                return HarvestResult.BarnFull;
             }
 
             if (IsTree(plotId, out _)) _plots.TryHarvestAndRegrow(plotId, NowUnixMs);
@@ -153,7 +162,7 @@ namespace TownBuilder
             Harvested?.Invoke(plotId);
             Rewarded?.Invoke(new WorldReward(plotId, new[] { new ItemGain(crop, crop.HarvestYield) }, crop.HarvestXp));
             Modified?.Invoke();
-            return true;
+            return HarvestResult.Harvested;
         }
 
         /// <summary>Gems to finish this crop now (0 when nothing is growing).</summary>
@@ -182,6 +191,26 @@ namespace TownBuilder
             return true;
         }
 
+        /// <summary>
+        /// Developer mode: puts this crop on the field at one of its growth levels (0 = just planted, last = ripe), free and at any
+        /// player level. Whatever grew there before is replaced. On a tree only the level changes.
+        /// </summary>
+        public bool DevShowLevel(string plotId, CropDefinition crop, int level)
+        {
+            if (!DevTools.Enabled || crop == null) return false;
+            if (IsTree(plotId, out var tree)) crop = tree.Fruit;
+            else if (!IsField(plotId, out _)) return false;
+            if (!_plots.TryGetCrop(plotId, out var state) || state.CropId != crop.Id)
+            {
+                _plots.Clear(plotId);
+                _plots.TryPlant(plotId, crop.Id, crop.GrowDurationMs, NowUnixMs);
+            }
+
+            _plots.JumpTo(plotId, crop.LevelStart(level), NowUnixMs);
+            Modified?.Invoke();
+            return true;
+        }
+
         // ------------------------------------------------------------------ Internals
 
         /// <summary>Starts a fruit tree growing if nothing grows on it yet (new tree, or an old save). True if it changed.</summary>
@@ -189,15 +218,6 @@ namespace TownBuilder
         {
             if (!IsTree(instanceId, out var def) || _plots.TryGetCrop(instanceId, out _)) return false;
             return _plots.TryPlant(instanceId, def.Fruit.Id, def.Fruit.GrowDurationMs, NowUnixMs);
-        }
-
-        /// <summary>Tap on a ready field or tree harvests it directly (no selection), the fastest farming flow.</summary>
-        private bool OnBuildingTapped(PlacedBuilding building)
-        {
-            if (!IsGrowingSpot(building.InstanceId, out _)) return false;
-            if (_plots.GetStage(building.InstanceId, NowUnixMs) != PlotStage.Ready) return false;
-            TryHarvest(building.InstanceId);
-            return true;
         }
 
         private void Update()
@@ -226,8 +246,15 @@ namespace TownBuilder
 
             if (_plots.TryGetCrop(plotId, out var state) && _content.TryGetCrop(state.CropId, out var crop))
             {
-                renderer.sprite = crop.SpriteForProgress(state.Progress(NowUnixMs));
+                float progress = state.Progress(NowUnixMs);
+                renderer.sprite = crop.SpriteForProgress(progress);
                 renderer.enabled = renderer.sprite != null;
+                // Only full-grown field crops sway in the wind; young ones and whole trees stay still.
+                if (cropMaterial != null && !IsTree(plotId, out _))
+                {
+                    var material = crop.SwaysAt(progress) ? cropMaterial : _stillMaterial;
+                    if (renderer.sharedMaterial != material) renderer.sharedMaterial = material;
+                }
             }
             else
             {
@@ -251,12 +278,13 @@ namespace TownBuilder
 
             var go = new GameObject("Crop");
             go.transform.SetParent(view.transform, false);
-            go.transform.localPosition = new Vector3(0f, -CropSortOffset, 0f);
+            // The crop pictures are drawn on the field picture, which is drawn FieldSoilDrop lower than its pivot: they follow it.
+            float drop = IsField(plotId, out _) ? ArtConventions.FieldSoilDrop : 0f;
+            go.transform.localPosition = new Vector3(0f, -CropSortOffset - drop, 0f);
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sortingLayerName = SortingLayers.Objects;
             renderer.spriteSortPoint = SpriteSortPoint.Pivot;
-            // Field crops sway in the wind; whole trees stay still (like the decoration trees).
-            if (cropMaterial != null && !IsTree(plotId, out _)) renderer.sharedMaterial = cropMaterial;
+            if (_stillMaterial == null) _stillMaterial = renderer.sharedMaterial; // the default sprite material
             renderer.enabled = false;
             _cropRenderers[plotId] = renderer;
             return renderer;

@@ -103,6 +103,18 @@ namespace TownBuilder.Domain
             return true;
         }
 
+        /// <summary>Developer mode: moves the planting time so the crop is at least this far grown (0..1) right now, and goes on growing from there.</summary>
+        public bool JumpTo(string plotId, float progress, long nowUnixMs)
+        {
+            if (!TryGetCrop(plotId, out var crop)) return false;
+            long elapsed = progress >= 1f ? crop.GrowDurationMs
+                : progress <= 0f ? 0
+                : Math.Min(crop.GrowDurationMs - 1, (long)Math.Ceiling(progress * (double)crop.GrowDurationMs) + 20); // 20 ms: safely past the start
+            crop.PlantedAtUnixMs = nowUnixMs - Math.Max(0, elapsed);
+            PlotChanged?.Invoke(plotId);
+            return true;
+        }
+
         /// <summary>Called when the field is removed; the crop is lost.</summary>
         public bool Clear(string plotId)
         {

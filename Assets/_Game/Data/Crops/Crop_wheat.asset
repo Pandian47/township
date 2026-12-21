@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.CropDefinition
   id: wheat
   displayName: Wheat
+  icon: {fileID: 21300000, guid: d9321515205c449b99e4adc220828f55, type: 3}
   sellPrice: 2
-  icon: {fileID: 21300000, guid: 5d5ee84d12d62074ea20f564d8dae672, type: 3}
   growthStages:
   - {fileID: 21300000, guid: 533dc91fcc902cb4191cc7fed83ddcba, type: 3}
   - {fileID: 21300000, guid: 1809beb1ad1e9c949aa23d9ab394f025, type: 3}
   - {fileID: 21300000, guid: ffc45505d52c51041ad5ae0c5b00f93e, type: 3}
-  - {fileID: 21300000, guid: 5d5ee84d12d62074ea20f564d8dae672, type: 3}
+  - {fileID: 21300000, guid: 00920a87da7c43248bd92a932ae21b5c, type: 2}
+  - {fileID: 21300000, guid: ff299ba52078ca642a2be57dc5003d2b, type: 2}
   growSeconds: 120
+  nearlyRipeSeconds: 30
+  swaysWhenGrown: 1
   harvestYield: 2
   seedCoinCost: 0
   harvestXp: 1
   unlockLevel: 1
+  growsOnTree: 0
