@@ -45,7 +45,10 @@ namespace TownBuilder.Tests
             Assert.GreaterOrEqual(fields, 1, "New towns should start with fields");
             Assert.IsTrue(content.TryGetBuilding("barn", out var barn));
             Assert.AreEqual(1, scene.Town.CountOf("barn"), "every town starts with its Barn");
+            Assert.IsTrue(content.TryGetBuilding("silo", out var silo));
+            Assert.AreEqual(1, scene.Town.CountOf("silo"), "v0.45.54: and its Silo");
             Assert.AreEqual(content.BaseStorageCapacity + barn.StorageCapacityBonus, scene.Inventory.Capacity, "the Barn capacity counts from the start");
+            Assert.AreEqual(content.BaseSiloCapacity + silo.StorageCapacityBonus, scene.Inventory.SiloCapacity, "v0.45.55: so does the Silo's");
         }
 
         [UnityTest]
@@ -159,14 +162,14 @@ namespace TownBuilder.Tests
             GameRoot.Current.Context.Content.TryGetCrop("wheat", out var wheat);
             var fieldId = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
 
-            scene.Inventory.TryAdd("corn", scene.Inventory.FreeSpace); // fill the barn
+            scene.Inventory.TryAdd("corn", scene.Inventory.SiloFreeSpace); // fill the silo (v0.45.55: crops are kept there)
             scene.Farming.Plant(fieldId, wheat);
             Assert.IsTrue(scene.Farming.FinishNow(fieldId));
 
             string message = null;
             scene.Farming.Notification += m => message = m;
             Assert.IsFalse(scene.Farming.TryHarvest(fieldId));
-            StringAssert.Contains("Barn is full", message);
+            StringAssert.Contains("Silo is full", message);
             Assert.AreEqual(PlotStage.Ready, scene.Farming.GetStage(fieldId));
         }
 
@@ -245,7 +248,7 @@ namespace TownBuilder.Tests
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
-            scene.Inventory.TryAdd("corn", 5);
+            scene.Inventory.TryAdd("bread", 5);
             Assert.IsNull(GameObject.Find("BarnButton"), "there is no Barn button in the bottom bar any more");
 
             var panel = Object.FindAnyObjectByType<BarnPanel>();
@@ -255,8 +258,8 @@ namespace TownBuilder.Tests
             yield return null;
             Assert.IsTrue(panel.IsOpen, "tapping the Barn building opens the Barn window");
 
-            var item = panel.VisibleItems.FirstOrDefault(v => v.ItemId == "corn");
-            Assert.NotNull(item, "the Barn shows a picture and an amount for corn");
+            var item = panel.VisibleItems.FirstOrDefault(v => v.ItemId == "bread");
+            Assert.NotNull(item, "the Barn shows a picture and an amount for bread");
             Assert.AreEqual("5", item.AmountLabel);
             Assert.IsNotNull(item.Icon, "with the item picture");
             StringAssert.Contains(scene.Inventory.Total.ToString(), panel.CapacityLabel);
@@ -266,19 +269,19 @@ namespace TownBuilder.Tests
             Assert.IsFalse(panel.IsDetailOpen);
             item.Tap();
             Assert.IsTrue(panel.IsDetailOpen);
-            StringAssert.Contains("Corn", panel.DetailText);
+            StringAssert.Contains("Bread", panel.DetailText);
             StringAssert.Contains("x5", panel.DetailText);
             long coins = scene.Wallet.Coins;
             panel.ClickSellOne();
-            Assert.AreEqual(4, scene.Inventory.Count("corn"));
+            Assert.AreEqual(4, scene.Inventory.Count("bread"));
             StringAssert.Contains("x4", panel.DetailText, "the card follows the stock");
             Assert.Greater(scene.Wallet.Coins, coins);
             panel.ClickSellAll();
-            Assert.AreEqual(0, scene.Inventory.Count("corn"));
+            Assert.AreEqual(0, scene.Inventory.Count("bread"));
             Assert.IsFalse(panel.IsDetailOpen, "the card closes when the last one is sold");
-            Assert.IsNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "corn"), "and the item leaves the grid");
-            scene.Inventory.TryAdd("corn", 5);
-            panel.VisibleItems.First(v => v.ItemId == "corn").Tap();
+            Assert.IsNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "bread"), "and the item leaves the grid");
+            scene.Inventory.TryAdd("bread", 5);
+            panel.VisibleItems.First(v => v.ItemId == "bread").Tap();
             Assert.IsTrue(panel.IsDetailOpen);
             panel.CloseDetail();
             Assert.IsTrue(panel.IsOpen, "closing the card leaves the window open");
@@ -293,6 +296,41 @@ namespace TownBuilder.Tests
             yield return null;
             Assert.IsTrue(panel.IsOpen);
             Assert.AreEqual(PlacementSystem.Mode.Idle, scene.Placement.CurrentMode);
+            panel.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator TappingTheSilo_OpensTheSiloWindow_WithCropsOnly()
+        {
+            // v0.45.55 (owner's design): field crops are kept in the silo, goods in the barn.
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            int siloBefore = scene.Inventory.SiloTotal, barnBefore = scene.Inventory.Total;
+            scene.Inventory.TryAdd("wheat", 4);
+            scene.Inventory.TryAdd("bread", 3);
+            Assert.AreEqual(siloBefore + 4, scene.Inventory.SiloTotal, "wheat goes in the silo");
+            Assert.AreEqual(barnBefore + 3, scene.Inventory.Total, "bread goes in the barn");
+
+            var panel = Object.FindAnyObjectByType<BarnPanel>();
+            string siloId = scene.Town.Buildings.Single(b => b.DefinitionId == "silo").InstanceId;
+            scene.Placement.SelectBuilding(siloId);
+            yield return null;
+            Assert.IsTrue(panel.IsOpen && panel.IsSilo, "tapping the Silo opens the Silo window");
+            Assert.AreEqual("Silo", panel.Title);
+            Assert.NotNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "wheat"));
+            Assert.IsNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "bread"), "goods are not in the silo");
+            StringAssert.Contains($"{scene.Inventory.SiloTotal}/", panel.CapacityLabel);
+            StringAssert.Contains(scene.Inventory.SiloCapacity.ToString(), panel.CapacityLabel);
+            panel.Close();
+            yield return null;
+
+            string barnId = scene.Town.Buildings.Single(b => b.DefinitionId == "barn").InstanceId;
+            scene.Placement.SelectBuilding(barnId);
+            yield return null;
+            Assert.IsTrue(panel.IsOpen && !panel.IsSilo);
+            Assert.AreEqual("Barn", panel.Title);
+            Assert.NotNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "bread"));
+            Assert.IsNull(panel.VisibleItems.FirstOrDefault(v => v.ItemId == "wheat"), "crops are not in the barn");
             panel.Close();
         }
 

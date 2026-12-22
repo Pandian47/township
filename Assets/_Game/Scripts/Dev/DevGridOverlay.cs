@@ -7,7 +7,8 @@ namespace TownBuilder
     /// <summary>
     /// Developer mode (v0.45.49): shows the map's boxes. Thin lines = grid cells, thick orange lines = land plots (both on the
     /// ground), purple = the cells each building stands on (drawn over the building, so its size can be counted).
-    /// Built in code, switched by <see cref="DevPanel"/>, off when the town opens.
+    /// Built in code, switched by <see cref="DevPanel"/>, off when the town opens. v0.45.53: the three kinds of lines are switched
+    /// one by one (Cells, Land, Buildings).
     /// </summary>
     public sealed class DevGridOverlay : MonoBehaviour
     {
@@ -26,10 +27,16 @@ namespace TownBuilder
         private Town _town;
         private LandPlots _land;
         private Material _material;
-        private Mesh _ground;
+        private Mesh _cells;
+        private Mesh _plots;
         private Mesh _footprints;
 
+        /// <summary>Any of the lines is shown.</summary>
         public bool IsShown => gameObject.activeSelf;
+
+        public bool ShowsCells => IsShown && _cells != null && Layer(_cells).activeSelf;
+        public bool ShowsLand => IsShown && _plots != null && Layer(_plots).activeSelf;
+        public bool ShowsBuildings => IsShown && _footprints != null && Layer(_footprints).activeSelf;
 
         public static DevGridOverlay Create(IsoGrid grid, Town town, LandPlots land)
         {
@@ -38,7 +45,8 @@ namespace TownBuilder
             overlay._town = town;
             overlay._land = land;
             overlay._material = new Material(Shader.Find("Sprites/Default"));
-            overlay._ground = overlay.AddLayer("Ground", SortingLayers.GroundOverlay);
+            overlay._cells = overlay.AddLayer("Cells", SortingLayers.GroundOverlay);
+            overlay._plots = overlay.AddLayer("Plots", SortingLayers.GroundOverlay);
             overlay._footprints = overlay.AddLayer("Footprints", SortingLayers.Effects);
             overlay.BuildGround();
             town.BuildingAdded += overlay.OnTownChanged;
@@ -48,15 +56,24 @@ namespace TownBuilder
             return overlay;
         }
 
-        public void SetShown(bool shown)
+        /// <summary>All three kinds of lines on or off.</summary>
+        public void SetShown(bool shown) => SetLayers(shown, shown, shown);
+
+        /// <summary>Grid cells, land plots and building boxes, each on or off.</summary>
+        public void SetLayers(bool cells, bool land, bool buildings)
         {
-            gameObject.SetActive(shown);
-            if (shown) BuildFootprints();
+            Layer(_cells).SetActive(cells);
+            Layer(_plots).SetActive(land);
+            Layer(_footprints).SetActive(buildings);
+            gameObject.SetActive(cells || land || buildings);
+            if (buildings) BuildFootprints();
         }
+
+        private GameObject Layer(Mesh mesh) => transform.Find(mesh.name.Substring("DevGrid".Length)).gameObject;
 
         private void OnTownChanged(PlacedBuilding building)
         {
-            if (IsShown) BuildFootprints();
+            if (ShowsBuildings) BuildFootprints();
         }
 
         private void OnDestroy()
@@ -69,7 +86,8 @@ namespace TownBuilder
             }
 
             Destroy(_material);
-            Destroy(_ground);
+            Destroy(_cells);
+            Destroy(_plots);
             Destroy(_footprints);
         }
 
@@ -79,8 +97,9 @@ namespace TownBuilder
         {
             var b = _grid.Bounds;
             Lines(b, 1, CellLine, CellColor);
+            Fill(_cells);
             Lines(b, Mathf.Max(1, _land.PlotSize), PlotLine, PlotColor);
-            Fill(_ground);
+            Fill(_plots);
         }
 
         private void BuildFootprints()

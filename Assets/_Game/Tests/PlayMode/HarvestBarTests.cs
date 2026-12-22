@@ -111,9 +111,9 @@ namespace TownBuilder.Tests
             yield return null;
             Ripen(first);
             Ripen(second);
-            _scene.Inventory.TryAdd("corn", _scene.Inventory.FreeSpace);
+            _scene.Inventory.TryAdd("corn", _scene.Inventory.SiloFreeSpace); // v0.45.55: crops fill the silo
             int messages = 0;
-            _scene.Farming.Notification += m => { if (m.Contains("Barn is full")) messages++; };
+            _scene.Farming.Notification += m => { if (m.Contains("Silo is full")) messages++; };
 
             _scene.Placement.SelectBuilding(first);
             yield return null;

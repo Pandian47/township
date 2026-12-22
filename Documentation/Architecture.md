@@ -918,9 +918,20 @@ daily reward again);
 with `TOWNBUILDER_DEVTOOLS`, which `BuildTools.BuildApk` passes (`extraScriptingDefines`). `BuildAab` does not, so the
 Google Play bundle has no DEV button. With a field or tree selected the button opens `DevLevelBar` (v0.45.45): pick a crop and a
 growth level, and the field shows it at once (`FarmingController.DevShowLevel` → `FarmPlots.JumpTo`). "Show grid lines" (`DevGridOverlay`,
-v0.45.49) draws every cell, land plot and building footprint. Shortcuts use the normal systems (rewards, events, saving).
+v0.45.49) draws every cell, land plot and building footprint. v0.45.53: the panel is the "DEV toolbox" (owner's Design B): a
+wooden board with ten tiles, three grid-line switches (Cells, Land, Buildings: `DevGridOverlay.SetLayers`) and a New town button
+that must be held for 1.5 s (`DevHoldButton`). Built by `SceneBuilder.BuildDevPanel`; art in `Art/UI/Dev`, drawn by
+`Tools/ui/dev_toolbox_art.py`. Shortcuts use the normal systems (rewards, events, saving).
 
 ## 7. Save system
+
+* v0.45.54: save schema v3. The Silo is a default building like the Barn (one per town, not in the shop, can't be removed); its
+  guide task is gone. `DefaultSilo` keeps the first silo of an older save and turns each extra one into `player.keptSiloStorage`
+  (30 each). Towns without one get it added on load.
+* v0.45.55: two stores. `Inventory` keeps field crops (`GameContent.IsSiloItem`: crops that don't grow on trees) in the silo and
+  everything else in the barn, each with its own space (`Capacity`/`Total` = barn, `SiloCapacity`/`SiloTotal` = silo;
+  `CanAdd(itemId, n)` checks the right one). Silo space = `baseSiloCapacity` + the Silo building's bonus (`BuildingDefinition.isSilo`)
+  + `keptSiloStorage`. Tapping the Silo opens `BarnPanel` as the Silo window (`Open(silo: true)`). The save format is unchanged.
 
 * `JsonSaveStore` writes `town.json.tmp`, flushes it to disk, then `File.Replace`s it over `town.json`, keeping the old file as `town.json.bak`.
 * On load, if `town.json` is unreadable it falls back to `.bak` (`LoadStatus.LoadedFromBackup`).

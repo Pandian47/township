@@ -147,9 +147,11 @@ namespace TownBuilder
                 return HarvestResult.NotReady;
             }
 
-            if (!_inventory.CanAdd(crop.HarvestYield))
+            if (!_inventory.CanAdd(crop.Id, crop.HarvestYield))
             {
-                Notification?.Invoke($"Barn is full ({_inventory.Total}/{_inventory.Capacity}). Sell items or expand the barn.");
+                Notification?.Invoke(_inventory.InSilo(crop.Id)
+                    ? $"Silo is full ({_inventory.SiloTotal}/{_inventory.SiloCapacity}). Sell or use some crops."
+                    : $"Barn is full ({_inventory.Total}/{_inventory.Capacity}). Sell items or expand the barn.");
                 Failed?.Invoke();
                 return HarvestResult.BarnFull;
             }

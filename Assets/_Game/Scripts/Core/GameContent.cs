@@ -26,8 +26,10 @@ namespace TownBuilder
         [SerializeField] private List<StarterBuilding> starterBuildings = new List<StarterBuilding>();
 
         [Header("Storage")]
-        [Tooltip("Barn capacity before any storage buildings (Barn, Silo...) add their bonus.")]
+        [Tooltip("Barn capacity before any storage buildings (Barn, Silo) add their bonus.")]
         [SerializeField, Min(0)] private int baseStorageCapacity = 50;
+        [Tooltip("v0.45.55: silo space (field crops) before the Silo building adds its bonus.")]
+        [SerializeField, Min(0)] private int baseSiloCapacity = 50;
         [Tooltip("Capacity added by each paid barn expansion.")]
         [SerializeField, Min(1)] private int storageExpansionCapacity = 25;
         [Tooltip("Coins for the first expansion; expansion N costs N x this.")]
@@ -294,6 +296,10 @@ namespace TownBuilder
         public long StartingCoins => startingCoins < 0 ? 0 : startingCoins;
         public long StartingGems => startingGems < 0 ? 0 : startingGems;
         public int BaseStorageCapacity => baseStorageCapacity;
+        public int BaseSiloCapacity => baseSiloCapacity;
+
+        /// <summary>v0.45.55: field crops (wheat, corn, soybean, sugarcane...) are kept in the silo; fruit and everything else in the barn.</summary>
+        public bool IsSiloItem(string itemId) => TryGetCrop(itemId, out var crop) && !crop.GrowsOnTree;
         public int StorageExpansionCapacity => storageExpansionCapacity;
         public int StorageExpansionBaseCost => storageExpansionBaseCost;
         public int StorageExpansionMaxLevel => storageExpansionMaxLevel;

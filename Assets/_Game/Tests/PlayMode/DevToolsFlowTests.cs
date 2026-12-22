@@ -128,27 +128,36 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator GridButton_ShowsAndHidesTheBoxes()
+        public IEnumerator GridSwitches_ShowEachKindOfLine()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             var panel = Object.FindAnyObjectByType<DevPanel>();
             var window = panel.transform.Find("Root").gameObject;
-            var button = panel.transform.Find("Root/Window/DevGridButton").GetComponent<UnityEngine.UI.Button>();
-            var label = button.GetComponentInChildren<TMPro.TMP_Text>(true);
+            UnityEngine.UI.Button Switch(string name) => panel.transform.Find("Root/Window/Bottom/" + name).GetComponent<UnityEngine.UI.Button>();
+            var cells = Switch("GridCellsButton");
+            var land = Switch("GridLandButton");
+            var buildings = Switch("GridBuildingsButton");
             Assert.IsFalse(panel.GridLines.IsShown, "off when the town opens");
-            Assert.AreEqual("Show grid lines", label.text);
 
             panel.transform.Find("DevButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
-            var rect = (RectTransform)window.transform.Find("Window");
-            foreach (RectTransform row in rect)
-                if (row.gameObject.activeSelf) Assert.GreaterOrEqual(row.localPosition.y + row.rect.yMin, rect.rect.yMin, row.name + " fits in the window");
+            // Everything in the toolbox fits on the board.
+            var board = (RectTransform)window.transform.Find("Window");
+            foreach (var part in new[] { "Tiles", "Bottom" })
+            {
+                var r = (RectTransform)board.Find(part);
+                Assert.GreaterOrEqual(r.localPosition.y + r.rect.yMin, board.rect.yMin, part + " fits on the board");
+                Assert.LessOrEqual(r.rect.width, board.rect.width, part + " fits across the board");
+            }
 
-            button.onClick.Invoke();
-            Assert.IsTrue(panel.GridLines.IsShown);
-            Assert.IsFalse(window.activeSelf, "the panel closes so the map can be seen");
-            Assert.AreEqual("Hide grid lines", label.text);
+            Assert.AreEqual(10, board.Find("Tiles").childCount, "ten tiles");
+
+            buildings.onClick.Invoke();
+            Assert.IsTrue(panel.GridLines.ShowsBuildings);
+            Assert.IsFalse(panel.GridLines.ShowsCells);
+            Assert.IsFalse(panel.GridLines.ShowsLand);
+            Assert.IsTrue(window.activeSelf, "the toolbox stays open, so other lines can be switched");
 
             // The purple boxes cover exactly the cells of the buildings, and follow a change in the town.
             var footprints = panel.GridLines.transform.Find("Footprints").GetComponent<MeshFilter>().sharedMesh;
@@ -158,13 +167,17 @@ namespace TownBuilder.Tests
             scene.Town.Remove(field);
             Assert.AreEqual(Expected(), footprints.vertexCount);
 
-            button.onClick.Invoke();
-            Assert.IsFalse(panel.GridLines.IsShown);
-            Assert.AreEqual("Show grid lines", label.text);
+            cells.onClick.Invoke();
+            land.onClick.Invoke();
+            Assert.IsTrue(panel.GridLines.ShowsCells && panel.GridLines.ShowsLand && panel.GridLines.ShowsBuildings);
+            buildings.onClick.Invoke();
+            cells.onClick.Invoke();
+            land.onClick.Invoke();
+            Assert.IsFalse(panel.GridLines.IsShown, "all three off: no lines");
         }
 
         [UnityTest]
-        public IEnumerator DevNewTown_AsksFirst_ThenReplacesTheTown()
+        public IEnumerator DevNewTown_MustBeHeld_ThenReplacesTheTown()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
@@ -172,13 +185,17 @@ namespace TownBuilder.Tests
             DevTools.AddCurrency(scene);
             Assert.AreNotEqual(content.StartingCoins, scene.Wallet.Coins);
 
-            // The DEV panel's New town button asks first.
-            var newTown = GameObject.Find("DevPanel").transform.Find("Root/Window/DevNewTownButton").GetComponent<UnityEngine.UI.Button>();
-            newTown.onClick.Invoke();
-            var dialog = scene.Hud.Confirm;
-            Assert.IsTrue(dialog.IsOpen);
-            Assert.AreEqual(DevPanel.NewTownQuestion, dialog.Message);
-            dialog.ConfirmButton.onClick.Invoke();
+            // A quick tap does nothing; held long enough, the town is replaced.
+            var newTown = GameObject.Find("DevPanel").transform.Find("Root/Window/Bottom/DevNewTownButton").GetComponent<DevHoldButton>();
+            newTown.Press();
+            newTown.Step(DevHoldButton.HoldSeconds * 0.5f);
+            newTown.Release();
+            yield return null;
+            Assert.AreSame(scene, Object.FindAnyObjectByType<TownSceneController>(), "a tap keeps the town");
+            Assert.AreNotEqual(content.StartingCoins, scene.Wallet.Coins);
+
+            newTown.Press();
+            newTown.Step(DevHoldButton.HoldSeconds + 0.01f);
 
             float end = Time.realtimeSinceStartup + 5f;
             TownSceneController fresh = null;

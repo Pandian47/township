@@ -10,10 +10,13 @@ namespace TownBuilder
     /// Barn window (v0.42.0): a scrolling grid of every stored item (picture + amount, the most plentiful first), the capacity in the
     /// bottom bar with the Upgrade button, and a small sell card that opens when an item is tapped (Sell 1 / Sell all).
     /// Item cells are cloned from a hidden template and rebuilt whenever the inventory changes while open.
+    /// v0.45.55: the same window is the Silo window (title "Silo", field crops only, silo space, no Upgrade button) when opened
+    /// with <c>Open(silo: true)</c> (tapping the Silo); the Barn window then shows everything else.
     /// </summary>
     public sealed class BarnPanel : MonoBehaviour
     {
         [SerializeField] private GameObject panelRoot;
+        [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text capacityText;
         [SerializeField] private TMP_Text upgradeNote;
         [SerializeField] private ScrollRect scroll;
@@ -38,6 +41,11 @@ namespace TownBuilder
         private StorageService _storage;
         private GameContent _content;
         private string _detailItemId;
+        private bool _silo;
+
+        /// <summary>Open as the Silo window (field crops).</summary>
+        public bool IsSilo => _silo;
+        public string Title => titleText != null ? titleText.text : "";
 
         public bool IsOpen => panelRoot.activeSelf;
 
@@ -54,6 +62,7 @@ namespace TownBuilder
             _storage = storage;
             _content = content;
             itemTemplate.gameObject.SetActive(false);
+            if (titleText == null) titleText = transform.Find("Root/Window/Title/Text")?.GetComponent<TMP_Text>();
             expandButton.onClick.AddListener(() => _storage.TryExpand());
             closeButton.onClick.AddListener(Close);
             detailBackdrop.onClick.AddListener(CloseDetail);
@@ -70,8 +79,12 @@ namespace TownBuilder
             if (_storage != null) _storage.Inventory.Changed -= OnInventoryChanged;
         }
 
-        public void Open()
+        public void Open(bool silo = false)
         {
+            _silo = silo;
+            if (titleText != null) titleText.text = silo ? "Silo" : "Barn";
+            if (emptyText != null)
+                emptyText.text = silo ? "Your silo is empty.\nHarvest crops to fill it." : "Your barn is empty.\nMake goods to fill it.";
             panelRoot.SetActive(true);
             _detailItemId = null;
             detailRoot.SetActive(false);
@@ -120,10 +133,12 @@ namespace TownBuilder
         private void Rebuild()
         {
             var inventory = _storage.Inventory;
-            capacityText.text = $"Capacity: {inventory.Total}/<color=#7AC52A>{inventory.Capacity}</color>";
+            capacityText.text = _silo
+                ? $"Capacity: {inventory.SiloTotal}/<color=#7AC52A>{inventory.SiloCapacity}</color>"
+                : $"Capacity: {inventory.Total}/<color=#7AC52A>{inventory.Capacity}</color>";
 
             var entries = inventory.Items
-                .Where(p => p.Value > 0)
+                .Where(p => p.Value > 0 && inventory.InSilo(p.Key) == _silo)
                 .OrderByDescending(p => p.Value)
                 .ThenBy(p => _content.ItemName(p.Key))
                 .ToList();
@@ -148,7 +163,10 @@ namespace TownBuilder
             emptyText.gameObject.SetActive(entries.Count == 0);
 
             var upgrades = _storage.Upgrades;
-            if (upgrades.IsMaxed)
+            expandButton.gameObject.SetActive(!_silo);
+            if (_silo)
+                upgradeNote.text = "Field crops are kept here";
+            else if (upgrades.IsMaxed)
             {
                 upgradeNote.text = "Fully upgraded";
                 expandButton.interactable = false;

@@ -58,8 +58,8 @@ namespace TownBuilder
                 .Where(id => !string.IsNullOrEmpty(id));
             foreach (var id in ids)
             {
-                int amount = System.Math.Min(each, scene.Inventory.FreeSpace);
-                if (amount <= 0) break;
+                int amount = System.Math.Min(each, scene.Inventory.FreeSpaceFor(id));
+                if (amount <= 0) continue;
                 scene.Inventory.TryAdd(id, amount);
             }
 

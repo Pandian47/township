@@ -4,7 +4,8 @@ using TownBuilder.Domain;
 namespace TownBuilder
 {
     /// <summary>
-    /// The barn: capacity (base + storage buildings + paid expansions), selling and expanding.
+    /// The barn and silo: barn space (base + Barn + paid expansions), silo space (base + Silo + space kept from extra silos, v0.45.55),
+    /// selling and expanding.
     /// Plain C#, owned by the Town scene; UI and farming use it through its methods and events.
     /// </summary>
     public sealed class StorageService : IDisposable
@@ -13,10 +14,12 @@ namespace TownBuilder
         private readonly Wallet _wallet;
         private readonly GameContent _content;
         private readonly Func<string, bool> _isBuilt;
+        private readonly int _keptSiloStorage;
 
         public StorageService(Town town, Inventory inventory, Wallet wallet, StorageUpgrades upgrades, GameContent content,
-            Func<string, bool> isBuilt = null)
+            Func<string, bool> isBuilt = null, int keptSiloStorage = 0)
         {
+            _keptSiloStorage = keptSiloStorage;
             _town = town;
             Inventory = inventory;
             _wallet = wallet;
@@ -91,13 +94,16 @@ namespace TownBuilder
 
         private void RecalculateCapacity()
         {
-            int capacity = _content.BaseStorageCapacity + Upgrades.BonusCapacity;
+            int barn = _content.BaseStorageCapacity + Upgrades.BonusCapacity;
+            int silo = _content.BaseSiloCapacity + _keptSiloStorage;
             foreach (var b in _town.Buildings)
             {
                 if (_isBuilt != null && !_isBuilt(b.InstanceId)) continue; // under construction: no bonus yet
-                if (_content.TryGetBuilding(b.DefinitionId, out var def)) capacity += def.StorageCapacityBonus;
+                if (!_content.TryGetBuilding(b.DefinitionId, out var def)) continue;
+                if (def.IsSilo) silo += def.StorageCapacityBonus;
+                else barn += def.StorageCapacityBonus;
             }
-            Inventory.SetCapacity(capacity);
+            Inventory.SetCapacities(barn, silo);
         }
     }
 }

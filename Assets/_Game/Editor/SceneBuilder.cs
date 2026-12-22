@@ -1583,7 +1583,7 @@ namespace TownBuilder.EditorTools
             frameImage.preserveAspect = true;
             frameImage.raycastTarget = false;
 
-            Label(At(window, "Title", 300f, 62f, 900f, 120f), "Text", "Barn", 84, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
+            var title = Label(At(window, "Title", 300f, 62f, 900f, 120f), "Text", "Barn", 84, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
 
             // Capacity (left of the Upgrade button, in the bottom slot) and the cost note under it.
             var capacity = Label(At(window, "Capacity", 280f, 936f, 600f, 52f), "Text", "Capacity: 0/0", 44, TextAnchor.MiddleCenter, brown, FontStyle.Bold);
@@ -1641,7 +1641,7 @@ namespace TownBuilder.EditorTools
 
             var panel = container.gameObject.AddComponent<BarnPanel>();
             Wire(panel, ("panelRoot", root.gameObject), ("capacityText", capacity), ("upgradeNote", note), ("scroll", scroll),
-                ("itemsParent", content), ("itemTemplate", itemView), ("emptyText", empty), ("expandButton", upgrade), ("closeButton", close),
+                ("itemsParent", content), ("itemTemplate", itemView), ("emptyText", empty), ("titleText", title), ("expandButton", upgrade), ("closeButton", close),
                 ("detailRoot", detail.gameObject), ("detailBackdrop", backdrop), ("detailClose", detailClose), ("detailIcon", detailIcon),
                 ("detailName", detailName), ("detailInfo", detailInfo), ("detailSellOne", sellOne), ("detailSellAll", sellAll),
                 ("detailSellAllLabel", sellAllLabel));
@@ -2000,33 +2000,125 @@ namespace TownBuilder.EditorTools
             openRect.anchorMin = openRect.anchorMax = openRect.pivot = new Vector2(0f, 0f);
             openRect.anchoredPosition = new Vector2(30, 30); // bottom-left corner: clear of every window's close button
 
+            // v0.45.53: the DEV toolbox (owner's pick, "Design B"): a wooden board with a green ribbon, ten big tiles, grid-line
+            // switches and a hold-to-use New town button. Art: Tools/ui/dev_toolbox_art.py.
+            const string dev = "Assets/_Game/Art/UI/Dev/";
+            const string ui = "Assets/_Game/Art/UI/";
+            Sprite Art(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            var brown = new Color(0.36f, 0.24f, 0.13f);
+
             var root = Stretch("Root", container);
             AddImage(root, Dim, rounded: false);
-            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640, 1050));
-            AddImage(window, PanelColor);
-            VColumn(window, 8, TextAnchor.UpperCenter, 20);
-            var title = Label(window, "Title", "Developer mode (test builds only)", 34, TextAnchor.MiddleCenter, Ink, FontStyle.Bold);
-            Prefer(title, 560, 60);
+            var window = MakeRect("Window", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -20), new Vector2(1040, 640));
+            var board = window.gameObject.AddComponent<Image>();
+            board.sprite = Art(dev + "PH_Dev_Board.png");
 
-            Button Row(string name, string label, Color color) => MakeButton(window, name, label, new Vector2(560, 68), color, 26);
-            var coins = Row("CoinsButton", "+10,000 coins  +100 gems", new Color(0.95f, 0.65f, 0.15f));
-            var levelUp = Row("LevelUpButton", "Level up (+1)", Blue);
-            var unlockAll = Row("UnlockAllButton", $"Unlock everything (level {DevTools.UnlockAllLevel})", Blue);
-            var fillBarn = Row("FillBarnButton", "Max barn + 10 of every item", new Color(0.62f, 0.38f, 0.25f));
-            var finish = Row("FinishTimersButton", "Finish all timers + call train/truck", Green);
-            var land = Row("UnlockLandButton", "Unlock all land", Green);
-            var dailyAgain = Row("DailyAgainButton", "Daily reward again", new Color(0.55f, 0.35f, 0.7f));
-            var startEvent = Row("DevEventButton", "Start weekend event now", new Color(0.95f, 0.5f, 0.15f));
-            var findItem = Row("DevCollectionButton", "Find a collection item", new Color(0.2f, 0.6f, 0.6f));
-            var nextSeason = Row("DevSeasonButton", "Next season (test)", new Color(0.35f, 0.55f, 0.2f));
-            var newTown = Row("DevNewTownButton", "New town (deletes this town)", Red); // v0.45.24: replaces the main menu's New Game
-            var close = Row("CloseButton", "Close", Slate);
+            var ribbon = MakeRect("Ribbon", window, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(520, 120));
+            ribbon.gameObject.AddComponent<Image>().sprite = Art(dev + "PH_Dev_Ribbon.png");
+            var ribbonText = AddText(MakeRect("Title", ribbon, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(0, 8), new Vector2(-140, -40)).gameObject,
+                "DEV TOOLBOX", 46, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
+            ribbonText.raycastTarget = false;
+
+            var closeRect = MakeRect("CloseButton", window, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-14, -10), new Vector2(92, 92));
+            var closeImage = closeRect.gameObject.AddComponent<Image>();
+            closeImage.sprite = Art(dev + "PH_Dev_Close.png");
+            var close = closeRect.gameObject.AddComponent<Button>();
+            close.targetGraphic = closeImage;
+
+            var tiles = MakeRect("Tiles", window, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -100), new Vector2(950, 390));
+            var grid = tiles.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(176, 188);
+            grid.spacing = new Vector2(17, 14);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 5;
+            grid.childAlignment = TextAnchor.UpperCenter;
+
+            Button Tile(string name, string title, string line, Color color, string icon)
+            {
+                var rt = MakeRect(name, tiles, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                var image = rt.gameObject.AddComponent<Image>();
+                image.sprite = Art(dev + "PH_Dev_Tile.png");
+                image.color = color;
+                var button = rt.gameObject.AddComponent<Button>();
+                button.targetGraphic = image;
+                var shine = Stretch("Shine", rt).gameObject.AddComponent<Image>();
+                shine.sprite = Art(dev + "PH_Dev_TileShine.png");
+                shine.raycastTarget = false;
+                var disc = MakeRect("Disc", rt, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(96, 96));
+                var discImage = disc.gameObject.AddComponent<Image>();
+                discImage.sprite = Art(dev + "PH_Dev_Disc.png");
+                discImage.raycastTarget = false;
+                var iconImage = MakeRect("Icon", disc, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 3), new Vector2(68, 68)).gameObject.AddComponent<Image>();
+                iconImage.sprite = Art(icon);
+                iconImage.preserveAspect = true;
+                iconImage.raycastTarget = false;
+                var titleText = AddText(MakeRect("Label", rt, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 52), new Vector2(-12, 40)).gameObject,
+                    title, 29, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
+                titleText.enableAutoSizing = true;
+                titleText.fontSizeMin = 20;
+                titleText.fontSizeMax = 29;
+                titleText.raycastTarget = false;
+                var lineText = AddText(MakeRect("Line", rt, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(-12, 30)).gameObject,
+                    line, 19, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.92f), FontStyle.Bold);
+                lineText.enableAutoSizing = true;
+                lineText.fontSizeMin = 14;
+                lineText.fontSizeMax = 19;
+                lineText.raycastTarget = false;
+                return button;
+            }
+
+            var coins = Tile("CoinsButton", "Coins", "+10k, +100 gems", new Color(0.96f, 0.69f, 0.16f), ui + "PH_Icon_Coin.png");
+            var fillBarn = Tile("FillBarnButton", "Fill barn", "+10 each item", new Color(0.63f, 0.43f, 0.27f), ui + "PH_Icon_Barn.png");
+            var levelUp = Tile("LevelUpButton", "Level up", "+1", new Color(0.26f, 0.52f, 0.84f), ui + "PH_Icon_Level.png");
+            var unlockAll = Tile("UnlockAllButton", "Unlock all", $"level {DevTools.UnlockAllLevel}", new Color(0.26f, 0.52f, 0.84f), ui + "PH_Icon_Lock.png");
+            var land = Tile("UnlockLandButton", "All land", "unlock", new Color(0.30f, 0.69f, 0.31f), dev + "PH_DevIcon_Land.png");
+            var finish = Tile("FinishTimersButton", "Finish timers", "+ train, truck", new Color(0.30f, 0.69f, 0.31f), dev + "PH_DevIcon_Timers.png");
+            var dailyAgain = Tile("DailyAgainButton", "Daily reward", "again", new Color(0.56f, 0.33f, 0.71f), ui + "PH_Icon_Chest.png");
+            var startEvent = Tile("DevEventButton", "Weekend", "start event", new Color(0.94f, 0.51f, 0.16f), dev + "PH_DevIcon_Event.png");
+            var findItem = Tile("DevCollectionButton", "Collection", "find an item", new Color(0f, 0.59f, 0.53f), dev + "PH_DevIcon_Search.png");
+            var nextSeason = Tile("DevSeasonButton", "Season", "next (test)", new Color(0.43f, 0.59f, 0.24f), dev + "PH_DevIcon_Season.png");
+
+            // Bottom strip: grid-line switches, then New town (held down).
+            var strip = MakeRect("Bottom", window, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(950, 76));
+            AddImage(strip, new Color(0.92f, 0.86f, 0.74f));
+            var gridLabel = AddText(MakeRect("GridLabel", strip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24, 0), new Vector2(150, 50)).gameObject,
+                "Grid lines", 28, TextAnchor.MiddleLeft, brown, FontStyle.Bold);
+            gridLabel.raycastTarget = false;
+            Button Switch(string name, string label, float x)
+            {
+                var b = MakeButton(strip, name, label, new Vector2(126, 50), new Color(0.8f, 0.76f, 0.68f), 22);
+                var rt = (RectTransform)b.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+                rt.anchoredPosition = new Vector2(x, 0);
+                return b;
+            }
+
+            var gridCells = Switch("GridCellsButton", "Cells", 248);
+            var gridLand = Switch("GridLandButton", "Land", 386);
+            var gridBuildings = Switch("GridBuildingsButton", "Buildings", 524);
+
+            var newTownRect = MakeRect("DevNewTownButton", strip, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14, 0), new Vector2(250, 60));
+            var newTownImage = AddImage(newTownRect, new Color(1f, 0.93f, 0.92f));
+            newTownRect.gameObject.AddComponent<Outline>().effectColor = Red;
+            newTownRect.GetComponent<Outline>().effectDistance = new Vector2(3, -3);
+            var fill = MakeRect("Fill", newTownRect, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            AddImage(fill, new Color(Red.r, Red.g, Red.b, 0.45f), rounded: false, raycast: false);
+            var newTownTitle = AddText(MakeRect("Label", newTownRect, new Vector2(0f, 0.5f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0, -2), Vector2.zero).gameObject,
+                "New town", 26, TextAnchor.MiddleCenter, new Color(0.75f, 0.2f, 0.16f), FontStyle.Bold);
+            newTownTitle.raycastTarget = false;
+            var newTownLine = AddText(MakeRect("Line", newTownRect, Vector2.zero, new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), Vector2.zero).gameObject,
+                "hold to delete this town", 16, TextAnchor.MiddleCenter, new Color(0.75f, 0.35f, 0.3f), FontStyle.Bold);
+            newTownLine.raycastTarget = false;
+            var newTown = newTownRect.gameObject.AddComponent<DevHoldButton>();
+            Wire(newTown, ("fill", fill));
+            newTownImage.raycastTarget = true;
 
             var panel = container.gameObject.AddComponent<DevPanel>();
             Wire(panel, ("openButton", open), ("panelRoot", root.gameObject), ("closeButton", close), ("coinsButton", coins),
                 ("levelUpButton", levelUp), ("unlockAllButton", unlockAll), ("fillBarnButton", fillBarn),
                 ("finishTimersButton", finish), ("unlockLandButton", land), ("dailyAgainButton", dailyAgain), ("eventButton", startEvent),
-                ("collectionButton", findItem), ("seasonButton", nextSeason), ("newTownButton", newTown));
+                ("collectionButton", findItem), ("seasonButton", nextSeason), ("newTownButton", newTown),
+                ("gridCellsButton", gridCells), ("gridLandButton", gridLand), ("gridBuildingsButton", gridBuildings));
             root.gameObject.SetActive(false);
             return panel;
         }

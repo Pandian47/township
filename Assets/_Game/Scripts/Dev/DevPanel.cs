@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace TownBuilder
 {
     /// <summary>
-    /// Developer-mode panel: a small "DEV" button (top-right) opens a list of testing shortcuts.
+    /// Developer-mode panel: a small "DEV" button (bottom-left) opens the DEV toolbox (v0.45.53: a wooden board with ten tiles,
+    /// three grid-line switches and a hold-to-use New town button) of testing shortcuts.
     /// With a field or tree selected it opens the growth level bar instead (<see cref="DevLevelBar"/>, v0.45.45).
     /// The button doesn't exist in Google Play builds (see <see cref="DevTools.Enabled"/>).
     /// </summary>
@@ -24,17 +25,24 @@ namespace TownBuilder
         [SerializeField] private Button eventButton;
         [SerializeField] private Button collectionButton;
         [SerializeField] private Button seasonButton;
-        [Tooltip("v0.45.24: deletes the town and starts a new one (players can't: the game always continues).")]
-        [SerializeField] private Button newTownButton;
+        [Tooltip("v0.45.24: deletes the town and starts a new one (players can't: the game always continues). v0.45.53: held down.")]
+        [SerializeField] private DevHoldButton newTownButton;
+        [Header("Grid lines (v0.45.53)")]
+        [SerializeField] private Button gridCellsButton;
+        [SerializeField] private Button gridLandButton;
+        [SerializeField] private Button gridBuildingsButton;
 
-        public const string NewTownQuestion = "Start a new town?\nThe current town will be deleted.";
+        public const string NewTownHint = "Hold New town to delete this town and start again";
+        private static readonly Color SwitchOn = new Color(0.36f, 0.72f, 0.36f);
+        private static readonly Color SwitchOff = new Color(0.8f, 0.76f, 0.68f);
+        private static readonly Color SwitchOffText = new Color(0.47f, 0.41f, 0.33f);
 
         private TownSceneController _scene;
         private GameContent _content;
         private Action<string> _toast;
         private DevLevelBar _levelBar;
         private DevGridOverlay _gridOverlay;
-        private TMPro.TMP_Text _gridLabel;
+        private bool _cells, _land, _buildings;
 
         /// <summary>Growth level preview for the selected field.</summary>
         public DevLevelBar Levels => _levelBar;
@@ -42,8 +50,7 @@ namespace TownBuilder
         /// <summary>Lines around every cell, land plot and building.</summary>
         public DevGridOverlay GridLines => _gridOverlay;
 
-        public void Initialize(TownSceneController scene, GameContent content, Action<string> toast, ConfirmDialog confirm = null,
-            Func<string> selectedPlot = null)
+        public void Initialize(TownSceneController scene, GameContent content, Action<string> toast, Func<string> selectedPlot = null)
         {
             _scene = scene;
             _content = content;
@@ -91,45 +98,45 @@ namespace TownBuilder
                     _scene.Seasons?.DevNextSeason(_content);
                     panelRoot.SetActive(false);
                 }, null);
-            AddGridButton();
+            AddGridSwitches();
             if (newTownButton != null)
-                newTownButton.onClick.AddListener(() =>
+            {
+                newTownButton.Held += () =>
                 {
-                    panelRoot.SetActive(false); // the dialog is drawn under this panel
-                    if (confirm != null) confirm.Show(NewTownQuestion, "New town", () => DevTools.StartNewTown(_scene));
-                    else DevTools.StartNewTown(_scene);
-                });
+                    panelRoot.SetActive(false);
+                    DevTools.StartNewTown(_scene);
+                };
+                newTownButton.Tapped += () => _toast?.Invoke($"[DEV] {NewTownHint}");
+            }
         }
 
         /// <summary>
-        /// v0.45.49: "Show / Hide grid lines". Made here from the Close button, so the scene does not change; the rows get a
-        /// little lower so the extra one fits in the window.
+        /// v0.45.53: three switches, one for each kind of line (v0.45.49 had one button for all). The toolbox stays open, so
+        /// several can be switched; the X closes it to look at the map.
         /// </summary>
-        private void AddGridButton()
+        private void AddGridSwitches()
         {
-            var source = closeButton;
-            var rows = source.transform.parent;
-            var button = Instantiate(source, rows);
-            button.name = "DevGridButton";
-            button.onClick = new Button.ButtonClickedEvent();
-            button.transform.SetSiblingIndex(finishTimersButton.transform.GetSiblingIndex());
-            _gridLabel = button.GetComponentInChildren<TMPro.TMP_Text>(true);
-            foreach (Transform row in rows)
-                if (row.TryGetComponent<Button>(out _) && row.TryGetComponent<LayoutElement>(out var size)) size.preferredHeight = 62f;
-
             _gridOverlay = DevGridOverlay.Create(_scene.Grid, _scene.Town, _scene.Land);
-            ShowGridLines(false);
-            button.onClick.AddListener(() =>
-            {
-                ShowGridLines(!_gridOverlay.IsShown);
-                panelRoot.SetActive(false); // so the map can be seen
-            });
+            if (gridCellsButton != null) gridCellsButton.onClick.AddListener(() => { _cells = !_cells; ApplyGrid(); });
+            if (gridLandButton != null) gridLandButton.onClick.AddListener(() => { _land = !_land; ApplyGrid(); });
+            if (gridBuildingsButton != null) gridBuildingsButton.onClick.AddListener(() => { _buildings = !_buildings; ApplyGrid(); });
+            ApplyGrid();
         }
 
-        private void ShowGridLines(bool shown)
+        private void ApplyGrid()
         {
-            _gridOverlay.SetShown(shown);
-            _gridLabel.text = shown ? "Hide grid lines" : "Show grid lines";
+            _gridOverlay.SetLayers(_cells, _land, _buildings);
+            Paint(gridCellsButton, _cells);
+            Paint(gridLandButton, _land);
+            Paint(gridBuildingsButton, _buildings);
+        }
+
+        private static void Paint(Button button, bool on)
+        {
+            if (button == null) return;
+            button.image.color = on ? SwitchOn : SwitchOff;
+            var label = button.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (label != null) label.color = on ? Color.white : SwitchOffText;
         }
 
         private void ShowPanel(bool shown) => panelRoot.SetActive(shown);

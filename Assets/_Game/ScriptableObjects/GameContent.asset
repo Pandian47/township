@@ -107,7 +107,10 @@ MonoBehaviour:
     origin: {x: 13, y: 17}
   - building: {fileID: 11400000, guid: 368b34ee4dacd4443ae114e160cd2bcf, type: 2}
     origin: {x: 21, y: 13}
+  - building: {fileID: 11400000, guid: 9611f7e1e2fc83542ba1b113060c894b, type: 2}
+    origin: {x: 14, y: 22}
   baseStorageCapacity: 50
+  baseSiloCapacity: 50
   storageExpansionCapacity: 25
   storageExpansionBaseCost: 200
   storageExpansionMaxLevel: 10
@@ -126,7 +129,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 72b9fc916df1a1840b23c50bc1e1ebc6, type: 2}
   - {fileID: 11400000, guid: f39e28a780bc19e4f93287655102fc5d, type: 2}
   - {fileID: 11400000, guid: 50195b4264b3a55409a425602351d239, type: 2}
-  - {fileID: 11400000, guid: 8e2d22e6f0e803e40ae29868aa3624d5, type: 2}
   - {fileID: 11400000, guid: 31613d813c0108e4f984b5227445b005, type: 2}
   - {fileID: 11400000, guid: 9d1a44326ecb9584da4f72c79d8be245, type: 2}
   - {fileID: 11400000, guid: b7389c4199ddcef4eabbe05babb821a9, type: 2}

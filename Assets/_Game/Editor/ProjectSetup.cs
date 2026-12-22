@@ -172,7 +172,7 @@ namespace TownBuilder.EditorTools
                 W = 2, H = 2, HeightPx = 95, Unlock = 1, Cost = 450, Removable = true, BuildSeconds = 120, BuildXp = 10,
                 Wall = new Color32(246, 214, 160, 255), Roof = new Color32(226, 140, 50, 255) },
             new BuildingSeed { Id = "silo", Name = "Silo", Category = BuildingCategory.Community, Folder = "Production",
-                W = 1, H = 1, HeightPx = 140, Unlock = 3, Cost = 250, Removable = true, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
+                W = 1, H = 1, HeightPx = 140, Unlock = 1, Cost = 250, Removable = false, MaxCount = 1, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
                 Wall = new Color32(186, 196, 206, 255), Roof = new Color32(120, 136, 150, 255) },
             new BuildingSeed { Id = "feed_mill", Name = "Feed Mill", Category = BuildingCategory.Production, Folder = "Production",
                 W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = true, BuildSeconds = 150, BuildXp = 12,
@@ -353,6 +353,7 @@ namespace TownBuilder.EditorTools
 
             CreateContent(art);
             ConfigureShopCategories();
+            RemoveSiloTask();
             CreateCrops();
             ConfigureOrchard();
             CreateProduction();
@@ -583,6 +584,7 @@ namespace TownBuilder.EditorTools
 
             // The Barn is a default building like the Town Hall: every town starts with one, it is not in the shop and cannot be removed.
             ConfigureDefaultBarn(content, definitions.First(d => d.Id == "barn"));
+            ConfigureDefaultSilo(content, definitions.First(d => d.Id == DefaultSilo.SiloId));
 
             EditorUtility.SetDirty(content);
             return content;
@@ -606,6 +608,32 @@ namespace TownBuilder.EditorTools
                 starters.Add(new StarterBuilding { building = barn, origin = BarnOrigin });
                 content.EditorSetStarters(starters);
             }
+        }
+
+        /// <summary>Where the starting Silo stands: next to the Barn.</summary>
+        public static readonly Vector2Int SiloOrigin = new Vector2Int(14, 22);
+
+        /// <summary>
+        /// v0.45.54 (owner's request): the Silo is a default building like the Barn: one in every town from the start, not in the
+        /// shop, not removable (it can be moved), +30 silo space, and tapping it opens the Silo window (v0.45.55: field crops are kept
+        /// in the silo, everything else in the barn). Older towns get one added.
+        /// </summary>
+        private static void ConfigureDefaultSilo(GameContent content, BuildingDefinition silo)
+        {
+            if (silo.Removable || silo.MaxCount != 1 || silo.ShowInShop || silo.OpensBarn || !silo.IsSilo || silo.UnlockLevel != 1)
+            {
+                silo.EditorConfigure(silo.Id, silo.DisplayName, silo.Category, silo.Sprite,
+                    new Vector2Int(silo.FootprintSize.X, silo.FootprintSize.Y), 1, silo.CoinCost, false, 1);
+                silo.EditorConfigureLandmark(true, false);
+                silo.EditorSetOpensBarn(false);
+                silo.EditorSetIsSilo(true); // v0.45.55: crops are kept in the silo, with its own window
+                EditorUtility.SetDirty(silo);
+            }
+
+            if (content.StarterBuildings.Any(s => s.building == silo)) return;
+            var starters = content.StarterBuildings.ToList();
+            starters.Add(new StarterBuilding { building = silo, origin = SiloOrigin });
+            content.EditorSetStarters(starters);
         }
 
         private static void ConfigureBarnDefinition(BuildingDefinition barn)
@@ -781,7 +809,6 @@ namespace TownBuilder.EditorTools
             new TaskSeed("guide_build_barn", TaskKind.Build, "barn", 1, 1, 40, 5),
             new TaskSeed("guide_harvest_corn", TaskKind.Harvest, "corn", 6, 2, 30, 4),
             new TaskSeed("guide_build_flower_bed", TaskKind.Build, "flower_bed", 1, 2, 30, 4),
-            new TaskSeed("guide_build_silo", TaskKind.Build, "silo", 1, 3, 40, 5),
             new TaskSeed("guide_build_feed_mill", TaskKind.Build, "feed_mill", 1, 4, 60, 8, 1),
             new TaskSeed("guide_build_chicken_coop", TaskKind.Build, "chicken_coop", 1, 5, 60, 8, 1),
             new TaskSeed("guide_collect_eggs", TaskKind.Collect, "egg", 3, 5, 60, 6),
@@ -1216,6 +1243,22 @@ namespace TownBuilder.EditorTools
                 def.EditorSetCategory(BuildingCategory.Community);
                 EditorUtility.SetDirty(def);
             }
+        }
+
+        /// <summary>
+        /// v0.45.54: the Silo is a default building now (one in every town, like the Barn), so its "build a silo" guide task is gone.
+        /// </summary>
+        private static void RemoveSiloTask()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            var tasks = content.Tasks.Where(t => t != null && t.Id != DefaultSilo.TaskId).ToList();
+            if (tasks.Count != content.Tasks.Count)
+            {
+                content.EditorSetTasks(tasks);
+                EditorUtility.SetDirty(content);
+            }
+
+            AssetDatabase.DeleteAsset($"{Root}/Data/Tasks/Task_{DefaultSilo.TaskId}.asset");
         }
 
         /// <summary>Links each fruit tree to its fruit (only when not set yet).</summary>

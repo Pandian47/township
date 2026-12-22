@@ -189,7 +189,8 @@ namespace TownBuilder
             }
 
             _plots = new FarmPlots();
-            _inventory = new Inventory(_context.Content.BaseStorageCapacity);
+            _inventory = new Inventory(_context.Content.BaseStorageCapacity, _context.Content.BaseSiloCapacity);
+            _inventory.SetSiloItems(_context.Content.IsSiloItem); // v0.45.55: field crops go in the silo
             TownSaveMapper.LoadFarming(save, _town, _context.Content, _plots, _inventory, warnings);
             _factories = new Factories();
             TownSaveMapper.LoadProduction(save, _town, _context.Content, _factories, warnings);
@@ -198,7 +199,8 @@ namespace TownBuilder
             var content = _context.Content;
             var upgrades = new StorageUpgrades(save.player.storageLevel, content.StorageExpansionCapacity,
                 content.StorageExpansionBaseCost, content.StorageExpansionMaxLevel);
-            _storage = new StorageService(_town, _inventory, _wallet, upgrades, content, id => !_sites.IsUnderConstruction(id));
+            _storage = new StorageService(_town, _inventory, _wallet, upgrades, content, id => !_sites.IsUnderConstruction(id),
+                save.player.keptSiloStorage);
             _sites.Changed += OnConstructionChanged;
             _storage.Modified += ScheduleSave;
 

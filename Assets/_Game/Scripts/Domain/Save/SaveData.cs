@@ -230,6 +230,8 @@ namespace TownBuilder.Domain
         public long gems;
         /// <summary>Paid barn expansions bought (added in v0.2; missing in older saves = 0).</summary>
         public int storageLevel;
+        /// <summary>v0.45.54: barn space kept from extra silos (a town has one silo now; 30 for each extra one it had).</summary>
+        public int keptSiloStorage;
     }
 
     [Serializable]
