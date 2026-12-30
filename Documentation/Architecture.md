@@ -932,6 +932,11 @@ that must be held for 1.5 s (`DevHoldButton`). Built by `SceneBuilder.BuildDevPa
   everything else in the barn, each with its own space (`Capacity`/`Total` = barn, `SiloCapacity`/`SiloTotal` = silo;
   `CanAdd(itemId, n)` checks the right one). Silo space = `baseSiloCapacity` + the Silo building's bonus (`BuildingDefinition.isSilo`)
   + `keptSiloStorage`. Tapping the Silo opens `BarnPanel` as the Silo window (`Open(silo: true)`). The save format is unchanged.
+* v0.45.56 (owner's size reference): the Barn, factories and animal farms stand on 3 x 3 cells (`ProjectSetup.BigBuildings`), homes
+  stay 2 x 2 and fields 1 x 1. Pictures are refitted by `DroppedArtFitter` (import spec width 384). In older towns a building
+  that no longer fits is moved to the nearest free spot on load (`TownSaveMapper`).
+* v0.45.57: homes are drawn at 70% of their 2 x 2 plot, centred (`AiArtImporter.HomeScale`, `Spec.VisualScale`), so they are
+  about half the Barn's width like the owner's reference; the plot stays 2 x 2 (a small yard).
 
 * `JsonSaveStore` writes `town.json.tmp`, flushes it to disk, then `File.Replace`s it over `town.json`, keeping the old file as `town.json.bak`.
 * On load, if `town.json` is unreadable it falls back to `.bak` (`LoadStatus.LoadedFromBackup`).

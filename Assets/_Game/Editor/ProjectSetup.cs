@@ -166,22 +166,22 @@ namespace TownBuilder.EditorTools
                 W = 2, H = 2, HeightPx = 80, Unlock = 1, Cost = 150, Removable = true, BuildSeconds = 30, BuildXp = 5,
                 Wall = new Color32(250, 236, 200, 255), Roof = new Color32(214, 92, 70, 255) },
             new BuildingSeed { Id = "barn", Name = "Barn", Category = BuildingCategory.Community, Folder = "Production",
-                W = 2, H = 2, HeightPx = 110, Unlock = 1, Cost = 300, Removable = false, MaxCount = 1, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
+                W = 3, H = 3, HeightPx = 110, Unlock = 1, Cost = 300, Removable = false, MaxCount = 1, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
                 Wall = new Color32(190, 72, 56, 255), Roof = new Color32(120, 84, 64, 255) },
             new BuildingSeed { Id = "bakery", Name = "Bakery", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 95, Unlock = 1, Cost = 450, Removable = true, BuildSeconds = 120, BuildXp = 10,
+                W = 3, H = 3, HeightPx = 95, Unlock = 1, Cost = 450, Removable = true, BuildSeconds = 120, BuildXp = 10,
                 Wall = new Color32(246, 214, 160, 255), Roof = new Color32(226, 140, 50, 255) },
             new BuildingSeed { Id = "silo", Name = "Silo", Category = BuildingCategory.Community, Folder = "Production",
                 W = 1, H = 1, HeightPx = 140, Unlock = 1, Cost = 250, Removable = false, MaxCount = 1, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
                 Wall = new Color32(186, 196, 206, 255), Roof = new Color32(120, 136, 150, 255) },
             new BuildingSeed { Id = "feed_mill", Name = "Feed Mill", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = true, BuildSeconds = 150, BuildXp = 12,
+                W = 3, H = 3, HeightPx = 125, Unlock = 4, Cost = 600, Removable = true, BuildSeconds = 150, BuildXp = 12,
                 Wall = new Color32(200, 168, 120, 255), Roof = new Color32(96, 132, 78, 255) },
             new BuildingSeed { Id = "sugar_mill", Name = "Sugar Mill", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 130, Unlock = 7, Cost = 1000, Removable = true, BuildSeconds = 300, BuildXp = 20,
+                W = 3, H = 3, HeightPx = 130, Unlock = 7, Cost = 1000, Removable = true, BuildSeconds = 300, BuildXp = 20,
                 Wall = new Color32(214, 200, 176, 255), Roof = new Color32(150, 70, 90, 255) },
             new BuildingSeed { Id = "creamery", Name = "Creamery", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 100, Unlock = 8, Cost = 1400, Removable = true, BuildSeconds = 360, BuildXp = 24,
+                W = 3, H = 3, HeightPx = 100, Unlock = 8, Cost = 1400, Removable = true, BuildSeconds = 360, BuildXp = 24,
                 Wall = new Color32(250, 244, 226, 255), Roof = new Color32(90, 150, 200, 255) },
             // Milestone 5 step 2: the train.
             new BuildingSeed { Id = "train_station", Name = "Train Station", Category = BuildingCategory.Community, Folder = "Community",
@@ -193,10 +193,10 @@ namespace TownBuilder.EditorTools
                 Wall = new Color32(190, 168, 120, 255), Roof = new Color32(236, 240, 244, 255) },
             // Milestone 4 step 2: animal buildings (factories that turn feed into animal products).
             new BuildingSeed { Id = "chicken_coop", Name = "Chicken Coop", Category = BuildingCategory.Farming, Folder = "Farming",
-                W = 2, H = 2, HeightPx = 70, Unlock = 5, Cost = 800, Removable = true, BuildSeconds = 180, BuildXp = 14,
+                W = 3, H = 3, HeightPx = 70, Unlock = 5, Cost = 800, Removable = true, BuildSeconds = 180, BuildXp = 14,
                 Wall = new Color32(236, 220, 186, 255), Roof = new Color32(176, 96, 64, 255) },
             new BuildingSeed { Id = "dairy_shed", Name = "Dairy Shed", Category = BuildingCategory.Farming, Folder = "Farming",
-                W = 2, H = 2, HeightPx = 90, Unlock = 6, Cost = 1000, Removable = true, BuildSeconds = 240, BuildXp = 18,
+                W = 3, H = 3, HeightPx = 90, Unlock = 6, Cost = 1000, Removable = true, BuildSeconds = 240, BuildXp = 18,
                 Wall = new Color32(246, 246, 240, 255), Roof = new Color32(70, 70, 76, 255) },
             new BuildingSeed { Id = "field", Name = "Field", Category = BuildingCategory.Farming, Folder = "Farming",
                 W = 1, H = 1, Unlock = 1, Cost = 20, Removable = false, MaxCount = 12, FarmPlot = true }, // v0.45.7: fields stay
@@ -208,10 +208,10 @@ namespace TownBuilder.EditorTools
                 W = 1, H = 1, Unlock = 10, Cost = 400, Removable = true, MaxCount = 8, Tree = PlaceholderArtGenerator.FruitStyle.Cherry, Fruit = "cherry" },
             // Milestone 8 step 1: the delivery truck's depot.
             new BuildingSeed { Id = "truck_depot", Name = "Truck Depot", Category = BuildingCategory.Community, Folder = "Community",
-                W = 2, H = 2, HeightPx = 95, Unlock = 11, Cost = 2500, Removable = true, MaxCount = 1, BuildSeconds = 600, BuildXp = 30,
+                W = 3, H = 3, HeightPx = 95, Unlock = 11, Cost = 2500, Removable = true, MaxCount = 1, BuildSeconds = 600, BuildXp = 30,
                 Wall = new Color32(214, 196, 170, 255), Roof = new Color32(56, 120, 176, 255) },
             new BuildingSeed { Id = "juice_press", Name = "Juice Press", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 105, Unlock = 9, Cost = 1200, Removable = true, BuildSeconds = 300, BuildXp = 22,
+                W = 3, H = 3, HeightPx = 105, Unlock = 9, Cost = 1200, Removable = true, BuildSeconds = 300, BuildXp = 22,
                 Wall = new Color32(238, 220, 180, 255), Roof = new Color32(120, 170, 70, 255) },
 
             // Milestone 6 step 5: decorations (instant, no limit, purely for looks). Example prices.
@@ -354,6 +354,7 @@ namespace TownBuilder.EditorTools
             CreateContent(art);
             ConfigureShopCategories();
             RemoveSiloTask();
+            ConfigureBigBuildings();
             CreateCrops();
             ConfigureOrchard();
             CreateProduction();
@@ -611,7 +612,7 @@ namespace TownBuilder.EditorTools
         }
 
         /// <summary>Where the starting Silo stands: next to the Barn.</summary>
-        public static readonly Vector2Int SiloOrigin = new Vector2Int(14, 22);
+        public static readonly Vector2Int SiloOrigin = new Vector2Int(15, 22); // v0.45.56: beside the 3 x 3 Barn
 
         /// <summary>
         /// v0.45.54 (owner's request): the Silo is a default building like the Barn: one in every town from the start, not in the
@@ -630,8 +631,9 @@ namespace TownBuilder.EditorTools
                 EditorUtility.SetDirty(silo);
             }
 
-            if (content.StarterBuildings.Any(s => s.building == silo)) return;
-            var starters = content.StarterBuildings.ToList();
+            var current = content.StarterBuildings.Where(s => s.building == silo).ToList();
+            if (current.Count == 1 && current[0].origin == SiloOrigin) return;
+            var starters = content.StarterBuildings.Where(s => s.building != silo).ToList();
             starters.Add(new StarterBuilding { building = silo, origin = SiloOrigin });
             content.EditorSetStarters(starters);
         }
@@ -1259,6 +1261,25 @@ namespace TownBuilder.EditorTools
             }
 
             AssetDatabase.DeleteAsset($"{Root}/Data/Tasks/Task_{DefaultSilo.TaskId}.asset");
+        }
+
+        /// <summary>
+        /// v0.45.56 (owner's size reference): the Barn, the factories and the animal farms stand on 3 x 3 cells (were 2 x 2), so they
+        /// look bigger than homes (2 x 2) and fields (1 x 1). Their pictures are refitted to the wider plot on import.
+        /// Old towns: a building that no longer fits where it stood is moved to the nearest free spot when the town loads.
+        /// </summary>
+        public static readonly string[] BigBuildings = { "barn", "bakery", "feed_mill", "sugar_mill", "creamery", "juice_press", "truck_depot", "dairy_shed", "chicken_coop" };
+
+        private static void ConfigureBigBuildings()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            foreach (var id in BigBuildings)
+            {
+                if (!content.TryGetBuilding(id, out var def) || (def.FootprintSize.X == 3 && def.FootprintSize.Y == 3)) continue;
+                def.EditorConfigure(def.Id, def.DisplayName, def.Category, def.Sprite, new Vector2Int(3, 3), def.UnlockLevel, def.CoinCost,
+                    def.Removable, def.MaxCount);
+                EditorUtility.SetDirty(def);
+            }
         }
 
         /// <summary>Links each fruit tree to its fruit (only when not set yet).</summary>

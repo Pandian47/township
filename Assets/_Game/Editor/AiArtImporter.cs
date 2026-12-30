@@ -74,6 +74,11 @@ namespace TownBuilder.EditorTools
             /// camera is zoomed in (v0.42.0, for big pictures such as the Train Station).
             /// </summary>
             public int Detail = 1;
+            /// <summary>
+            /// v0.45.57: share of the footprint's width the picture is drawn at, centred on the plot (1 = fills it). Homes are 0.7, so
+            /// they look small next to the 3 x 3 factories (owner's size reference) while keeping a 2 x 2 yard.
+            /// </summary>
+            public float VisualScale = 1f;
 
             /// <summary>Skip the magenta-fringe cleanup (for art that is itself pink, like the pink ribbon).</summary>
             public bool NoFringeFix;
@@ -115,13 +120,26 @@ namespace TownBuilder.EditorTools
 
         private const string Art = "Assets/_Game/Art";
 
-        // Footprint widths follow AssetImportGuide.md: (w + h) * 64 px.
+        /// <summary>v0.45.57: homes are drawn at this share of their 2 x 2 plot (see <see cref="Spec.VisualScale"/>).</summary>
+        public const float HomeScale = 0.7f;
+
+        /// <summary>Draws the picture smaller (<see cref="Spec.VisualScale"/>) and moves it up so it stays centred on its plot.</summary>
+        private static void ApplyVisualScale(Spec spec, int h, ref float pixelsPerUnit, ref Vector2 pivot)
+        {
+            if (spec.VisualScale >= 0.999f || spec.VisualScale <= 0f) return;
+            pixelsPerUnit /= spec.VisualScale;
+            float cells = spec.Width / ArtConventions.PixelsPerUnit;          // square plot: cells along each side
+            float up = (1f - spec.VisualScale) * cells * 0.5f * 0.5f;            // shift along both axes: 0.25 world units up per cell each
+            pivot.y -= up * pixelsPerUnit / h;
+        }
+
+        // Footprint widths follow AssetImportGuide.md: (w + h) * 64 px. v0.45.56: the Barn, factories and animal farms are 3 x 3 (384 px).
         private static readonly Spec[] Specs =
         {
-            new Spec("cottage", Art + "/Buildings/Residential/PH_Building_cottage.png", Kind.Building, 256),
+            new Spec("cottage", Art + "/Buildings/Residential/PH_Building_cottage.png", Kind.Building, 256) { VisualScale = HomeScale },
             new Spec("town_hall", Art + "/Buildings/Community/PH_Building_town_hall.png", Kind.Building, 384),
-            new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 256),
-            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256),
+            new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 384),
+            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 384),
             // The platform deck is a little deeper than the 2x3 footprint: shift the picture away from the railway (grid +X).
             new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 400, 2, 3) { NudgeCells = new Vector2(0.45f, 0f), Detail = 3 }, // 400 px wide at 128 px per cell: 25% bigger than its 2 x 3 footprint (320)
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
@@ -144,11 +162,11 @@ namespace TownBuilder.EditorTools
             new Spec("train_wagon_loaded", Art + "/Vehicles/PH_Vehicle_wagon_loaded.png", Kind.Layer, 213),
             new Spec("train_wagon_cap", Art + "/Vehicles/PH_Vehicle_wagon_cap.png", Kind.Layer, 213),
             new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128),
-            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256),
-            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256),
-            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 256),
-            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 256),
-            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 256),
+            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 384),
+            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 384),
+            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 384),
+            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 384),
+            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 384),
             new Spec("tree", Art + "/Buildings/Decorations/PH_Building_tree.png", Kind.Building, 128),
             new Spec("flower_bed", Art + "/Buildings/Decorations/PH_Building_flower_bed.png", Kind.Flat, 128),
             new Spec("bench", Art + "/Buildings/Decorations/PH_Building_bench.png", Kind.Building, 128),
@@ -164,8 +182,8 @@ namespace TownBuilder.EditorTools
             new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128)
                 { NudgeCells = -2f * ArtConventions.FieldSoilDrop * Vector2.one }, // v0.45.50: soil top on the cell, not the rim below it
             // Milestone 7 step 3: the orchard. Trees are drawn from tree.png by setup; these names replace them if supplied.
-            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 256),
-            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 256),
+            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 384),
+            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 384),
             new Spec("delivery_truck", Art + "/UI/PH_Icon_Truck.png", Kind.Icon, 128),
             new Spec("collections_chest", Art + "/UI/PH_Icon_Chest.png", Kind.Icon, 128),
             new Spec("lucky_clover", Art + "/Collectibles/PH_Collectible_lucky_clover.png", Kind.Icon, 128),
@@ -883,6 +901,7 @@ namespace TownBuilder.EditorTools
                 pivot -= new Vector2(world.x * pixelsPerUnit / w, world.y * pixelsPerUnit / h);
             }
 
+            ApplyVisualScale(spec, h, ref pixelsPerUnit, ref pivot);
             return true;
         }
 
@@ -905,6 +924,7 @@ namespace TownBuilder.EditorTools
                 pivot -= new Vector2(world.x * pixelsPerUnit / w, world.y * pixelsPerUnit / h);
             }
 
+            ApplyVisualScale(spec, h, ref pixelsPerUnit, ref pivot);
             return true;
         }
 
