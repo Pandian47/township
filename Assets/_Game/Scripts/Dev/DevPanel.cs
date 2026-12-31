@@ -9,6 +9,8 @@ namespace TownBuilder
     /// three grid-line switches and a hold-to-use New town button) of testing shortcuts.
     /// With a field or tree selected it opens the growth level bar instead (<see cref="DevLevelBar"/>, v0.45.45).
     /// The button doesn't exist in Google Play builds (see <see cref="DevTools.Enabled"/>).
+    /// v0.45.61: walkers can be dragged to another road (<see cref="DevNpcMover"/>), and the "NPC X-ray" switch shows everyone
+    /// on foot in red through buildings (<see cref="DevNpcXray"/>).
     /// </summary>
     public sealed class DevPanel : MonoBehaviour
     {
@@ -31,6 +33,8 @@ namespace TownBuilder
         [SerializeField] private Button gridCellsButton;
         [SerializeField] private Button gridLandButton;
         [SerializeField] private Button gridBuildingsButton;
+        [Tooltip("v0.45.61: red marks on every walker and the dog, seen through buildings and the mountain.")]
+        [SerializeField] private Button npcXrayButton;
 
         public const string NewTownHint = "Hold New town to delete this town and start again";
         private static readonly Color SwitchOn = new Color(0.36f, 0.72f, 0.36f);
@@ -42,13 +46,21 @@ namespace TownBuilder
         private Action<string> _toast;
         private DevLevelBar _levelBar;
         private DevGridOverlay _gridOverlay;
-        private bool _cells, _land, _buildings;
+        private DevNpcXray _xray;
+        private DevNpcMover _mover;
+        private bool _cells, _land, _buildings, _npcXray;
 
         /// <summary>Growth level preview for the selected field.</summary>
         public DevLevelBar Levels => _levelBar;
 
         /// <summary>Lines around every cell, land plot and building.</summary>
         public DevGridOverlay GridLines => _gridOverlay;
+
+        /// <summary>v0.45.61: red marks on everyone on foot.</summary>
+        public DevNpcXray NpcXray => _xray;
+
+        /// <summary>v0.45.61: picks walkers up with the mouse or a finger.</summary>
+        public DevNpcMover NpcMover => _mover;
 
         public void Initialize(TownSceneController scene, GameContent content, Action<string> toast, Func<string> selectedPlot = null)
         {
@@ -99,6 +111,7 @@ namespace TownBuilder
                     panelRoot.SetActive(false);
                 }, null);
             AddGridSwitches();
+            AddNpcTools();
             if (newTownButton != null)
             {
                 newTownButton.Held += () =>
@@ -121,6 +134,25 @@ namespace TownBuilder
             if (gridLandButton != null) gridLandButton.onClick.AddListener(() => { _land = !_land; ApplyGrid(); });
             if (gridBuildingsButton != null) gridBuildingsButton.onClick.AddListener(() => { _buildings = !_buildings; ApplyGrid(); });
             ApplyGrid();
+        }
+
+        /// <summary>v0.45.61: walkers can always be dragged in developer mode; the X-ray switch starts off.</summary>
+        private void AddNpcTools()
+        {
+            var street = _scene.StreetLife;
+            if (street == null) return;
+            var placement = _scene.Placement;
+            if (placement != null) _mover = DevNpcMover.Create(placement.Pointer, placement.WorldCamera, _scene.Grid, street);
+            _xray = DevNpcXray.Create(street);
+            if (npcXrayButton != null)
+                npcXrayButton.onClick.AddListener(() =>
+                {
+                    _npcXray = !_npcXray;
+                    _xray.SetShown(_npcXray);
+                    Paint(npcXrayButton, _npcXray);
+                    if (_npcXray) _toast?.Invoke("[DEV] Red = every walker, even behind buildings. Drag a walker to move them.");
+                });
+            Paint(npcXrayButton, false);
         }
 
         private void ApplyGrid()

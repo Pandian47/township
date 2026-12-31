@@ -176,6 +176,76 @@ namespace TownBuilder.Tests
             Assert.IsFalse(panel.GridLines.IsShown, "all three off: no lines");
         }
 
+        /// <summary>v0.45.61: a walker is picked up, carried over the town and dropped on another road, where they walk on.</summary>
+        [UnityTest]
+        public IEnumerator Walker_PickedUpCarriedAndDropped_WalksOnFromTheNearestRoad()
+        {
+            yield return LoadTown();
+            var scene = Object.FindAnyObjectByType<TownSceneController>();
+            var street = scene.StreetLife;
+            var panel = Object.FindAnyObjectByType<DevPanel>();
+            Assert.NotNull(panel.NpcMover, "walkers can be dragged in developer mode");
+            Assert.IsFalse(street.TryPickUp(new Vector3(-500f, -500f, 0f)), "nobody far off the map");
+
+            var walker = street.PedestrianRenderers().First(r => r.name == "Sprite" && r.transform.parent.name.StartsWith("Walker_"));
+            Assert.IsTrue(street.TryPickUp(walker.bounds.center), "pressed on a walker's picture");
+            string id = street.HeldWalker;
+            Assert.NotNull(id);
+            var group = walker.transform.parent.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            Assert.AreEqual(SortingLayers.Effects, group.sortingLayerName, "carried: drawn over everything");
+
+            // Carry them to a road cell far away: they hang under the pointer and do not walk.
+            var b = scene.Grid.Bounds;
+            var start = scene.Grid.WorldToCell(walker.transform.position);
+            GridCoord target = start;
+            for (int x = b.MinX; x < b.MaxX; x++)
+            for (int y = b.MinY; y < b.MaxY; y++)
+            {
+                var c = new GridCoord(x, y);
+                if (street.IsRoad(c) && Mathf.Abs(c.X - start.X) + Mathf.Abs(c.Y - start.Y) > Mathf.Abs(target.X - start.X) + Mathf.Abs(target.Y - start.Y))
+                    target = c;
+            }
+
+            Assert.AreNotEqual(start, target, "another road to drop them on");
+            Vector3 over = scene.Grid.CellCenterWorld(target) + new Vector3(0.05f, 0.12f, 0f); // a little off the road's centre
+            street.Carry(over);
+            var held = walker.transform.position;
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.Less(Vector3.Distance(held, walker.transform.position), 0.001f, "still while carried");
+
+            var landed = street.Drop(over);
+            Assert.IsNull(street.HeldWalker);
+            Assert.IsTrue(landed.HasValue && street.IsRoad(landed.Value), "landed on a road cell");
+            Assert.LessOrEqual(Mathf.Abs(landed.Value.X - target.X) + Mathf.Abs(landed.Value.Y - target.Y), 1, "the road nearest the drop point");
+            Assert.AreEqual(SortingLayers.Objects, group.sortingLayerName, "back among the buildings");
+            yield return new WaitForSecondsRealtime(1f);
+            var feetCell = scene.Grid.WorldToCell(street.WalkerStates().First(w => w.id == id).feet);
+            Assert.LessOrEqual(Mathf.Abs(feetCell.X - target.X) + Mathf.Abs(feetCell.Y - target.Y), 3, "walks on from there");
+        }
+
+        /// <summary>v0.45.61: the NPC X-ray switch marks everyone on foot in red, over everything.</summary>
+        [UnityTest]
+        public IEnumerator NpcXray_MarksEveryoneOnFoot()
+        {
+            yield return LoadTown();
+            var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
+            var panel = Object.FindAnyObjectByType<DevPanel>();
+            var button = panel.transform.Find("Root/Window/Bottom/NpcXrayButton").GetComponent<UnityEngine.UI.Button>();
+            Assert.IsFalse(panel.NpcXray.IsShown, "off when the town opens");
+
+            button.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(panel.NpcXray.IsShown);
+            int people = street.PedestrianRenderers().Count(r => r.enabled && r.gameObject.activeInHierarchy && r.sprite != null);
+            Assert.GreaterOrEqual(people, street.Walkers, "the walkers (and the dog)");
+            Assert.AreEqual(people, panel.NpcXray.MarkCount, "one red mark each");
+            foreach (var r in panel.NpcXray.GetComponentsInChildren<SpriteRenderer>())
+                Assert.AreEqual(SortingLayers.Effects, r.sortingLayerName, "drawn over buildings and the mountain");
+
+            button.onClick.Invoke();
+            Assert.IsFalse(panel.NpcXray.IsShown, "switched off again");
+        }
+
         [UnityTest]
         public IEnumerator DevNewTown_MustBeHeld_ThenReplacesTheTown()
         {
