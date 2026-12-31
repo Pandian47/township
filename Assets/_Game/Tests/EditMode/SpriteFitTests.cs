@@ -98,5 +98,43 @@ namespace TownBuilder.Tests
             Assert.AreEqual(new Vector2(0.5f, 0f), pivot);
             Assert.IsFalse(AiArtImporter.TryStandardSettings("Assets/_Game/Art/UI/Other.png", 100, 100, out _, out _));
         }
+
+        [Test]
+        public void Silo_RoundBase_SitsInsideItsOneCell()
+        {
+            // v0.45.62 (owner): the silo must stay inside its 1 x 1 cell, scaled as a whole (not squeezed).
+            const string path = "Assets/_Game/Art/Buildings/Production/PH_Building_silo.png";
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                Assert.IsTrue(texture.LoadImage(System.IO.File.ReadAllBytes(path)));
+                int w = texture.width, h = texture.height;
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.IsTrue(AiArtImporter.TryStandardSettings(path, w, h, out float ppu, out Vector2 pivot));
+                Assert.AreEqual(ppu, importer.spritePixelsPerUnit, 0.01f, "import settings match the importer's standard");
+                Assert.AreEqual(pivot.y, importer.spritePivot.y, 1e-4f);
+                Assert.AreEqual(ArtConventions.PixelsPerUnit / AiArtImporter.SiloScale, ppu, 0.01f, "whole picture scaled, not only its width");
+
+                // The base: rows from the bottom up to the first row as wide as the picture (the base ring's widest point).
+                var px = texture.GetPixels32();
+                int Count(int row) { int n = 0; for (int x = 0; x < w; x++) if (px[row * w + x].a > 128) n++; return n; }
+                int widest = 0;
+                for (int row = 0; row < h / 3; row++) widest = Mathf.Max(widest, Count(row));
+                int top = 0;
+                while (Count(top) < widest) top++;
+                for (int row = 0; row <= top; row++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (px[row * w + x].a <= 128) continue;
+                    float wx = (x + 0.5f - pivot.x * w) / ppu, wy = (row + 0.5f - pivot.y * h) / ppu;
+                    float inside = Mathf.Abs(wx) / 0.5f + Mathf.Abs(wy - 0.25f) / 0.25f; // 1 x 1 diamond: 1 unit wide, 0.5 tall
+                    Assert.LessOrEqual(inside, 1f, $"base pixel ({x}, {row}) is outside the silo's cell");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
+        }
     }
 }

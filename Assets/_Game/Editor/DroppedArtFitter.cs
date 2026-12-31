@@ -27,7 +27,7 @@ namespace TownBuilder.EditorTools
         private const string ArtFolder = "Assets/_Game/Art/";
         private static readonly HashSet<string> Fitted = new HashSet<string>();
 
-        public override uint GetVersion() => 4; // v0.45.56: refit the buildings that became 3 x 3; v0.45.57: smaller homes
+        public override uint GetVersion() => 5; // v0.45.56: refit the buildings that became 3 x 3; v0.45.57: smaller homes; v0.45.62: silo fits its cell
 
         private void OnPreprocessTexture()
         {
