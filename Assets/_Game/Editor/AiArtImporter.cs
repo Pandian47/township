@@ -123,6 +123,18 @@ namespace TownBuilder.EditorTools
         /// <summary>v0.45.57: homes are drawn at this share of their 2 x 2 plot (see <see cref="Spec.VisualScale"/>).</summary>
         public const float HomeScale = 0.7f;
 
+        /// <summary>
+        /// v0.45.62: the silo is drawn at this share of its 1 x 1 cell. Its base is round, so at full width it reaches past the
+        /// diamond's sides; at 75% the base ellipse fits inside the cell.
+        /// </summary>
+        public const float SiloScale = 0.75f;
+
+        /// <summary>
+        /// v0.45.62: extra lift for the silo (cells along both axes, on top of the centring <see cref="SiloScale"/> gives): a round base's
+        /// lowest point is not a corner, so the picture goes up a little more to put the base's centre on the cell's centre.
+        /// </summary>
+        public const float SiloLift = 0.11f;
+
         /// <summary>Draws the picture smaller (<see cref="Spec.VisualScale"/>) and moves it up so it stays centred on its plot.</summary>
         private static void ApplyVisualScale(Spec spec, int h, ref float pixelsPerUnit, ref Vector2 pivot)
         {
@@ -161,7 +173,9 @@ namespace TownBuilder.EditorTools
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
             new Spec("train_wagon_loaded", Art + "/Vehicles/PH_Vehicle_wagon_loaded.png", Kind.Layer, 213),
             new Spec("train_wagon_cap", Art + "/Vehicles/PH_Vehicle_wagon_cap.png", Kind.Layer, 213),
-            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128),
+            // v0.45.62: the round silo fits inside its 1 x 1 cell: drawn at 75% (height too, so it is not squeezed) and lifted so its
+            // round base sits in the middle of the diamond instead of spilling onto the neighbouring cells.
+            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128) { VisualScale = SiloScale, NudgeCells = SiloLift * Vector2.one },
             new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 384),
             new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 384),
             new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 384),
