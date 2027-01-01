@@ -71,10 +71,11 @@ namespace TownBuilder.Tests
             Assert.IsTrue(scene.Farming.TryHarvest(field));
             Assert.AreEqual(soybean.HarvestYield, scene.Inventory.Count("soybean"));
 
-            // Build the Feed Mill.
+            // Build a second Feed Mill (a new town already has a built one; use the new one here).
+            var before = scene.Town.Buildings.Select(b => b.InstanceId).ToList();
             Assert.IsTrue(scene.Placement.BeginPlacement(mill));
             Assert.IsTrue(scene.Placement.Confirm());
-            string millId = scene.Town.Buildings.First(b => b.DefinitionId == "feed_mill").InstanceId;
+            string millId = scene.Town.Buildings.First(b => b.DefinitionId == "feed_mill" && !before.Contains(b.InstanceId)).InstanceId;
             Assert.AreEqual(QueueResult.NotAFactory, scene.Production.Enqueue(millId, chickenFeed), "not usable while under construction");
             Assert.IsTrue(scene.Construction.FinishNow(millId));
 

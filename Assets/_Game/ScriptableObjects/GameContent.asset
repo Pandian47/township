@@ -112,6 +112,8 @@ MonoBehaviour:
     origin: {x: 21, y: 13}
   - building: {fileID: 11400000, guid: 9611f7e1e2fc83542ba1b113060c894b, type: 2}
     origin: {x: 15, y: 22}
+  - building: {fileID: 11400000, guid: d236eb76f9b494745b5228dfcf8d469f, type: 2}
+    origin: {x: 19, y: 13}
   baseStorageCapacity: 50
   baseSiloCapacity: 50
   storageExpansionCapacity: 25

@@ -147,11 +147,13 @@ namespace TownBuilder.EditorTools
 
         // Fields placed in a new town, next to the Town Hall.
         /// <summary>v0.45.5: one home and one Dairy Shed in every new town: the home west of the crossroads (north of the main
-        /// street), the Dairy Shed across the main street from the fields.</summary>
+        /// street), the Dairy Shed across the main street from the fields. New towns also start with one Feed Mill, beside the
+        /// Dairy Shed.</summary>
         public static readonly (string id, Vector2Int origin)[] StarterExtras =
         {
             ("cottage", new Vector2Int(13, 17)),
             ("dairy_shed", new Vector2Int(21, 13)),
+            ("feed_mill", new Vector2Int(19, 13)),
         };
 
         private static readonly Vector2Int[] StarterFieldOrigins ={ new Vector2Int(21, 17), new Vector2Int(22, 17), new Vector2Int(23, 17) };
