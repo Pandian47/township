@@ -86,6 +86,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 65537529bce0dc243bad2b49b9361e44, type: 2}
   - {fileID: 11400000, guid: da379f9159059f84ca98f9f322e3a387, type: 2}
   - {fileID: 11400000, guid: 12cea64f01263a049b6cdde27582fb31, type: 2}
+  - {fileID: 11400000, guid: 512bcc9c50a41ad4e8aac22365d63716, type: 2}
+  - {fileID: 11400000, guid: e59088578ea37234381ce5b9c91305af, type: 2}
+  - {fileID: 11400000, guid: bb20ac51d9ca16744b8a4df68c609be9, type: 2}
   startingCoins: 1500
   startingGems: 20
   starterBuildings:
@@ -113,7 +116,20 @@ MonoBehaviour:
   baseSiloCapacity: 50
   storageExpansionCapacity: 25
   storageExpansionBaseCost: 200
-  storageExpansionMaxLevel: 10
+  storageExpansionMaxLevel: 50
+  storageExpansionGrowthEvery: 10
+  storageExpansionGrowthAmount: 5
+  storageUpgradeMaterials:
+  - {fileID: 11400000, guid: 512bcc9c50a41ad4e8aac22365d63716, type: 2}
+  - {fileID: 11400000, guid: e59088578ea37234381ce5b9c91305af, type: 2}
+  - {fileID: 11400000, guid: bb20ac51d9ca16744b8a4df68c609be9, type: 2}
+  - {fileID: 11400000, guid: 81887886b2c0bb949828912b3d72f71a, type: 2}
+  - {fileID: 11400000, guid: de5ccea6c812a25428ccfd6a737ced41, type: 2}
+  storageMaterialBase: 1
+  storageMaterialEvery: 5
+  storageMaterialKindsBase: 2
+  storageMaterialKindsEvery: 5
+  storageExpansionCostGrowth: 20
   xpToNextLevel: 0f0000001e000000320000005000000078000000aa000000e60000002c0100007c010000d6010000i
   xpIncreaseAfterTable: 100
   levelUpCoinsPerLevel: 100

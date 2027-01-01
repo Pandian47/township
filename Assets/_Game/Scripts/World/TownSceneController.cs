@@ -197,8 +197,7 @@ namespace TownBuilder
             foreach (var w in warnings) Debug.LogWarning($"[Town] {w}");
 
             var content = _context.Content;
-            var upgrades = new StorageUpgrades(save.player.storageLevel, content.StorageExpansionCapacity,
-                content.StorageExpansionBaseCost, content.StorageExpansionMaxLevel);
+            var upgrades = content.CreateStorageUpgrades(save.player.storageLevel); // v0.45.58: coins + barn materials
             _storage = new StorageService(_town, _inventory, _wallet, upgrades, content, id => !_sites.IsUnderConstruction(id),
                 save.player.keptSiloStorage);
             _sites.Changed += OnConstructionChanged;

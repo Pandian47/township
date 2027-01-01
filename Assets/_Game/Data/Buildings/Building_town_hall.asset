@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   sprite: {fileID: 21300000, guid: 50e7d7f761e927d499200c36c2c74804, type: 3}
   flippedSprite: {fileID: 0}
-  footprint: {x: 3, y: 3}
+  footprint: {x: 2, y: 2}
   unlockLevel: 1
   coinCost: 0
   removable: 0
@@ -26,6 +26,7 @@ MonoBehaviour:
   tappable: 1
   showInShop: 1
   opensBarn: 0
+  isSilo: 0
   happiness: 0
   residents: 30
   landscapeTool: 0

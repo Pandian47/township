@@ -72,6 +72,8 @@ namespace TownBuilder
             public string crossingActivity = "idle";
             [Tooltip("v0.45.33: how long they wait before crossing, in seconds (a random time between X and Y each time).")]
             public Vector2 crossingWaitSeconds = new Vector2(1f, 2.5f);
+            [Tooltip("v0.45.64: how often they stop at the kerb before a crossing (0..1, rolled at each crossing); the rest cross straight away.")]
+            [Range(0f, 1f)] public float crossingWaitChance = 0.5f;
             [Tooltip("v0.45.34: the walker type (by id) that walks beside each of these as a pair (the talking couple); its own " +
                      "Count is usually 0. They go where this one goes and stop when it stops, each doing their own clips of the " +
                      "same activity id. Empty = walks alone. A pair turns corners the plain way (no root-motion turns).")]
@@ -110,11 +112,25 @@ namespace TownBuilder
         [SerializeField] private int cars = 4;
         [Tooltip("Cells per second; a walker whose render has no measured stride walks at 0.3 x this.")]
         [SerializeField] private float walkSpeed = 0.55f;
-        [SerializeField] private float driveSpeed = 0.9f; // v0.44.8: slower (was 1.9 cells per second)
+        [SerializeField] private float driveSpeed = 0.55f; // v0.45.66: slower again at the owner's request (0.9; v0.44.8 was 1.9)
         [Tooltip("Sideways offset from the road centre, in cells: walkers on the pavement, cars in the right-hand lane.")]
         // v0.45.31: on the asphalt road's slab pavement, clear of the curb (RoadTileBuilder.PavementWalkCells; was 0.36, on the curb).
-        [SerializeField] private float sidewalkOffset = 0.453f;
+        [SerializeField] private float sidewalkOffset = 0.40f; // v0.45.62: middle of the wider raised walkway
         [SerializeField] private float laneOffset = 0.2f; // v0.44.8: the smaller vehicles keep to their half of the road
+        [Tooltip("v0.45.65: half the asphalt's width, in cells (RoadTileBuilder.RoadHalf / 2). A vehicle's lane is moved in so its " +
+                 "outer side stays on the asphalt, never on the curb.")]
+        [SerializeField] private float asphaltHalf = 0.31f;
+
+        /// <summary>v0.45.65: space kept between a vehicle's outer side and the curb, in cells.</summary>
+        private const float CurbClearance = 0.02f;
+
+        /// <summary>v0.45.65: how far right of the road's middle this vehicle drives: its lane, or nearer the middle for a wide one.</summary>
+        private float LaneOf(Agent a) => LaneForWidth(a.Vehicle != null ? a.Vehicle.width : CarWidth);
+
+        /// <summary>The lane a vehicle type drives in (tests).</summary>
+        public float LaneFor(VehicleType v) => LaneForWidth(v.width);
+
+        private float LaneForWidth(float width) => Mathf.Max(0f, Mathf.Min(laneOffset, asphaltHalf - CurbClearance - width * 0.5f));
 
         // Fallback car (no vehicle types): footprint 1.3 long (X) × 0.7 wide (Y) cells.
         private const float CarLength = 1.3f, CarWidth = 0.7f;
@@ -123,6 +139,7 @@ namespace TownBuilder
         {
             public bool IsCar;
             public VehicleType Vehicle;
+            public float CarWait;          // v0.45.63: seconds this vehicle has been standing (giving way)
             public float Clock;
             public int ShownFrame = -1;
             public SpriteRenderer Renderer;
@@ -381,7 +398,7 @@ namespace TownBuilder
             var agent = new Agent
             {
                 IsCar = true, Vehicle = vehicle, Renderer = sr, From = start, To = next[_random.Next(next.Count)],
-                T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f,
+                T = (float)_random.NextDouble(), Side = _random.Next(2) == 0 ? 1f : -1f, Speed = driveSpeed,
             };
             _agents.Add(agent);
             Place(agent);
@@ -695,6 +712,7 @@ namespace TownBuilder
         /// <summary>Moves and animates everyone by <paramref name="dt"/> seconds (Update and editor previews).</summary>
         public void Step(float dt)
         {
+            GiveWay(dt); // v0.45.63: vehicles queue behind each other and stop for crossing pedestrians
             foreach (var a in _agents)
             {
                 if (a.Leader != null) continue; // v0.45.34: companions follow their leader (below)
@@ -753,7 +771,7 @@ namespace TownBuilder
                     continue;
                 }
 
-                a.T += dt * (a.IsCar ? driveSpeed : a.Speed);
+                a.T += dt * a.Speed; // v0.45.63: a vehicle's speed is set by GiveWay
                 while (a.T >= 1f)
                 {
                     a.T -= 1f;
@@ -779,6 +797,103 @@ namespace TownBuilder
                 if (a.Leader != null) StepFollower(a, dt);
 
             SortAgainstBuildings();
+        }
+
+        // ------------------------------------------------------------------------------------------------------------
+        // v0.45.63: traffic. Vehicles never overlap or overtake: each one slows down and stands behind the vehicle in its way
+        // (the one ahead in its lane, or one crossing its path at a junction) and stops for a pedestrian crossing the roadway
+        // ahead until they are across (Domain TrafficRule). Oncoming vehicles pass each other.
+
+        /// <summary>A vehicle standing this long behind vehicles crossing its path stops waiting for them (no junction jam).</summary>
+        private const float GiveUpWaitSeconds = 4f;
+
+        /// <summary>How often vehicles have had to stand still (tests).</summary>
+        public int TrafficStops { get; private set; }
+
+        /// <summary>The longest any vehicle has stood still in one go, in seconds (tests: no jams).</summary>
+        public float LongestCarWait { get; private set; }
+
+        /// <summary>How often a vehicle stood for a crossing pedestrian (tests).</summary>
+        public int PedestrianStops { get; private set; }
+
+        /// <summary>Every vehicle's place on the road in grid units (tests).</summary>
+        public IEnumerable<TrafficRule.Body> CarBodies()
+        {
+            foreach (var a in _agents)
+                if (a.IsCar) yield return CarBody(a);
+        }
+
+        private TrafficRule.Body CarBody(Agent a)
+        {
+            var g = GridPoint(a.Feet);
+            float length = a.Vehicle != null ? a.Vehicle.length : CarLength, width = a.Vehicle != null ? a.Vehicle.width : CarWidth;
+            return new TrafficRule.Body(g.x, g.y, a.To.X - a.From.X, a.To.Y - a.From.Y, length * 0.5, width * 0.5);
+        }
+
+        private void GiveWay(float dt)
+        {
+            if (grid == null) return;
+            for (int i = 0; i < _agents.Count; i++)
+            {
+                var a = _agents[i];
+                if (!a.IsCar) continue;
+                var body = CarBody(a);
+                double free = double.PositiveInfinity;
+                bool forPedestrian = false;
+                for (int j = 0; j < _agents.Count; j++)
+                {
+                    if (i == j) continue;
+                    var o = _agents[j];
+                    double d;
+                    if (o.IsCar)
+                    {
+                        var other = CarBody(o);
+                        d = TrafficRule.FreeDistanceToCar(body, other);
+                        if (double.IsPositiveInfinity(d)) continue;
+                        bool sameWay = body.DirX * other.DirX + body.DirY * other.DirY > 0.5;
+                        if (!sameWay)
+                        {
+                            // Crossing paths: when each is in the other's way, the one further into the other's path goes first.
+                            if (!double.IsPositiveInfinity(TrafficRule.FreeDistanceToCar(other, body)))
+                            {
+                                other.Local(body.X, body.Y, out double mineAhead, out _);
+                                body.Local(other.X, other.Y, out double theirsAhead, out _);
+                                if (mineAhead > theirsAhead + 1e-6 || (System.Math.Abs(mineAhead - theirsAhead) <= 1e-6 && i < j)) continue;
+                            }
+
+                            if (a.CarWait > GiveUpWaitSeconds) continue;
+                        }
+                    }
+                    else
+                    {
+                        // v0.45.65: only someone walking across holds a vehicle up; nobody standing still blocks the road for ever.
+                        if (o.Schedule != null && !o.Schedule.Moves) continue;
+                        var p = GridPoint(o.Feet);
+                        d = TrafficRule.FreeDistanceToPedestrian(body, p.x, p.y, LaneOf(a));
+                    }
+
+                    if (d < free)
+                    {
+                        free = d;
+                        forPedestrian = !o.IsCar;
+                    }
+                }
+
+                float was = a.Speed;
+                a.Speed = (float)TrafficRule.NextSpeed(a.Speed, TrafficRule.AllowedSpeed(driveSpeed, free), dt);
+                if (a.Speed <= 1e-4f)
+                {
+                    if (was > 1e-4f)
+                    {
+                        TrafficStops++;
+                        if (forPedestrian) PedestrianStops++;
+                    }
+
+                    a.CarWait += dt;
+                    if (a.CarWait > LongestCarWait) LongestCarWait = a.CarWait;
+                }
+                else a.CarWait = 0f;
+            }
         }
 
         /// <summary>
@@ -870,7 +985,7 @@ namespace TownBuilder
             // Right-hand side of the direction of travel (in grid space), turned into a world offset.
             Vector2 right = (dx != 0 ? grid.AxisY * -dx : grid.AxisX * dy);
             // v0.45.34: each walker on their own line along the pavement (a pair side by side; alone: sidewalkOffset).
-            float offset = a.IsCar ? laneOffset : (a.Walker != null && a.PathOffset > 0f ? a.PathOffset : sidewalkOffset) * a.Side;
+            float offset = a.IsCar ? LaneOf(a) : (a.Walker != null && a.PathOffset > 0f ? a.PathOffset : sidewalkOffset) * a.Side;
             Vector2 side = right * offset;
             if (a.Walker != null)
             {
@@ -1038,6 +1153,9 @@ namespace TownBuilder
             return 1f - a.T + start;
         }
 
+        /// <summary>v0.45.64: rolled for each new crossing: some people stop at the kerb first, some cross straight away.</summary>
+        private bool SkipsKerbWait(Agent a) => _random.NextDouble() >= a.Walker.crossingWaitChance;
+
         /// <summary>
         /// v0.45.33: true when going through To means crossing a road and they still have to stand at the kerb first
         /// (and have a crossing activity), with that activity.
@@ -1130,7 +1248,7 @@ namespace TownBuilder
                 a.To = a.Route[0];
                 a.Route.RemoveAt(0);
                 a.SkipTurnAtTo = false;
-                a.WaitedAtTo = false;
+                a.WaitedAtTo = SkipsKerbWait(a);
                 EnsureRoute(a);
             }
 
@@ -1205,7 +1323,7 @@ namespace TownBuilder
             a.From = a.To;
             a.To = a.Route[0];
             a.Route.RemoveAt(0);
-            a.WaitedAtTo = false;
+            a.WaitedAtTo = SkipsKerbWait(a);
             EnsureRoute(a);
             Vector2 from = grid.CellCenterWorld(a.From);
             Vector2 dir = new Vector2(a.To.X - a.From.X, a.To.Y - a.From.Y);

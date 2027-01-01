@@ -496,7 +496,14 @@ namespace TownBuilder.EditorTools
                     e.FindPropertyRelative("walkSeconds").vector2Value = new Vector2(8f, 20f);
                     // v0.45.34: the pair: he walks beside her across the pavement (she on the outer side). v0.45.35: 0.18 cells (was 0.1), room to face each other.
                     e.FindPropertyRelative("companionId").stringValue = companion;
-                    e.FindPropertyRelative("companionGap").floatValue = 0.18f;
+                    // v0.45.65: 0.12: both fit on the raised walkway (0.31-0.49 cells out); at 0.18 he walked on the asphalt's edge.
+                    e.FindPropertyRelative("companionGap").floatValue = 0.12f;
+                    // v0.45.64: at a crossing about half the time they stand at the kerb a moment (their own activity) before
+                    // crossing; the rest cross straight away. (Only walkers with root-motion turns can; a pair never waits.)
+                    // Set here: fields of a new array element start empty, not at the class's defaults.
+                    e.FindPropertyRelative("crossingActivity").stringValue = companion == "" && count > 0 ? activity.id : "";
+                    e.FindPropertyRelative("crossingWaitSeconds").vector2Value = new Vector2(1f, 2.5f);
+                    e.FindPropertyRelative("crossingWaitChance").floatValue = 0.5f;
                     var acts = e.FindPropertyRelative("activities");
                     // v0.45.35: the couple's clips come turned to each side only ("talking_L", "talking_R").
                     bool has = front.TryGetClip(activity.clip, out _) || front.TryGetClip(activity.clip + "_L", out _);
@@ -1531,7 +1538,7 @@ namespace TownBuilder.EditorTools
             AddImage(At(window, "Backing", 30f, 256f, 1440f, 640f), new Color(1f, 0.97f, 0.88f), raycast: false);
 
             // Items: a scrolling grid under the frame (the frame hides what scrolls past the hole's edges).
-            var items = At(window, "Items", 34f, 260f, 1432f, 632f);
+            var items = At(window, "Items", 34f, 260f, 1432f, 516f); // v0.45.58: the upgrade needs strip sits under it
             var itemsHit = items.gameObject.AddComponent<Image>();
             itemsHit.color = new Color(0f, 0f, 0f, 0f);
             items.gameObject.AddComponent<RectMask2D>();
@@ -1591,6 +1598,31 @@ namespace TownBuilder.EditorTools
             capacity.textWrappingMode = TextWrappingModes.NoWrap;
             var note = Label(At(window, "UpgradeNote", 280f, 984f, 600f, 34f), "Text", "", 26, TextAnchor.MiddleCenter, new Color(0.6f, 0.4f, 0.25f), FontStyle.Bold);
 
+            // v0.45.58: what the next upgrade needs: a row of material pictures with have/need under the items.
+            var needs = At(window, "UpgradeNeeds", 40f, 780f, 1420f, 112f);
+            AddImage(needs, new Color(0.95f, 0.88f, 0.72f), raycast: false);
+            Label(MakeRect("Label", needs, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(S(24f), 0f), new Vector2(S(330f), 0f)),
+                "Text", "Upgrade needs:", 38, TextAnchor.MiddleLeft, brown, FontStyle.Bold).raycastTarget = false;
+            var needsRow = MakeRect("Row", needs, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(S(360f), 0f), new Vector2(-S(380f), 0f));
+            HRow(needsRow, 24, TextAnchor.MiddleLeft);
+            var needIcons = new Image[5];
+            var needTexts = new TMP_Text[5];
+            for (int i = 0; i < 5; i++)
+            {
+                var cell = MakeRect($"Need{i}", needsRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(S(190f), S(100f)));
+                var cellLayout = cell.gameObject.AddComponent<LayoutElement>();
+                cellLayout.preferredWidth = S(190f);
+                cellLayout.preferredHeight = S(100f);
+                var iconR = MakeRect("Icon", cell, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(S(88f), S(88f)));
+                needIcons[i] = iconR.gameObject.AddComponent<Image>();
+                needIcons[i].preserveAspect = true;
+                needIcons[i].raycastTarget = false;
+                needTexts[i] = Label(MakeRect("Count", cell, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(S(92f), 0f), new Vector2(-S(92f), 0f)),
+                    "Text", "0/0", 38, TextAnchor.MiddleLeft, brown, FontStyle.Bold);
+                needTexts[i].richText = true;
+                needTexts[i].raycastTarget = false;
+            }
+
             var upgradeRect = At(window, "ExpandButton", 889f, 918f, 340f, 112f);
             var upgradeImage = upgradeRect.gameObject.AddComponent<Image>();
             upgradeImage.sprite = upgradeSprite;
@@ -1644,7 +1676,9 @@ namespace TownBuilder.EditorTools
                 ("itemsParent", content), ("itemTemplate", itemView), ("emptyText", empty), ("titleText", title), ("expandButton", upgrade), ("closeButton", close),
                 ("detailRoot", detail.gameObject), ("detailBackdrop", backdrop), ("detailClose", detailClose), ("detailIcon", detailIcon),
                 ("detailName", detailName), ("detailInfo", detailInfo), ("detailSellOne", sellOne), ("detailSellAll", sellAll),
-                ("detailSellAllLabel", sellAllLabel));
+                ("detailSellAllLabel", sellAllLabel), ("needsRoot", needs.gameObject));
+            WireArray(panel, "needIcons", needIcons);
+            WireArray(panel, "needTexts", needTexts);
             detail.gameObject.SetActive(false);
             root.gameObject.SetActive(false);
             return panel;

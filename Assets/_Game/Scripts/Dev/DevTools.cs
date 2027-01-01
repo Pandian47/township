@@ -46,9 +46,10 @@ namespace TownBuilder
         public static void FillBarn(TownSceneController scene, GameContent content, int each = 10)
         {
             var storage = scene.Storage;
-            for (int i = 0; i < 50 && !storage.Upgrades.IsMaxed; i++)
+            for (int i = 0; i < 200 && !storage.Upgrades.IsMaxed; i++)
             {
                 scene.Wallet.AddCoins(storage.Upgrades.NextCost);
+                foreach (var (id, n) in storage.Upgrades.MissingMaterials(scene.Inventory)) scene.Inventory.Restore(id, n); // v0.45.58
                 if (!storage.TryExpand()) break;
             }
 

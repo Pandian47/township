@@ -969,3 +969,17 @@ that must be held for 1.5 s (`DevHoldButton`). Built by `SceneBuilder.BuildDevPa
 | Manual project setup | `ProjectSetup` editor script (menu + command line) | The setup is reproducible and reviewable, with no forgotten clicks. |
 | TextMeshPro UI | **TextMeshPro** since v0.7.0 (Milestone 3 step 4) | Started on legacy `Text` to keep batch setup simple; switched once the core loop worked. See section 6h. |
 | "Don't use placeholder art" | Generated placeholder sprites (`PH_*`) that follow the final conventions | Lets the code and pipeline be verified before AI art exists. Replace PNGs one by one (see AssetImportGuide.md). |
+
+### Barn upgrades with materials (v0.45.58)
+Barn upgrades cost coins **and** barn materials (owner's design: materials can't be bought with coins, so upgrading takes play).
+Rules live in `Domain/Economy/Market.cs` (`StorageUpgrades`), numbers in `GameContent` (Storage header), set by `ProjectSetup.ConfigureBarnUpgrades`:
+max level 50 (was 10); space +25 per level, +5 more every 10 levels; coins = 200 x (level+1) + 20 x level²;
+materials = Bolt, Hinge, Varnish, Planks, Bricks in that order: the first 2 kinds at first, one more every 5 levels, 1 of each plus 1 more every 5 levels.
+Bolt, Hinge and Varnish are new materials (icons from `Tools/ui/barn_material_art.py`); like all materials they drop from train crates and the truck.
+The Barn window shows an "Upgrade needs" row (picture + have/need, red when short). Upgrade stays tappable and says what is missing.
+
+### Owner's building sizes (v0.45.59)
+A home (Cottage) and a field are 1 x 1; the Town Hall (four homes) and the Dairy Shed are 2 x 2; the Barn, factories and other farms stay 3 x 3.
+`ProjectSetup.OwnerSizes` sets the footprints. The Cottage and Town Hall pictures keep their pixels and are drawn smaller (`Spec.VisualScale`: 1/2 and 2/3);
+the Dairy Shed is measured to its 2 x 2 plot. Shrinking never overlaps, so old towns keep every building where it was.
+v0.45.60 (owner): the factories and other farm buildings (Bakery, Feed Mill, Sugar Mill, Creamery, Juice Press, Chicken Coop, Truck Depot) are 2 x 2 as well; only the Barn stays 3 x 3.

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using TownBuilder.Domain;
 using UnityEngine;
 
 namespace TownBuilder
@@ -34,7 +36,22 @@ namespace TownBuilder
         [SerializeField, Min(1)] private int storageExpansionCapacity = 25;
         [Tooltip("Coins for the first expansion; expansion N costs N x this.")]
         [SerializeField, Min(0)] private int storageExpansionBaseCost = 200;
-        [SerializeField, Min(0)] private int storageExpansionMaxLevel = 10;
+        [SerializeField, Min(0)] private int storageExpansionMaxLevel = 50;
+        [Tooltip("v0.45.58: every this many upgrades, each upgrade adds GrowthAmount more space (0 = always the same).")]
+        [SerializeField, Min(0)] private int storageExpansionGrowthEvery = 10;
+        [SerializeField, Min(0)] private int storageExpansionGrowthAmount = 5;
+        [Tooltip("v0.45.58: barn materials every upgrade needs (not sold for coins: train crates, the truck, tasks).")]
+        [SerializeField] private List<MaterialDefinition> storageUpgradeMaterials = new List<MaterialDefinition>();
+        [Tooltip("Of each barn material, the first upgrade needs this many...")]
+        [SerializeField, Min(0)] private int storageMaterialBase = 1;
+        [Tooltip("...and one more every this many upgrades.")]
+        [SerializeField, Min(0)] private int storageMaterialEvery = 5;
+        [Tooltip("v0.45.58: low levels ask for this many kinds (first in the list)...")]
+        [SerializeField, Min(0)] private int storageMaterialKindsBase = 2;
+        [Tooltip("...and one more kind every this many upgrades.")]
+        [SerializeField, Min(0)] private int storageMaterialKindsEvery = 5;
+        [Tooltip("v0.45.58: coins climb faster as the barn grows: + this x level squared.")]
+        [SerializeField, Min(0)] private int storageExpansionCostGrowth = 20;
 
         [Header("Levels")]
         [Tooltip("XP needed for each level-up: entry 0 = level 1 to 2, entry 1 = level 2 to 3, ...")]
@@ -303,6 +320,30 @@ namespace TownBuilder
         public int StorageExpansionCapacity => storageExpansionCapacity;
         public int StorageExpansionBaseCost => storageExpansionBaseCost;
         public int StorageExpansionMaxLevel => storageExpansionMaxLevel;
+        public int StorageExpansionGrowthEvery => storageExpansionGrowthEvery;
+        public int StorageExpansionGrowthAmount => storageExpansionGrowthAmount;
+        public IReadOnlyList<MaterialDefinition> StorageUpgradeMaterials => storageUpgradeMaterials;
+        public int StorageMaterialBase => storageMaterialBase;
+        public int StorageMaterialEvery => storageMaterialEvery;
+
+        /// <summary>v0.45.58: the barn upgrade rules (coins, growing space, barn materials) at this level.</summary>
+        public StorageUpgrades CreateStorageUpgrades(int level) => new StorageUpgrades(level, storageExpansionCapacity,
+            storageExpansionBaseCost, storageExpansionMaxLevel, storageExpansionGrowthEvery, storageExpansionGrowthAmount,
+            storageUpgradeMaterials.Where(m => m != null && !string.IsNullOrEmpty(m.Id)).Select(m => m.Id).ToList(),
+            storageMaterialBase, storageMaterialEvery, storageMaterialKindsBase, storageMaterialKindsEvery, storageExpansionCostGrowth);
+
+#if UNITY_EDITOR
+        public void EditorConfigureStorageUpgrades(int maxLevel, int growthEvery, int growthAmount, List<MaterialDefinition> materials,
+            int materialBase, int materialEvery)
+        {
+            storageExpansionMaxLevel = maxLevel;
+            storageExpansionGrowthEvery = growthEvery;
+            storageExpansionGrowthAmount = growthAmount;
+            storageUpgradeMaterials = materials;
+            storageMaterialBase = materialBase;
+            storageMaterialEvery = materialEvery;
+        }
+#endif
 
         public bool TryGetBuilding(string id, out BuildingDefinition definition)
         {

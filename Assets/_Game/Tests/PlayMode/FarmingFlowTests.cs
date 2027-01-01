@@ -227,7 +227,20 @@ namespace TownBuilder.Tests
             Assert.AreEqual(0, scene.Inventory.Count("wheat"));
 
             int capacity = scene.Inventory.Capacity;
+            // v0.45.58: coins alone are not enough; the barn materials are needed too, and are used up.
+            string message = null;
+            scene.Storage.Notification += m => message = m;
+            Assert.IsFalse(scene.Storage.TryExpand(), "no barn materials yet");
+            StringAssert.Contains("Bolt", message);
+            Assert.AreEqual(capacity, scene.Inventory.Capacity);
+            int need = scene.Storage.Upgrades.NextMaterialAmount;
+            Assert.Greater(need, 0);
+            CollectionAssert.AreEqual(new[] { "bolt", "hinge" }, scene.Storage.Upgrades.NextMaterialIds, "the first upgrades ask for two kinds");
+            foreach (var id in scene.Storage.Upgrades.NextMaterialIds) scene.Inventory.TryAdd(id, need);
+            long before = scene.Wallet.Coins;
             Assert.IsTrue(scene.Storage.TryExpand());
+            Assert.AreEqual(0, scene.Inventory.Count("bolt") + scene.Inventory.Count("hinge"));
+            Assert.Less(scene.Wallet.Coins, before);
             Assert.AreEqual(capacity + content.StorageExpansionCapacity, scene.Inventory.Capacity);
 
             // Restart: expansion level survives.

@@ -118,6 +118,8 @@ namespace TownBuilder.EditorTools
             roads.Add(new Vector2Int(5, 3));
             roads.Add(new Vector2Int(5, 4));
             roads.Add(new Vector2Int(0, 6));
+            // v0.45.62: a long road with one piece taken out of the middle (two dead ends facing each other).
+            foreach (int x in new[] { 5, 6, 8, 9 }) roads.Add(new Vector2Int(x, 0));
 
             var tile = AssetDatabase.LoadAssetAtPath<JoinedRoadTile>(TilePath(Terrain.Road));
             const int cells = 10, tw = AsphaltTileWidth, th = AsphaltTileWidth / 2;
@@ -213,28 +215,33 @@ namespace TownBuilder.EditorTools
         public static string DetailPath(int mask, int detail) => $"{Folder}/PH_Road_Road_{mask:00}_{(detail == 1 ? "Manhole" : "Drains")}.png";
 
         // Sizes in tile units: a cell runs from -1 to 1 along each grid axis (so the road's middle is 0 and an edge is 1).
-        /// <summary>Half the width of the asphalt. Cars drive at 0.4 (StreetLife.laneOffset 0.2 cells), their outer side at about 0.68 (curb edge).</summary>
-        public const float RoadHalf = 0.64f;
-        /// <summary>The raised curb stone between the asphalt and the pavement slabs.</summary>
+        /// <summary>
+        /// Half the width of the asphalt (StreetLife.asphaltHalf = this / 2 cells). v0.45.65: each vehicle's lane keeps its outer side inside it.
+        /// v0.45.62: 0.62 (was 0.64; 0.70 was tried): the owner asked for a slightly narrower road and a wider raised walkway.
+        /// </summary>
+        public const float RoadHalf = 0.62f;
+        /// <summary>The curb's inner part, kept for the walkers' line checks (walkers stay outside RoadHalf + CurbWidth).</summary>
         public const float CurbWidth = 0.08f;
-        /// <summary>Rounded pavement corners where two streets meet (at most 1 - RoadHalf, so they stay inside the cell).</summary>
-        private const float Fillet = 0.28f;
+        /// <summary>
+        /// v0.45.62: the whole raised curb, from the asphalt to the grass (the road ends at its outer edge; there is no slab
+        /// pavement any more). Walkers walk along its top, so it is wide (0.36: from 0.62 out to 0.98).
+        /// </summary>
+        public const float CurbOuter = 0.36f;
+        /// <summary>Rounded curb corners where two streets meet (at most 1 - RoadHalf, so they stay inside the cell).</summary>
+        private const float Fillet = 0.30f;
         private const float DashHalfWidth = 0.035f;
 
         /// <summary>
-        /// Where walkers walk, in cells from the road's middle (StreetLife.sidewalkOffset): two thirds of the way across the
-        /// pavement from the curb, so their feet stay clear of the curb (their bodies are drawn up over the road on the near side).
+        /// Where walkers walk, in cells from the road's middle (StreetLife.sidewalkOffset, saved in the scenes).
+        /// v0.45.62: 0.40, the middle of the raised walkway's top (0.80 in tile units; was 0.453).
         /// </summary>
-        public const float PavementWalkCells = (RoadHalf + CurbWidth + 2f) / 3f * 0.5f;
+        public const float PavementWalkCells = 0.40f;
 
-        private static readonly Color Asphalt = new Color32(72, 76, 84, 255);
-        private static readonly Color Gutter = new Color32(58, 61, 68, 255);
-        private static readonly Color CurbTop = new Color32(232, 230, 224, 255);
-        private static readonly Color CurbFace = new Color32(150, 148, 142, 255);
+        private static readonly Color Asphalt = new Color32(66, 69, 74, 255);
+        private static readonly Color CurbTop = new Color32(192, 191, 185, 255);
+        private static readonly Color CurbFace = new Color32(146, 145, 140, 255);
         private static readonly Color CurbEdge = new Color32(108, 106, 102, 255);
-        private static readonly Color Slab = new Color32(204, 200, 190, 255);
         private static readonly Color SlabJoint = new Color32(160, 154, 144, 255);
-        private static readonly Color VergeEdge = new Color32(150, 144, 132, 255);
         private static readonly Color CentreLine = new Color32(244, 204, 64, 255);
         private static readonly Color Zebra = new Color32(240, 240, 236, 255);
         private static readonly Color IronRim = new Color32(52, 54, 58, 255);
@@ -261,15 +268,19 @@ namespace TownBuilder.EditorTools
                 byte alpha = src[(y / AsphaltScale) * sw + x / AsphaltScale].a;
                 if (alpha == 0) continue;
                 Color sum = Color.clear;
+                float cover = 0f;
                 for (int sy = 0; sy < ss; sy++)
                 for (int sx = 0; sx < ss; sx++)
                 {
                     float dx = (x + (sx + 0.5f) / ss - w * 0.5f) / (w * 0.5f), dy = (y + (sy + 0.5f) / ss - h * 0.5f) / (h * 0.5f);
-                    sum += AsphaltAt(dx + dy, dy - dx, shape, detail);
+                    var s = AsphaltAt(dx + dy, dy - dx, shape, detail);
+                    sum += s * s.a; // v0.45.62: round ends leave samples outside the road (alpha 0)
+                    cover += s.a;
                 }
 
-                var c = sum / (ss * ss);
-                px[y * w + x] = new Color(c.r, c.g, c.b, alpha / 255f);
+                if (cover <= 0f) continue;
+                var c = sum / cover;
+                px[y * w + x] = new Color(c.r, c.g, c.b, alpha / 255f * cover / (ss * ss));
             }
 
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -307,29 +318,50 @@ namespace TownBuilder.EditorTools
                 // end gets a round cap, a lone piece is a round patch and a bend a round outer curve.
                 if (IsBend)
                 {
-                    // A bend is a quarter ring round the corner its two streets share, so it keeps its width all the way round.
-                    float u = Has(RoadJoins.PlusX) ? 1f - a : 1f + a, v = Has(RoadJoins.PlusY) ? 1f - b : 1f + b;
-                    return Mathf.Abs(Mathf.Sqrt(u * u + v * v) - 1f) - RoadHalf;
+                    // v0.45.62 (owner: the full quarter ring was "too much curve"): an L of the two streets, its outer corner
+                    // rounded like a dead end's corners and its inner corner rounded like a junction's.
+                    float pa = Has(RoadJoins.PlusX) ? a : -a, pb = Has(RoadJoins.PlusY) ? b : -b; // + towards each street
+                    if (-pa > RoadHalf - CapCorner && -pb > RoadHalf - CapCorner)
+                        return Rounded(-pa - (RoadHalf - CapCorner), -pb - (RoadHalf - CapCorner));
+                    float lx = Mathf.Max(Mathf.Abs(b) - RoadHalf, -pa - RoadHalf), ly = Mathf.Max(Mathf.Abs(a) - RoadHalf, -pb - RoadHalf);
+                    // Only the inner corner is filleted; elsewhere a plain union (a round union would eat into the outer side).
+                    return pa > 0f && pb > 0f ? RoundUnion(lx, ly) : Mathf.Min(lx, ly);
                 }
 
-                float best = float.MaxValue;
-                if (Has(RoadJoins.PlusX)) best = Mathf.Min(best, Arm(a, b));
-                if (Has(RoadJoins.MinusX)) best = Mathf.Min(best, Arm(-a, b));
-                if (Has(RoadJoins.PlusY)) best = Mathf.Min(best, Arm(b, a));
-                if (Has(RoadJoins.MinusY)) best = Mathf.Min(best, Arm(-b, a));
-                // v0.45.31: dead ends and lone pieces end square with rounded corners (like a cul-de-sac).
-                if (Joins == 1) best = Has(RoadJoins.PlusX) ? Cap(-a, b) : Has(RoadJoins.MinusX) ? Cap(a, b) : Has(RoadJoins.PlusY) ? Cap(-b, a) : Cap(b, a);
-                if (Joins == 0) best = Box(Mathf.Abs(a), Mathf.Abs(b));
+                // v0.45.31: dead ends and lone pieces end with a round end (v0.45.62: a half circle / a circle).
+                if (Joins == 1) return Has(RoadJoins.PlusX) ? Cap(-a, b) : Has(RoadJoins.MinusX) ? Cap(a, b) : Has(RoadJoins.PlusY) ? Cap(-b, a) : Cap(b, a);
+                if (Joins == 0) return Box(Mathf.Abs(a), Mathf.Abs(b));
 
-                // Rounded pavement corners between two joining streets (inner curve of a bend, corners of junctions).
-                Round(ref best, RoadJoins.PlusX, RoadJoins.PlusY, a, b);
-                Round(ref best, RoadJoins.PlusX, RoadJoins.MinusY, a, -b);
-                Round(ref best, RoadJoins.MinusX, RoadJoins.PlusY, -a, b);
-                Round(ref best, RoadJoins.MinusX, RoadJoins.MinusY, -a, -b);
-                return best;
+                float dx, dy;
+                if (Joins == 2)
+                {
+                    // A straight piece: one band.
+                    return Has(RoadJoins.PlusX) ? Mathf.Abs(b) - RoadHalf : Mathf.Abs(a) - RoadHalf;
+                }
+
+                // Junctions: each joining street is a band from the middle out (square at the middle, so it doesn't bulge
+                // into the opposite side of a T junction).
+                // Both ways along an axis = one full band (two half bands would leave a seam at the middle).
+                bool px = Has(RoadJoins.PlusX), mx = Has(RoadJoins.MinusX), py = Has(RoadJoins.PlusY), my = Has(RoadJoins.MinusY);
+                dx = px && mx ? Mathf.Abs(b) - RoadHalf : px ? Half(a, b) : Half(-a, b);
+                dy = py && my ? Mathf.Abs(a) - RoadHalf : py ? Half(b, a) : Half(-b, a);
+
+                // v0.45.62: junctions: the streets merge with rounded corners (a "round union", so the curb and its faces
+                // follow the curve; the v0.45.31 corner patch left a straight edge inside the road, drawn as a dark wedge).
+                return RoundUnion(dx, dy);
             }
 
-            private const float CapCorner = 0.3f;
+            /// <summary>Two streets merged with a rounded inner corner of radius <see cref="Fillet"/>.</summary>
+            private static float RoundUnion(float dx, float dy)
+            {
+                const float r = Fillet;
+                float ux = Mathf.Max(r - dx, 0f), uy = Mathf.Max(r - dy, 0f);
+                return Mathf.Max(r, Mathf.Min(dx, dy)) - Mathf.Sqrt(ux * ux + uy * uy);
+            }
+
+            // v0.45.62: rounded corners of road ends and bends: half the road's half-width (was 0.3 of 0.64). A full half
+            // circle (RoadHalf) was tried and the owner found it "too much curve".
+            private const float CapCorner = RoadHalf * 0.5f;
 
             /// <summary>A rounded rectangle corner: u, v measured outward from where the straight sides end.</summary>
             private static float Rounded(float u, float v)
@@ -343,19 +375,8 @@ namespace TownBuilder.EditorTools
 
             private static float Box(float u, float v) => Rounded(u - (RoadHalf - CapCorner), v - (RoadHalf - CapCorner));
 
-            private static float Arm(float along, float across)
-            {
-                float t = Mathf.Max(0f, along);
-                return Mathf.Sqrt((along - t) * (along - t) + across * across) - RoadHalf;
-            }
+            private static float Half(float along, float across) => Mathf.Max(Mathf.Abs(across) - RoadHalf, -along);
 
-            private void Round(ref float best, int bitA, int bitB, float u, float v)
-            {
-                if (!Has(bitA) || !Has(bitB)) return;
-                const float c = RoadHalf + Fillet;
-                if (u < RoadHalf || u > c || v < RoadHalf || v > c) return;
-                best = Fillet - Mathf.Sqrt((u - c) * (u - c) + (v - c) * (v - c));
-            }
         }
 
         /// <summary>A repeatable 0..1 value per lattice point (lattice wraps every cell so neighbouring tiles match).</summary>
@@ -369,65 +390,189 @@ namespace TownBuilder.EditorTools
             }
         }
 
+        /// <summary>
+        /// Smooth value noise that repeats every cell (<paramref name="n"/> lattice steps per cell), so pieces join seamlessly.
+        /// a, b in tile units (-1..1 per cell); <paramref name="seed"/> picks an independent pattern.
+        /// </summary>
+        private static float CellNoise(float a, float b, int n, int seed)
+        {
+            float u = Mathf.Repeat((a + 1f) * 0.5f, 1f) * n, v = Mathf.Repeat((b + 1f) * 0.5f, 1f) * n;
+            int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v);
+            float fu = u - i, fv = v - j;
+            fu = fu * fu * (3f - 2f * fu);
+            fv = fv * fv * (3f - 2f * fv);
+            float H(int x, int y) => Hash(((x % n) + n) % n + seed * 7919, ((y % n) + n) % n + seed * 104729);
+            return Mathf.Lerp(Mathf.Lerp(H(i, j), H(i + 1, j), fu), Mathf.Lerp(H(i, j + 1), H(i + 1, j + 1), fu), fv);
+        }
+
+        /// <summary>A few octaves of <see cref="CellNoise"/>, 0..1 (about 0.5 on average).</summary>
+        private static float Mottle(float a, float b, int baseN, int seed) =>
+            CellNoise(a, b, baseN, seed) * 0.55f + CellNoise(a, b, baseN * 2, seed + 1) * 0.3f + CellNoise(a, b, baseN * 4, seed + 2) * 0.15f;
+
+        /// <summary>Per-pixel grain (repeats every cell): -1..1, with rare bright stones and dark pits like real asphalt.</summary>
+        private static float Grain(float a, float b, int n)
+        {
+            float h = Hash(Mathf.FloorToInt(Mathf.Repeat((a + 1f) * 0.5f, 1f) * n) % n + 31, Mathf.FloorToInt(Mathf.Repeat((b + 1f) * 0.5f, 1f) * n) % n + 57);
+            if (h > 0.965f) return 1f;   // a light stone in the mix
+            if (h < 0.03f) return -1f;   // a small pit
+            return (h - 0.5f) * 0.5f;
+        }
+
+        /// <summary>The light comes from the top left of the screen, which is +Y (b) in the cell's grid units.</summary>
+        private static readonly Vector2 LightDir = new Vector2(0f, 1f);
+        /// <summary>Up the screen, in grid units.</summary>
+        private static readonly Vector2 ScreenUp = new Vector2(0.7071f, 0.7071f);
+
+        /// <summary>Direction in which the distance to the asphalt grows (from the road towards the pavement), unit length.</summary>
+        private static Vector2 Outward(AsphaltShape shape, float a, float b, float d)
+        {
+            const float e = 0.01f;
+            var g = new Vector2(shape.Distance(a + e, b) - d, shape.Distance(a, b + e) - d);
+            return g.sqrMagnitude > 1e-10f ? g.normalized : Vector2.zero;
+        }
+
+        /// <summary>
+        /// v0.45.62: one point of the asphalt road, after the owner's reference: wide asphalt edged by one thick raised curb
+        /// that sits on the grass (no slab pavement), the curb running round every bend, dead end and lone piece as a ring.
+        /// Returns alpha 0 past the curb (grass shows through), or a soft see-through shadow just outside it.
+        /// </summary>
         private static Color AsphaltAt(float a, float b, AsphaltShape shape, int detail)
         {
             float d = shape.Distance(a, b);
 
+            if (d >= CurbOuter)
+            {
+                // Past the curb: grass. On the side away from the light the raised curb throws a short shadow onto it.
+                float od = d - CurbOuter;
+                const float shadowWidth = 0.08f;
+                if (od >= shadowWidth) return Color.clear;
+                var g0 = Outward(shape, a, b, d);
+                float away = Mathf.Max(0f, -Vector2.Dot(g0, LightDir)) * 0.6f + Mathf.Max(0f, -Vector2.Dot(g0, ScreenUp)) * 0.4f;
+                float k = 1f - od / shadowWidth;
+                return new Color(0.06f, 0.10f, 0.04f, 0.5f * away * k * k);
+            }
+
             if (d >= 0f)
             {
-                if (d < CurbWidth)
+                // The curb: a raised concrete band. Its road-side edge and outer edge are bevelled (lit on the side facing the
+                // light, shaded on the other), its top is flat with a concrete texture, and it is laid in short stones.
+                var g = Outward(shape, a, b, d);
+                float up = Vector2.Dot(g, ScreenUp), lit = Vector2.Dot(-g, LightDir);
+                float t = d / CurbOuter;
+                const float inner = 0.12f, outer = 0.88f;
+
+                // The outer edge facing the viewer: we see the curb's side standing up from the grass.
+                // Its height on screen grows smoothly with how much the edge faces the viewer (no notch where it turns away).
+                // v0.45.62: a taller side (the walkway stands clearly up from the grass, like the owner's reference).
+                float faceStart = 1f - 0.28f * Mathf.Clamp01(-up / 0.7071f);
+                if (t > faceStart && up < 0f)
                 {
-                    // Curb stone: lit top, a little darker towards its outer edge, short stones.
-                    float along = shape.Axis == 1 ? a : b;
-                    bool joint = shape.Axis != 0 && Mathf.Repeat((along + 1f) * 4f, 1f) < 0.03f;
-                    var top = Color.Lerp(CurbTop, CurbTop * 0.93f, d / CurbWidth);
-                    top.a = 1f;
-                    return joint ? Color.Lerp(top, SlabJoint, 0.6f) : top;
+                    float side = (t - faceStart) / (1f - faceStart);
+                    var face = Color.Lerp(CurbFace * 0.98f, CurbFace * 0.55f, side) * (0.95f + 0.06f * Mottle(a, b, 24, 11));
+                    if (side < 0.12f) face = Color.Lerp(CurbTop * 1.08f, face, side / 0.12f); // the rounded lip catching light
+                    face.a = 1f;
+                    return face;
                 }
 
-                // Pavement slabs, half a cell long (joints line up with the cell edges, so tiles join).
-                float ga = (a + 1f) * 2f, gb = (b + 1f) * 2f;
-                float fa = Mathf.Repeat(ga, 1f), fb = Mathf.Repeat(gb, 1f);
-                const float jw = 0.025f;
-                if (fa < jw || fa > 1f - jw || fb < jw || fb > 1f - jw) return SlabJoint;
-                float tint = 0.95f + 0.07f * Hash(Mathf.FloorToInt(ga) & 3, Mathf.FloorToInt(gb) & 3);
-                float speck = Hash(Mathf.FloorToInt((a + 1f) * 60f) % 120, Mathf.FloorToInt((b + 1f) * 60f) % 120);
-                var slab = Slab * (tint - (speck > 0.9f ? 0.05f : 0f));
-                // A soft darker rim where the pavement meets the grass (sides without a road).
-                float rim = 0f;
-                if (!shape.Has(RoadJoins.PlusX)) rim = Mathf.Max(rim, a);
-                if (!shape.Has(RoadJoins.MinusX)) rim = Mathf.Max(rim, -a);
-                if (!shape.Has(RoadJoins.PlusY)) rim = Mathf.Max(rim, b);
-                if (!shape.Has(RoadJoins.MinusY)) rim = Mathf.Max(rim, -b);
-                if (rim > 0.97f) slab = Color.Lerp(slab, VergeEdge, 0.7f);
-                slab.a = 1f;
-                return slab;
+                float slope = t < inner ? 1f - t / inner : t > outer ? -(t - outer) / (1f - outer) : 0f; // + rising, - falling
+                float shade = 1f + 0.32f * slope * lit;
+                if (t < inner) shade += 0.12f * (1f - Mathf.Abs(slope));          // a bright rim along the road-side edge
+                float concrete = 0.93f + 0.09f * Mottle(a, b, 24, 11) + 0.035f * Grain(a, b, 140);
+                var top = CurbTop * (shade * concrete);
+                if (t < 0.05f) top = Color.Lerp(CurbEdge, top, t / 0.05f);         // crisp edge against the road
+                // A shallow groove along the top, so the band reads as a stone with two worn edges.
+                if (Mathf.Abs(t - 0.5f) < 0.025f) top *= 0.93f;
+                float along = shape.Axis == 1 ? a : b;
+                // Joints only where the curb runs straight (not round the curve of a dead end).
+                bool straight = Mathf.Abs(g.x) > 0.999f || Mathf.Abs(g.y) > 0.999f;
+                bool joint = shape.Axis != 0 && straight && Mathf.Repeat((along + 1f) * 4f, 1f) < 0.02f;
+                if (joint) top = Color.Lerp(top, SlabJoint * 0.8f, 0.75f);
+                top.a = 1f;
+                return top;
             }
 
-            // Curb face: the side of the stone facing the viewer is a wide shaded band; elsewhere just a thin dark edge.
-            const float e = 0.02f;
-            bool curbAbove = shape.Distance(a + e, b + e) > d; // the curb is further up the screen than this road point
-            float face = curbAbove ? 0.07f : 0.02f;
-            if (d > -face) return curbAbove ? CurbFace : CurbEdge;
-
-            // Asphalt: fine speckle, darker gutter along the curb.
-            float n = Hash(Mathf.FloorToInt((a + 1f) * 48f) % 96, Mathf.FloorToInt((b + 1f) * 48f) % 96);
-            var road = Asphalt * (0.97f + 0.06f * n);
-            if (d > -face - 0.07f) road = Color.Lerp(Gutter, road, (-d - face) / 0.07f);
-            road.a = 1f;
-
-            if (TryIron(a, b, d, shape, detail, out var iron)) return iron;
-
-            if (shape.Joins >= 3)
+            // On the road. Next to a curb that is up the screen from here we see the curb's face (a band of shaded stone);
+            // every curb also darkens the gutter beside it, and the one on the light side throws a shadow onto the road.
             {
-                // Zebra crossings across each joining street, at the mouth of the junction.
-                if (ZebraAt(shape.Has(RoadJoins.PlusX), a, b) || ZebraAt(shape.Has(RoadJoins.MinusX), -a, b) ||
-                    ZebraAt(shape.Has(RoadJoins.PlusY), b, a) || ZebraAt(shape.Has(RoadJoins.MinusY), -b, a))
-                    return Zebra;
-                return road;
+                var g = Outward(shape, a, b, d);
+                float up = Vector2.Dot(g, ScreenUp), towardsLight = Vector2.Dot(g, LightDir);
+                float faceWidth = 0.03f + 0.13f * Mathf.Max(0f, up); // v0.45.62: a taller step up to the walkway
+                float dd = -d;
+                if (dd < faceWidth)
+                {
+                    float k = dd / faceWidth; // 0 at the top of the face, 1 at the road
+                    var face = Color.Lerp(CurbFace * 1.0f, CurbFace * 0.6f, k) * (0.95f + 0.06f * Mottle(a, b, 24, 11));
+                    if (up <= 0f) face = CurbEdge;
+                    face.a = 1f;
+                    return face;
+                }
+
+                var road = AsphaltSurface(a, b, shape);
+                float gutter = dd - faceWidth;
+                float occlusion = Mathf.Clamp01(1f - gutter / 0.09f);
+                road *= 1f - occlusion * occlusion * (0.22f + 0.14f * Mathf.Max(0f, towardsLight));
+                road.a = 1f;
+
+                if (TryIron(a, b, d, shape, detail, out var iron)) return iron;
+
+                float paintWear = Mottle(a, b, 12, 41);
+                Color Paint(Color c)
+                {
+                    // Road paint: a little worn and showing the grain through.
+                    float worn = Mathf.Clamp01((paintWear - 0.55f) * 1.2f) * 0.35f;
+                    var col = Color.Lerp(c, road, worn) * (0.97f + 0.04f * Grain(a, b, 160));
+                    col.a = 1f;
+                    return col;
+                }
+
+                if (shape.Joins >= 3)
+                {
+                    // Zebra crossings across each joining street, at the mouth of the junction.
+                    if (ZebraAt(shape.Has(RoadJoins.PlusX), a, b) || ZebraAt(shape.Has(RoadJoins.MinusX), -a, b) ||
+                        ZebraAt(shape.Has(RoadJoins.PlusY), b, a) || ZebraAt(shape.Has(RoadJoins.MinusY), -b, a))
+                        return Paint(Zebra);
+                    return road;
+                }
+
+                return CentreLineAt(a, b, shape) ? Paint(CentreLine) : road;
+            }
+        }
+
+        /// <summary>
+        /// The bare asphalt: dark grey with soft patches, fine grain with light stones, slightly polished wheel tracks in
+        /// each lane and a faint darker strip between the wheels. Repeats every cell, so the pieces join seamlessly.
+        /// </summary>
+        private static Color AsphaltSurface(float a, float b, AsphaltShape shape)
+        {
+            float patches = Mottle(a, b, 4, 1);          // big soft light/dark patches
+            float fine = Mottle(a, b, 20, 5);            // smaller blotches
+            float tone = 0.86f + 0.26f * patches + 0.1f * (fine - 0.5f) + 0.09f * Grain(a, b, 150);
+
+            // Wheel tracks: across the road, cars keep to their lane at 0.4 from the middle; the tyres run either side.
+            float across = float.MaxValue;
+            if (shape.IsBend)
+            {
+                float u = shape.Has(RoadJoins.PlusX) ? 1f - a : 1f + a, v = shape.Has(RoadJoins.PlusY) ? 1f - b : 1f + b;
+                across = Mathf.Abs(Mathf.Sqrt(u * u + v * v) - 1f);
+            }
+            else
+            {
+                if (shape.Has(RoadJoins.PlusX) || shape.Has(RoadJoins.MinusX)) across = Mathf.Min(across, Mathf.Abs(b));
+                if (shape.Has(RoadJoins.PlusY) || shape.Has(RoadJoins.MinusY)) across = Mathf.Min(across, Mathf.Abs(a));
+                if (shape.Joins >= 3) across = float.MaxValue; // junctions: traffic everywhere, no clear tracks
             }
 
-            return CentreLineAt(a, b, shape) ? CentreLine : road;
+            if (across < 1f)
+            {
+                float lane = Mathf.Abs(across - 0.4f);
+                float tyre = Mathf.Exp(-Mathf.Pow((lane - 0.14f) / 0.05f, 2f));       // the tyres' polished tracks
+                float drip = Mathf.Exp(-Mathf.Pow(lane / 0.04f, 2f));                // oil between the wheels
+                tone += 0.05f * tyre * (0.6f + 0.8f * fine) - 0.04f * drip * fine;
+            }
+
+            var c = Asphalt * tone;
+            c.a = 1f;
+            return c;
         }
 
         /// <summary>Dashes half a cell long with half-cell gaps, a dash across every cell edge so they run on from tile to tile.</summary>

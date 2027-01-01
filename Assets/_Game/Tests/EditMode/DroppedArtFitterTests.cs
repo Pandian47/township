@@ -31,8 +31,8 @@ namespace TownBuilder.Tests
         {
             var pixels = HazyBuilding(out int w, out int h);
             Assert.IsTrue(AiArtImporter.TryMeasureDropped(Coop, pixels, w, h, out float ppu, out Vector2 pivot));
-            // Walls 600 px wide = a 3x3 plot (3 cells, v0.45.56): 200 px per cell. The haze and the roof overhang don't count.
-            Assert.AreEqual(200f, ppu, 1f);
+            // Walls 600 px wide = a 2x2 plot (2 cells, v0.45.60): 300 px per cell. The haze and the roof overhang don't count.
+            Assert.AreEqual(300f, ppu, 1f);
             Assert.AreEqual(0.5f, pivot.x, 0.002f, "bottom corner in the middle of the walls");
             Assert.AreEqual(0.1f, pivot.y, 0.002f, "bottom of the building, not of the picture");
         }

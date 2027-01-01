@@ -120,26 +120,40 @@ namespace TownBuilder.EditorTools
 
         private const string Art = "Assets/_Game/Art";
 
-        /// <summary>v0.45.57: homes are drawn at this share of their 2 x 2 plot (see <see cref="Spec.VisualScale"/>).</summary>
-        public const float HomeScale = 0.7f;
+        /// <summary>v0.45.57: homes are drawn smaller than their picture (see <see cref="Spec.VisualScale"/>).</summary>
+        public const float HomeScale = 0.5f; // v0.45.59: a 1 x 1 home (the picture is 2 cells wide)
 
-        /// <summary>Draws the picture smaller (<see cref="Spec.VisualScale"/>) and moves it up so it stays centred on its plot.</summary>
+        /// <summary>
+        /// v0.45.62: the silo is drawn at this share of its 1 x 1 cell. Its base is round, so at full width it reaches past the
+        /// diamond's sides; at 75% the base ellipse fits inside the cell.
+        /// </summary>
+        public const float SiloScale = 0.75f;
+
+        /// <summary>
+        /// v0.45.62: lift for the silo (cells along both axes). <see cref="ApplyVisualScale"/> keeps a scaled picture on its bottom
+        /// corner, so this both centres the 75% silo on its cell and, because a round base's lowest point is not a corner, moves it
+        /// up a little more to put the base's centre on the cell's centre. (Gives the same pivot as the tested v0.45.62 branch.)
+        /// </summary>
+        public const float SiloLift = 0.2767f;
+
+        /// <summary>Draws the picture smaller (<see cref="Spec.VisualScale"/>) so it fits a footprint smaller than the picture was drawn for.</summary>
         private static void ApplyVisualScale(Spec spec, int h, ref float pixelsPerUnit, ref Vector2 pivot)
         {
             if (spec.VisualScale >= 0.999f || spec.VisualScale <= 0f) return;
+            // v0.45.59: the footprint itself is smaller now (not a small picture centred on a big plot), so the picture keeps its
+            // bottom corner on the footprint's bottom corner: only its size changes.
             pixelsPerUnit /= spec.VisualScale;
-            float cells = spec.Width / ArtConventions.PixelsPerUnit;          // square plot: cells along each side
-            float up = (1f - spec.VisualScale) * cells * 0.5f * 0.5f;            // shift along both axes: 0.25 world units up per cell each
-            pivot.y -= up * pixelsPerUnit / h;
         }
 
         // Footprint widths follow AssetImportGuide.md: (w + h) * 64 px. v0.45.56: the Barn, factories and animal farms are 3 x 3 (384 px).
         private static readonly Spec[] Specs =
         {
+            // v0.45.59 (owner): a home is 1 x 1 (a field's size) and the Town Hall 2 x 2 (four homes). Their pictures keep their
+            // pixel widths (256 and 384 px) and are drawn smaller to fit: half and two thirds.
             new Spec("cottage", Art + "/Buildings/Residential/PH_Building_cottage.png", Kind.Building, 256) { VisualScale = HomeScale },
-            new Spec("town_hall", Art + "/Buildings/Community/PH_Building_town_hall.png", Kind.Building, 384),
+            new Spec("town_hall", Art + "/Buildings/Community/PH_Building_town_hall.png", Kind.Building, 384) { VisualScale = 2f / 3f },
             new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 384),
-            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 384),
+            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
             // The platform deck is a little deeper than the 2x3 footprint: shift the picture away from the railway (grid +X).
             new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 400, 2, 3) { NudgeCells = new Vector2(0.45f, 0f), Detail = 3 }, // 400 px wide at 128 px per cell: 25% bigger than its 2 x 3 footprint (320)
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
@@ -161,12 +175,14 @@ namespace TownBuilder.EditorTools
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
             new Spec("train_wagon_loaded", Art + "/Vehicles/PH_Vehicle_wagon_loaded.png", Kind.Layer, 213),
             new Spec("train_wagon_cap", Art + "/Vehicles/PH_Vehicle_wagon_cap.png", Kind.Layer, 213),
-            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128),
-            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 384),
-            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 384),
-            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 384),
-            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 384),
-            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 384),
+            // v0.45.62: the round silo fits inside its 1 x 1 cell: drawn at 75% (height too, so it is not squeezed) and lifted so its
+            // round base sits in the middle of the diamond instead of spilling onto the neighbouring cells.
+            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128) { VisualScale = SiloScale, NudgeCells = SiloLift * Vector2.one },
+            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 256), // v0.45.59: 2 x 2
             new Spec("tree", Art + "/Buildings/Decorations/PH_Building_tree.png", Kind.Building, 128),
             new Spec("flower_bed", Art + "/Buildings/Decorations/PH_Building_flower_bed.png", Kind.Flat, 128),
             new Spec("bench", Art + "/Buildings/Decorations/PH_Building_bench.png", Kind.Building, 128),
@@ -182,8 +198,8 @@ namespace TownBuilder.EditorTools
             new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128)
                 { NudgeCells = -2f * ArtConventions.FieldSoilDrop * Vector2.one }, // v0.45.50: soil top on the cell, not the rim below it
             // Milestone 7 step 3: the orchard. Trees are drawn from tree.png by setup; these names replace them if supplied.
-            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 384),
-            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 384),
+            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 384) { VisualScale = 2f / 3f } /* v0.45.60: 2 x 2 (the picture is 384 px, 3 cells) */,
+            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 384) { VisualScale = 2f / 3f } /* v0.45.60: 2 x 2 (the picture is 384 px, 3 cells) */,
             new Spec("delivery_truck", Art + "/UI/PH_Icon_Truck.png", Kind.Icon, 128),
             new Spec("collections_chest", Art + "/UI/PH_Icon_Chest.png", Kind.Icon, 128),
             new Spec("lucky_clover", Art + "/Collectibles/PH_Collectible_lucky_clover.png", Kind.Icon, 128),

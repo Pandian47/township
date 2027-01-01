@@ -25,6 +25,10 @@ namespace TownBuilder
         [SerializeField] private TMP_Text emptyText;
         [SerializeField] private Button expandButton;
         [SerializeField] private Button closeButton;
+        [Tooltip("v0.45.58: the row under the items showing what the next upgrade needs (material picture + have/need).")]
+        [SerializeField] private GameObject needsRoot;
+        [SerializeField] private Image[] needIcons = new Image[0];
+        [SerializeField] private TMP_Text[] needTexts = new TMP_Text[0];
 
         [Header("Sell card")]
         [SerializeField] private GameObject detailRoot;
@@ -119,7 +123,8 @@ namespace TownBuilder
         // Tests.
         public IReadOnlyList<BarnItemView> VisibleItems => _items.Where(i => i.gameObject.activeSelf).ToList();
         public string CapacityLabel => capacityText.text;
-        public bool UpgradeInteractable => expandButton.interactable;
+        public bool UpgradeInteractable => expandButton.interactable && _storage.CanAffordExpansion;
+        public string UpgradeNoteText => upgradeNote.text;
         public void ClickUpgrade() => expandButton.onClick.Invoke();
         public void ClickSellOne() => detailSellOne.onClick.Invoke();
         public void ClickSellAll() => detailSellAll.onClick.Invoke();
@@ -164,6 +169,7 @@ namespace TownBuilder
 
             var upgrades = _storage.Upgrades;
             expandButton.gameObject.SetActive(!_silo);
+            ShowNeeds(!_silo && !upgrades.IsMaxed ? upgrades : null);
             if (_silo)
                 upgradeNote.text = "Field crops are kept here";
             else if (upgrades.IsMaxed)
@@ -173,12 +179,37 @@ namespace TownBuilder
             }
             else
             {
-                upgradeNote.text = $"Upgrade: +{upgrades.CapacityPerLevel} space for {upgrades.NextCost:N0} coins";
-                expandButton.interactable = _storage.CanAffordExpansion;
+                // v0.45.58: coins here, barn materials in the needs row. The button stays tappable: a tap says what is missing.
+                upgradeNote.text = $"+{upgrades.NextCapacity} space for {upgrades.NextCost:N0} coins";
+                expandButton.interactable = true;
             }
 
             RefreshDetail();
         }
+
+        /// <summary>Each material the next upgrade needs: its picture and have/need (red when short). Null hides the row.</summary>
+        private void ShowNeeds(TownBuilder.Domain.StorageUpgrades upgrades)
+        {
+            var ids = upgrades != null ? upgrades.NextMaterialIds : null;
+            bool show = ids != null && ids.Count > 0;
+            if (needsRoot != null) needsRoot.SetActive(show);
+            int need = show ? upgrades.NextMaterialAmount : 0;
+            for (int i = 0; i < needIcons.Length && i < needTexts.Length; i++)
+            {
+                bool used = show && i < ids.Count;
+                needIcons[i].transform.parent.gameObject.SetActive(used);
+                if (!used) continue;
+                _content.TryGetItem(ids[i], out var item);
+                needIcons[i].sprite = item != null ? item.Icon : null;
+                int have = _storage.Inventory.Count(ids[i]);
+                needTexts[i].text = have >= need ? $"<color=#4E8A22>{need}/{need}</color>" : $"<color=#C8442E>{have}</color>/{need}";
+            }
+        }
+
+        /// <summary>v0.45.58: the needs row as text, for tests ("bolt 3/3, hinge 1/3").</summary>
+        public string NeedsText => needsRoot == null || !needsRoot.activeSelf ? "" : string.Join(", ",
+            Enumerable.Range(0, needTexts.Length).Where(i => needIcons[i].transform.parent.gameObject.activeSelf)
+                .Select(i => $"{(needIcons[i].sprite != null ? needIcons[i].sprite.name : "?")} {System.Text.RegularExpressions.Regex.Replace(needTexts[i].text, "<.*?>", "")}"));
 
         private void RefreshDetail()
         {

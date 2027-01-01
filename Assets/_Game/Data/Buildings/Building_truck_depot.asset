@@ -17,7 +17,7 @@ MonoBehaviour:
   category: 0
   sprite: {fileID: 21300000, guid: 0e1caeab752c99f47baab68a09ce3fdb, type: 3}
   flippedSprite: {fileID: 0}
-  footprint: {x: 3, y: 3}
+  footprint: {x: 2, y: 2}
   unlockLevel: 11
   coinCost: 2500
   removable: 1

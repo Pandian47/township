@@ -237,7 +237,7 @@ namespace TownBuilder.Tests
             Assert.IsTrue(views.TryGetView(a, out var viewA));
             Assert.IsTrue(views.TryGetView(b, out var viewB));
             var panel = Object.FindAnyObjectByType<FactoryPanel>(FindObjectsInactive.Include);
-            Vector2 ScreenOf(BuildingView v) => Camera.main.WorldToScreenPoint(v.Anchor + new Vector3(0f, 0.3f, 0f));
+            Vector2 ScreenOf(BuildingView v) => Camera.main.WorldToScreenPoint(v.Anchor + new Vector3(0.6f * Mathf.Sign(v.Anchor.x - HallX(scene)), 0.75f, 0f)); // in its 3 x 3 footprint, on the side away from the Town Hall (v0.45.59: the hall beside it can hide the near side)
 
             // Long press: the building lifts (rises and draws in front); the ground footprint stays.
             float groundY = viewA.Anchor.y;
@@ -300,7 +300,7 @@ namespace TownBuilder.Tests
                 }
             Assert.IsTrue(found, "the town has a blocked spot");
 
-            Vector2 ScreenOf(BuildingView v) => Camera.main.WorldToScreenPoint(v.Anchor + new Vector3(0f, 0.3f, 0f));
+            Vector2 ScreenOf(BuildingView v) => Camera.main.WorldToScreenPoint(v.Anchor + new Vector3(0.6f * Mathf.Sign(v.Anchor.x - HallX(scene)), 0.75f, 0f)); // in its 3 x 3 footprint, on the side away from the Town Hall (v0.45.59: the hall beside it can hide the near side)
             scene.Placement.LongPressAt(ScreenOf(viewA));
             scene.Placement.SetPreviewOrigin(blocked);
             Assert.AreNotEqual(PlacementResult.Valid, scene.Placement.PreviewValidity);
@@ -320,6 +320,13 @@ namespace TownBuilder.Tests
             Assert.IsTrue(scene.Placement.Confirm());
             Assert.AreEqual(PlacementSystem.Mode.Idle, scene.Placement.CurrentMode);
             Assert.IsNull(Object.FindAnyObjectByType<FactoryPanel>(FindObjectsInactive.Include).FactoryId, "placing opens no window");
+        }
+
+        /// <summary>Where the Town Hall stands on screen (x, world units).</summary>
+        private static float HallX(TownSceneController scene)
+        {
+            var hall = scene.Town.Buildings.First(b => b.DefinitionId == "town_hall").InstanceId;
+            return Object.FindAnyObjectByType<TownBuildingController>().TryGetView(hall, out var v) ? v.Anchor.x : 0f;
         }
 
         private static string BuildBakery(TownSceneController scene, BuildingDefinition bakeryDef)

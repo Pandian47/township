@@ -138,7 +138,8 @@ namespace TownBuilder.Tests
         public void Materials_Exist_AreSellable_AndNeverRequested()
         {
             var ids = _content.Materials.Select(m => m.Id).ToList();
-            CollectionAssert.AreEquivalent(new[] { "planks", "bricks", "nails", "axe", "shovel", "saw" }, ids);
+            CollectionAssert.AreEquivalent(new[] { "planks", "bricks", "nails", "axe", "shovel", "saw", "bolt", "hinge", "varnish" }, ids);
+            CollectionAssert.AreEqual(new[] { "bolt", "hinge", "varnish", "planks", "bricks" }, _content.StorageUpgradeMaterials.Select(m => m.Id), "v0.45.58: barn upgrade materials");
             foreach (var m in _content.Materials)
             {
                 Assert.IsTrue(_content.TryGetItem(m.Id, out var item) && item == m, $"{m.Id} findable as an item");
