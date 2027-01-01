@@ -10,7 +10,10 @@ using UnityEngine.TestTools;
 
 namespace TownBuilder.Tests
 {
-    /// <summary>v0.42.0: the crop picker of an empty field is a dark bar of big icons with an info card above the pressed one.</summary>
+    /// <summary>
+    /// v0.42.0: the crop picker of an empty field is a dark bar of big icons with an info card above the pressed one.
+    /// v0.45.36: crops are planted only by dragging an icon over the fields (each empty field it passes is planted); a tap does not plant.
+    /// </summary>
     public sealed class CropBarTests
     {
         private string _saveDir;
@@ -44,7 +47,7 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator EmptyField_ShowsTheCropBar_CardsShowDetails_TapPlants()
+        public IEnumerator EmptyField_ShowsTheCropBar_CardsShowDetails_TapDoesNotPlant_DragPlants()
         {
             SceneManager.LoadScene(SceneNames.Town);
             yield return null;
@@ -92,29 +95,67 @@ namespace TownBuilder.Tests
                 Assert.IsFalse(locked.Interactable, "a locked crop can't be planted");
             }
 
+            // v0.45.36: locked crops of the next level are shown in grey (no lock); later levels are hidden.
+            var lockedButtons = bar.Buttons.Where(b => !b.IsUnlocked).ToList();
+            if (lockedButtons.Count > 0)
+            {
+                int next = lockedButtons.Min(b => b.Crop.UnlockLevel);
+                foreach (var b in lockedButtons)
+                {
+                    Assert.AreEqual(b.Crop.UnlockLevel == next, b.gameObject.activeSelf, $"{b.Crop.Id} (level {b.Crop.UnlockLevel}) shown only if it is the next level");
+                    Assert.IsTrue(b.IsGrey, $"{b.Crop.Id} is drawn in grey");
+                    Assert.IsNull(b.transform.Find("Lock"), "no lock picture");
+                }
+            }
+
+            Assert.IsTrue(bar.Buttons.Where(b => b.IsUnlocked).All(b => b.gameObject.activeSelf && !b.IsGrey), "unlocked crops in colour");
+            var barRect = (RectTransform)bar.transform;
+            Assert.AreEqual(CropBar.BottomMargin, barRect.anchoredPosition.y, 0.01f, "the bar sits along the bottom of the screen");
+
             bar.HideCard(wheat); // not the icon the card is for: ignored
             bar.HideCard(locked != null ? locked : paid != null ? paid : wheat);
             Assert.IsFalse(bar.CardVisible);
 
-            // A tap plants it: the bar goes away and the progress panel takes over.
-            wheat.Click();
+            // v0.45.36: a tap on the icon does not plant any more.
+            var tap = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, wheat.transform.position) };
+            ExecuteEvents.Execute(wheat.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(wheat.gameObject, tap, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(wheat.gameObject, tap, ExecuteEvents.pointerClickHandler);
+            yield return null;
+            Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(field), "a tap only shows the card");
+            Assert.IsTrue(bar.gameObject.activeSelf);
+
+            // Dragging it onto the field plants it: the bar goes away and the progress panel takes over.
+            Assert.IsTrue(Object.FindAnyObjectByType<TownBuildingController>().TryGetView(field, out var fieldView));
+            Vector2 slot = RectTransformUtility.WorldToScreenPoint(null, wheat.transform.position);
+            Drag(wheat, slot, Camera.main.WorldToScreenPoint(fieldView.Anchor + new Vector3(0f, 0.15f, 0f)));
             yield return null;
             Assert.AreEqual(PlotStage.Growing, scene.Farming.GetStage(field));
             Assert.IsFalse(bar.gameObject.activeSelf);
         }
 
-        private static void Drag(CropButtonView button, Vector2 from, Vector2 to)
+        /// <summary>Picks the icon up (upwards, out of the bar), moves the finger through each point in turn and lets go at the last.</summary>
+        private static void Drag(CropButtonView button, Vector2 from, params Vector2[] path)
         {
-            var es = EventSystem.current;
-            var e = new PointerEventData(es) { pressPosition = from, position = from + new Vector2(0f, 80f) }; // dragged upwards, out of the bar
-            ExecuteEvents.Execute(button.gameObject, e, ExecuteEvents.beginDragHandler);
-            e.position = to;
-            ExecuteEvents.Execute(button.gameObject, e, ExecuteEvents.dragHandler);
+            var e = BeginDrag(button, from);
+            foreach (var point in path)
+            {
+                e.position = point;
+                ExecuteEvents.Execute(button.gameObject, e, ExecuteEvents.dragHandler);
+            }
+
             ExecuteEvents.Execute(button.gameObject, e, ExecuteEvents.endDragHandler);
         }
 
+        private static PointerEventData BeginDrag(CropButtonView button, Vector2 from)
+        {
+            var e = new PointerEventData(EventSystem.current) { pressPosition = from, position = from + new Vector2(0f, 80f) };
+            ExecuteEvents.Execute(button.gameObject, e, ExecuteEvents.beginDragHandler);
+            return e;
+        }
+
         [UnityTest]
-        public IEnumerator DraggingAnIcon_PlantsTheEmptyFieldItIsDroppedOn_AnyField()
+        public IEnumerator DraggingAnIcon_PlantsEveryEmptyFieldItPassesOver()
         {
             SceneManager.LoadScene(SceneNames.Town);
             yield return null;
@@ -145,36 +186,43 @@ namespace TownBuilder.Tests
             var wheat = bar.Buttons.First(b => b.Crop.Id == "wheat");
             Vector2 slot = RectTransformUtility.WorldToScreenPoint(null, wheat.transform.position);
 
-            // 1. Let go over nothing plantable (open ground): nothing is planted, the bar stays.
-            Drag(wheat, slot, new Vector2(3f, cam.pixelHeight * 0.5f));
-            Assert.IsFalse(bar.IsDraggingCrop, "the copy is gone after the drop");
-            Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(selected));
-            Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(other));
-            Assert.IsTrue(bar.gameObject.activeSelf, "the bar stays when nothing was planted");
-
-            // 2. While dragging, the copy follows the finger and knows whether it is over an empty field.
-            var e = new PointerEventData(EventSystem.current) { pressPosition = slot, position = slot + new Vector2(0f, 80f) };
-            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.beginDragHandler);
+            // 1. While dragging, the copy follows the finger and knows whether it is over an empty field.
+            var e = BeginDrag(wheat, slot);
             Assert.IsTrue(bar.IsDraggingCrop);
             Assert.AreEqual("wheat", bar.DraggedCrop.Id);
             Assert.IsTrue(bar.CanDropAt(OnField(otherView)), "an empty field takes the crop");
             Assert.IsFalse(bar.CanDropAt(new Vector2(3f, cam.pixelHeight * 0.5f)), "open ground does not");
-            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.endDragHandler); // let go where it started: nothing planted
-            Assert.IsFalse(bar.IsDraggingCrop);
-
-            // 3. Drop it on the OTHER empty field: that field is planted, the selected one is not.
-            Drag(wheat, slot, OnField(otherView));
-            Assert.AreEqual(PlotStage.Growing, scene.Farming.GetStage(other), "the field it was dropped on is planted");
-            Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(selected), "the selected field is not");
-            yield return null;
-            Assert.IsFalse(bar.gameObject.activeSelf, "planting ends the selection, like the tap does");
-
-            // 4. A field that is already growing takes nothing more.
-            scene.Placement.SelectBuilding(selected);
-            yield return null;
-            Drag(wheat, slot, OnField(otherView));
+            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.endDragHandler); // let go where it started (over the bar): nothing planted
+            Assert.IsFalse(bar.IsDraggingCrop, "the copy is gone after the drop");
             Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(selected));
-            Assert.AreEqual(PlotStage.Growing, scene.Farming.GetStage(other));
+            Assert.AreEqual(PlotStage.Empty, scene.Farming.GetStage(other));
+            yield return null;
+            Assert.IsTrue(bar.gameObject.activeSelf, "the bar stays when nothing was planted");
+
+            // 2. One stroke over the selected field and on to the other one plants both. The bar stays up while the finger is down,
+            //    even once the selected field itself is growing.
+            long coins = scene.Wallet.Coins;
+            e = BeginDrag(wheat, slot);
+            e.position = OnField(selectedView);
+            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.dragHandler);
+            Assert.AreEqual(PlotStage.Growing, scene.Farming.GetStage(selected), "planted as soon as the finger passes over it");
+            yield return null;
+            Assert.IsTrue(bar.IsDraggingCrop && bar.gameObject.activeSelf, "still holding the seed");
+            e.position = OnField(otherView);
+            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.dragHandler);
+            e.position = OnField(selectedView); // back over the first field: it is not planted twice
+            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(wheat.gameObject, e, ExecuteEvents.endDragHandler);
+            Assert.AreEqual(PlotStage.Growing, scene.Farming.GetStage(other), "the next field on the way is planted too");
+            Assert.AreEqual(coins - 2 * wheat.Crop.SeedCoinCost, scene.Wallet.Coins, "two fields, two seeds paid");
+            yield return null;
+            Assert.IsFalse(bar.gameObject.activeSelf, "planting ends the selection when the finger lifts");
+
+            // 3. Fields that are already growing take nothing more.
+            scene.Placement.SelectBuilding(other);
+            yield return null;
+            Assert.IsFalse(bar.gameObject.activeSelf, "a growing field shows its progress, not the crop bar");
+            Assert.AreEqual(coins - 2 * wheat.Crop.SeedCoinCost, scene.Wallet.Coins);
         }
 
         [UnityTest]

@@ -82,11 +82,11 @@ namespace TownBuilder.Tests
             scene.Tasks.Board.Restore(0, task.ToSpec(), task.Amount);
 
             // Full barn: claim waits.
-            scene.Inventory.TryAdd("wheat", scene.Inventory.FreeSpace);
+            scene.Inventory.TryAdd("bread", scene.Inventory.FreeSpace); // v0.45.55: goods fill the barn (crops go in the silo)
             Assert.IsFalse(scene.Tasks.Claim(0), "no room for the planks");
             Assert.IsTrue(scene.Tasks.Board.Get(0).IsComplete, "task stays claimable");
 
-            scene.Inventory.TryRemove("wheat", 5);
+            scene.Inventory.TryRemove("bread", 5);
             long coins = scene.Wallet.Coins;
             Assert.IsTrue(scene.Tasks.Claim(0));
             Assert.AreEqual(task.RewardMaterialAmount, scene.Inventory.Count("planks"));

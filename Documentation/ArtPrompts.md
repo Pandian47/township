@@ -70,6 +70,8 @@ Background: plain solid flat magenta (#FF00FF).
 
 ## 7–10. Wheat, 4 growth stages → `wheat_1.png` … `wheat_4.png`
 
+> Not used since v0.45.41: wheat is drawn by hand in five stages (`Sources/wheat_stage1..5.svg`), and the art importer skips these files.
+
 Generate four times, changing only the stage text.
 
 ```
@@ -85,6 +87,8 @@ Stages:
 * `wheat_4`: "4 of 4: ripe golden wheat with full ears"
 
 ## 11–14. Corn, 4 growth stages → `corn_1.png` … `corn_4.png`
+
+> Not used since v0.45.42: corn is drawn by hand (`Sources/corn_stage1..5.svg`), and the art importer skips these files.
 
 Same prompt as wheat, replacing "wheat" with "corn". Stages:
 * `corn_1`: "1 of 4: tiny green sprouts"
@@ -134,6 +138,8 @@ Background: plain solid flat magenta (#FF00FF).
 
 ### Soybean, 4 growth stages → `soybean_1.png` … `soybean_4.png`
 
+> Not used since v0.45.48: soybean is drawn by hand (`Sources/soybean_stage1..3.svg`, `Sources/crop_plants`), and the art importer skips these files.
+
 Same prompt as wheat (section 7–10), replacing "wheat" with "soybean". Stages:
 * `soybean_1`: "1 of 4: tiny green sprouts with two round leaves"
 * `soybean_2`: "2 of 4: small leafy green soybean bushes"
@@ -181,6 +187,8 @@ Background: plain solid flat magenta (#FF00FF).
 ```
 
 ### Sugarcane, 4 growth stages → `sugarcane_1.png` … `sugarcane_4.png`
+
+> Not used since v0.45.46: sugarcane is drawn by hand (`Sources/sugarcane_stage1..3.svg`, `Sources/crop_plants`), and the art importer skips these files.
 
 Same prompt as wheat (section 7–10), replacing "wheat" with "sugarcane". Stages:
 * `sugarcane_1`: "1 of 4: short green shoots"

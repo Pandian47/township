@@ -8,7 +8,7 @@ namespace TownBuilder.Tests
     public static class TestTown
     {
         /// <summary>
-        /// v0.45.5: a new town starts with a Cottage and a Dairy Shed. Tests written for the bare town (they build their own
+        /// v0.45.5: a new town starts with a Cottage and a Dairy Shed (and, since the V4 art, a Feed Mill). Tests written for the bare town (they build their own
         /// cottage, tap a spot, or count the effects of idle factories) remove them first, the way a player would.
         /// </summary>
         public static void RemoveStarterExtras(TownSceneController scene)
@@ -20,6 +20,10 @@ namespace TownBuilder.Tests
                 scene.Placement.SelectBuilding(id);
                 scene.Placement.RemoveSelected();
             }
+
+            // The Feed Mill can't be removed by the player; tests take it out of the town directly.
+            foreach (var id in scene.Town.Buildings.Where(b => b.DefinitionId == "feed_mill").Select(b => b.InstanceId).ToList())
+                scene.Town.Remove(id);
 
             scene.Placement.Cancel();
         }

@@ -10,8 +10,9 @@ namespace TownBuilder
     /// <summary>
     /// The crop picker for an empty field (v0.42.0): a dark rounded bar along the bottom with a row of big crop icons you can scroll
     /// (white chevrons at both ends), and a cream info card above the icon you press or hover: name, price (or "Free"), how many are
-    /// in the barn and how long the crop takes to grow. A tap on an icon plants it. Built in code (no scene objects), owned by
-    /// <see cref="FieldPanel"/>. Pictures come from <see cref="CueSprites"/>.
+    /// in the barn and how long the crop takes to grow. v0.45.36: crops are planted only by dragging: pick an icon up and move it
+    /// over the fields, and every empty field the finger passes over is planted (a tap just shows the card). Built in code (no
+    /// scene objects), owned by <see cref="FieldPanel"/>. Pictures come from <see cref="CueSprites"/>.
     /// </summary>
     public sealed class CropBar : MonoBehaviour
     {
@@ -25,7 +26,7 @@ namespace TownBuilder
         private TMP_FontAsset _font;
         private Sprite _coin;
         private Sprite _barn;
-        private Sprite _lock;
+        private Material _grayscale;
 
         private RectTransform _bar;
         private RectTransform _viewport;
@@ -49,16 +50,24 @@ namespace TownBuilder
         private Inventory _inventory;
         private CropButtonView _cardFor;
 
-        // Drag and drop: a copy of the icon follows the finger, and where it is let go the field under it is planted.
+        // Drag to sow: a copy of the icon follows the finger, and each field the finger passes over is planted.
         private const float GhostSize = 210f;
         private const float GhostLift = 120f;
         private RectTransform _ghost;
         private Image _ghostImage;
         private CropButtonView _dragView;
         private bool _scrollDrag;
+        private Vector2 _lastFinger;
 
-        /// <summary>Raised when a dragged crop icon is let go: the crop and the screen position (the owner plants what is there).</summary>
-        public event Action<CropDefinition, Vector2> Dropped;
+        /// <summary>
+        /// Raised for each point along the finger's path while a crop is dragged (outside the bar): the crop and a screen position.
+        /// The owner plants the empty field there. Points are at most <see cref="SowingStroke.DefaultSpacing"/> pixels apart, so a
+        /// fast swipe does not jump over a field.
+        /// </summary>
+        public event Action<CropDefinition, Vector2> Sowing;
+
+        /// <summary>Raised when a dragged crop is let go (or the drag is cancelled): the stroke is over.</summary>
+        public event Action<CropDefinition> SowingEnded;
 
         /// <summary>Asked while dragging: can the crop be dropped at this screen position (an empty field under it)? Tints the copy.</summary>
         public Func<Vector2, bool> CanDropAt { get; set; }
@@ -76,7 +85,10 @@ namespace TownBuilder
         public float ContentWidth => _content != null ? _content.rect.width : 0f;
         public float ViewportWidth => _viewport != null ? _viewport.rect.width : 0f;
 
-        public static CropBar Create(RectTransform parent, TMP_FontAsset font, Sprite coinIcon, Sprite barnIcon, Sprite lockIcon)
+        /// <summary>Distance from the bottom of the safe area to the bar (v0.45.36: along the bottom edge of the screen).</summary>
+        public const float BottomMargin = 14f;
+
+        public static CropBar Create(RectTransform parent, TMP_FontAsset font, Sprite coinIcon, Sprite barnIcon, Material grayscale)
         {
             var go = new GameObject("CropBar", typeof(RectTransform));
             go.layer = parent.gameObject.layer;
@@ -84,18 +96,18 @@ namespace TownBuilder
             bar._font = font != null ? font : TMP_Settings.defaultFontAsset;
             bar._coin = coinIcon;
             bar._barn = barnIcon;
-            bar._lock = lockIcon;
+            bar._grayscale = grayscale;
             bar.Build((RectTransform)go.transform, parent);
             return bar;
         }
 
-        public void Bind(IEnumerable<CropDefinition> crops, FarmingController farming, Wallet wallet, Inventory inventory, Action<CropDefinition> onCropClicked)
+        public void Bind(IEnumerable<CropDefinition> crops, FarmingController farming, Wallet wallet, Inventory inventory)
         {
             _farming = farming;
             _wallet = wallet;
             _inventory = inventory;
             foreach (var crop in crops)
-                _buttons.Add(CropButtonView.Create(_content, this, crop, _font, _lock, onCropClicked, ShowCard, button => HideCard(button)));
+                _buttons.Add(CropButtonView.Create(_content, this, crop, _grayscale, ShowCard, button => HideCard(button)));
             Refresh();
             SetShown(false);
         }
@@ -112,20 +124,34 @@ namespace TownBuilder
 
         private void CancelDrag()
         {
+            var crop = _ghost != null && _dragView != null ? _dragView.Crop : null;
             if (_ghost != null) Destroy(_ghost.gameObject);
             _ghost = null;
             _ghostImage = null;
             if (_dragView != null) _dragView.SetDragging(false);
             _dragView = null;
             _scrollDrag = false;
+            if (crop != null) SowingEnded?.Invoke(crop);
         }
 
-        /// <summary>Updates which crops are locked or unaffordable (and the stock on an open card).</summary>
+        /// <summary>
+        /// Updates which crops are locked or unaffordable (and the stock on an open card). v0.45.36: locked crops of the next level
+        /// are shown in grey (no lock); crops of later levels are hidden.
+        /// </summary>
         public void Refresh()
         {
             if (_farming == null) return;
+            var locked = new List<int>();
             foreach (var b in _buttons)
-                b.Refresh(_farming.IsUnlocked(b.Crop), _wallet.CanAffordCoins(b.Crop.SeedCoinCost));
+                if (!_farming.IsUnlocked(b.Crop)) locked.Add(b.Crop.UnlockLevel);
+            int? next = UnlockPreview.NextLevel(locked);
+            foreach (var b in _buttons)
+            {
+                bool unlocked = _farming.IsUnlocked(b.Crop);
+                b.Refresh(unlocked, _wallet.CanAffordCoins(b.Crop.SeedCoinCost));
+                b.gameObject.SetActive(UnlockPreview.IsShown(unlocked, b.Crop.UnlockLevel, next));
+            }
+
             if (_cardFor != null && CardVisible) _stock.text = _inventory != null ? _inventory.Count(_cardFor.Crop.Id).ToString() : "0";
         }
 
@@ -133,7 +159,8 @@ namespace TownBuilder
 
         /// <summary>
         /// A drag that starts on an icon either scrolls the row (mostly sideways, when the row is wider than the bar) or picks the
-        /// crop up (any other direction): a copy of the icon follows the finger until it is let go.
+        /// crop up (any other direction): a copy of the icon follows the finger until it is let go, sowing the fields on its way.
+        /// A locked or unaffordable crop can't be picked up.
         /// </summary>
         public void BeginDrag(CropButtonView view, UnityEngine.EventSystems.PointerEventData e)
         {
@@ -145,6 +172,7 @@ namespace TownBuilder
                 return;
             }
 
+            if (!view.Interactable) return;
             _dragView = view;
             HideCard(null);
             view.SetDragging(true);
@@ -162,6 +190,8 @@ namespace TownBuilder
             _ghostImage.preserveAspect = true;
             _ghostImage.raycastTarget = false;
             MoveGhost(e.position);
+            _lastFinger = e.pressPosition;
+            SowAlong(e.position);
         }
 
         public void Drag(UnityEngine.EventSystems.PointerEventData e)
@@ -169,8 +199,34 @@ namespace TownBuilder
             if (_scrollDrag) { _scroll.OnDrag(e); return; }
             if (_ghost == null) return;
             MoveGhost(e.position);
+            SowAlong(e.position);
+            if (_ghostImage == null) return; // the stroke ended while sowing
             bool ok = CanDropAt == null || CanDropAt(e.position);
             _ghostImage.color = new Color(1f, 1f, 1f, ok ? 1f : 0.55f);
+        }
+
+        /// <summary>Walks the finger's path since the last position in small steps and asks the owner to plant at each point.</summary>
+        private void SowAlong(Vector2 finger)
+        {
+            var crop = _dragView != null ? _dragView.Crop : null;
+            if (crop == null) return;
+            var from = _lastFinger;
+            _lastFinger = finger;
+            int steps = SowingStroke.StepsBetween(from.x, from.y, finger.x, finger.y);
+            for (int i = 1; i <= steps && _ghost != null; i++)
+            {
+                var point = Vector2.Lerp(from, finger, (float)i / steps);
+                if (IsOverBar(point)) continue; // fields hidden behind the bar are not planted
+                Sowing?.Invoke(crop, point);
+            }
+        }
+
+        private bool IsOverBar(Vector2 screen)
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            var uiCamera = canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+            return RectTransformUtility.RectangleContainsScreenPoint(_bar, screen, uiCamera) ||
+                   (CardVisible && RectTransformUtility.RectangleContainsScreenPoint(_card, screen, uiCamera));
         }
 
         public void EndDrag(UnityEngine.EventSystems.PointerEventData e)
@@ -183,13 +239,8 @@ namespace TownBuilder
             }
 
             if (_ghost == null) return;
-            var crop = _dragView.Crop;
-            _dragView.SetDragging(false);
-            Destroy(_ghost.gameObject);
-            _ghost = null;
-            _ghostImage = null;
-            _dragView = null;
-            Dropped?.Invoke(crop, e.position);
+            SowAlong(e.position);
+            CancelDrag(); // also raises SowingEnded
         }
 
         private void MoveGhost(Vector2 screenPosition)
@@ -314,7 +365,7 @@ namespace TownBuilder
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 205f);
+            rect.anchoredPosition = new Vector2(0f, BottomMargin);
             rect.sizeDelta = new Vector2(Width, Height);
             _bar = rect;
 

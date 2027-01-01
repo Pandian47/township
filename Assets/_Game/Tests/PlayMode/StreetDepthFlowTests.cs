@@ -53,14 +53,14 @@ namespace TownBuilder.Tests
                 return new Vector3(p.x, p.y, 0f);
             }
 
-            var g = street.GridPoint(World(14.5f, 16.5f));
-            Assert.AreEqual(14.5f, g.x, 0.01f, "world to grid");
-            Assert.AreEqual(16.5f, g.y, 0.01f);
+            var g = street.GridPoint(World(13.9f, 16.6f));
+            Assert.AreEqual(13.9f, g.x, 0.01f, "world to grid");
+            Assert.AreEqual(16.6f, g.y, 0.01f);
             // Sorting height (x + y) a walker gets: their own, lowered below the front corner of buildings they stand in front of.
             float SortedUp(float x, float y) => x + y - street.SortLiftAt(World(x, y)) / Mathf.Abs(grid.AxisX.y);
 
-            Assert.Less(SortedUp(14.5f, 16.5f), 30f, "on the street in front of the starting Cottage (front corner 13 + 17): drawn over it");
-            Assert.GreaterOrEqual(SortedUp(14.5f, 19.5f), 30f, "behind it: still behind it");
+            Assert.Less(SortedUp(13.9f, 16.6f), 30f, "on the street in front of the starting Cottage (1 x 1 since v0.45.59, front corner 13 + 17): drawn over it");
+            Assert.GreaterOrEqual(SortedUp(13.5f, 18.5f), 30f, "behind it: still behind it");
 
             // The owner's screenshot: someone on the field side of the main street, in front of the starting fields (row 17)
             // and behind the starting Dairy Shed across the road (front corner 21 + 13 = 34).

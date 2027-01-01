@@ -148,7 +148,7 @@ namespace TownBuilder.EditorTools
             var layout = new (string id, int x, int y)[]
             {
                 ("town_hall", 18, 18), ("cottage", 13, 19), ("cottage", 13, 22), ("barn", 20, 12),
-                ("bakery", 17, 12), ("silo", 24, 19), ("cottage", 18, 22), ("feed_mill", 23, 12), ("chicken_coop", 21, 23), ("dairy_shed", 24, 22), ("sugar_mill", 27, 21), ("creamery", 27, 17), ("train_station", 10, 18), ("tree", 15, 17), ("tree", 15, 19), ("flower_bed", 17, 21), ("bench", 21, 21), ("fountain", 13, 13), ("rail_mountain", ProjectSetup.MountainOrigin.x, ProjectSetup.MountainOrigin.y),
+                ("bakery", 17, 12), ("cottage", 18, 22), ("feed_mill", 23, 12), ("chicken_coop", 21, 23), ("dairy_shed", 24, 22), ("sugar_mill", 27, 21), ("creamery", 27, 17), ("train_station", 10, 18), ("tree", 15, 17), ("tree", 15, 19), ("flower_bed", 17, 21), ("bench", 21, 21), ("fountain", 13, 13), ("rail_mountain", ProjectSetup.MountainOrigin.x, ProjectSetup.MountainOrigin.y),
                 ("field", 21, 17), ("field", 22, 17), ("field", 23, 17), ("field", 24, 17),
                 ("apple_tree", 25, 17), ("cherry_tree", 26, 17), ("apple_tree", 25, 18), ("cherry_tree", 26, 18), ("juice_press", 17, 24),
                 ("field", 21, 18), ("field", 22, 18), ("field", 23, 18), ("field", 24, 18),
@@ -190,7 +190,7 @@ namespace TownBuilder.EditorTools
                     sr.spriteSortPoint = SpriteSortPoint.Pivot;
                     sr.sprite = crop.SpriteForProgress(cropStages[fieldIndex].progress);
                     var sway = AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.SwayMaterialPath);
-                    if (sway != null) sr.sharedMaterial = sway;
+                    if (sway != null && crop.SwaysAt(cropStages[fieldIndex].progress)) sr.sharedMaterial = sway;
                     fieldIndex++;
                 }
             }
@@ -480,7 +480,7 @@ namespace TownBuilder.EditorTools
             Render(cam, Path.Combine(folder, "..", "Clearing_Ready.png"));
         }
 
-        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog, Clearing }
+        public enum HudState { None, Idle, Shop, Placing, Field, Barn, Factory, Orders, Construction, Effects, Train, Land, ShopDecorations, Daily, Goals, ShopFarm, ShopCards, Event, Truck, Home, Collections, Autumn, Winter, Landscape, Settings, Credits, Tasks, MillLife, Quit, Rotate, Lift, Hold, Tap, Station, StationArriving, StationReturned, BarnSell, Dog, Clearing, Harvest }
 
         /// <summary>
         /// Command line (v0.43.0): the street dog's animation at 24 fps, close up, into &lt;-previewOut&gt;/Dog (frame_000.png ...),
@@ -746,6 +746,7 @@ namespace TownBuilder.EditorTools
                 Capture(Path.Combine(folder, "Preview_Town_Landscape.png"), HudState.Landscape);
                 Capture(Path.Combine(folder, "Preview_Town_Placing.png"), HudState.Placing);
                 Capture(Path.Combine(folder, "Preview_Town_Field.png"), HudState.Field);
+                Capture(Path.Combine(folder, "Preview_Town_Harvest.png"), HudState.Harvest);
                 Capture(Path.Combine(folder, "Preview_Town_Barn.png"), HudState.Barn);
                 Capture(Path.Combine(folder, "Preview_Town_BarnSell.png"), HudState.BarnSell);
                 Capture(Path.Combine(folder, "Preview_Town_Factory.png"), HudState.Factory);
@@ -1091,12 +1092,15 @@ namespace TownBuilder.EditorTools
                 var bar = CropBar.Create(fieldContainer, TMPro.TMP_Settings.defaultFontAsset,
                     AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.CoinIconPath),
                     AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.UiArtFolder + "/PH_Icon_Barn.png"),
-                    AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArtGenerator.LockIconPath));
-                bar.Bind(content.Crops.Where(c => !c.GrowsOnTree), null, null, null, null);
+                    AssetDatabase.LoadAssetAtPath<Material>(ProjectSetup.UIGrayscaleMaterialPath));
+                bar.Bind(content.Crops.Where(c => !c.GrowsOnTree), null, null, null);
                 bar.SetShown(true);
                 Canvas.ForceUpdateCanvases();
                 bar.ShowCard(bar.Buttons.First(btn => btn.Crop.Id == "corn"));
             }
+
+            if (state == HudState.Harvest) // v0.45.37: a ripe field shows the sickle
+                HarvestBar.Create((RectTransform)Find(canvas, "FieldPanel").transform).SetShown(true);
 
             if (state == HudState.Collections && content.Collections.Count > 0)
             {

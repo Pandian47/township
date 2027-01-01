@@ -68,7 +68,7 @@ namespace TownBuilder
 
         /// <summary>
         /// Optional hook asked when a placed building is tapped in Idle/Selected mode. Return true to consume the tap
-        /// (e.g. farming harvests a ready field instead of selecting it).
+        /// (e.g. a factory with finished products collects them instead of opening its window).
         /// </summary>
         public void AddTapInterceptor(Func<PlacedBuilding, bool> interceptor)
         {
@@ -101,6 +101,10 @@ namespace TownBuilder
         public bool PreviewFlipped => _previewFlipped;
         public string TargetInstanceId => _targetInstanceId;
         public int DragPriority => 100;
+
+        /// <summary>v0.45.61: the town's pointer input and camera (the DEV walker mover uses them too).</summary>
+        public PointerInput Pointer => pointerInput;
+        public Camera WorldCamera => worldCamera;
 
         public bool CanAffordActive => _definition != null && _wallet != null && _wallet.CanAffordCoins(_definition.CoinCost);
 

@@ -10,10 +10,13 @@ namespace TownBuilder
     /// Barn window (v0.42.0): a scrolling grid of every stored item (picture + amount, the most plentiful first), the capacity in the
     /// bottom bar with the Upgrade button, and a small sell card that opens when an item is tapped (Sell 1 / Sell all).
     /// Item cells are cloned from a hidden template and rebuilt whenever the inventory changes while open.
+    /// v0.45.55: the same window is the Silo window (title "Silo", field crops only, silo space, no Upgrade button) when opened
+    /// with <c>Open(silo: true)</c> (tapping the Silo); the Barn window then shows everything else.
     /// </summary>
     public sealed class BarnPanel : MonoBehaviour
     {
         [SerializeField] private GameObject panelRoot;
+        [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text capacityText;
         [SerializeField] private TMP_Text upgradeNote;
         [SerializeField] private ScrollRect scroll;
@@ -22,6 +25,10 @@ namespace TownBuilder
         [SerializeField] private TMP_Text emptyText;
         [SerializeField] private Button expandButton;
         [SerializeField] private Button closeButton;
+        [Tooltip("v0.45.58: the row under the items showing what the next upgrade needs (material picture + have/need).")]
+        [SerializeField] private GameObject needsRoot;
+        [SerializeField] private Image[] needIcons = new Image[0];
+        [SerializeField] private TMP_Text[] needTexts = new TMP_Text[0];
 
         [Header("Sell card")]
         [SerializeField] private GameObject detailRoot;
@@ -38,6 +45,11 @@ namespace TownBuilder
         private StorageService _storage;
         private GameContent _content;
         private string _detailItemId;
+        private bool _silo;
+
+        /// <summary>Open as the Silo window (field crops).</summary>
+        public bool IsSilo => _silo;
+        public string Title => titleText != null ? titleText.text : "";
 
         public bool IsOpen => panelRoot.activeSelf;
 
@@ -54,6 +66,7 @@ namespace TownBuilder
             _storage = storage;
             _content = content;
             itemTemplate.gameObject.SetActive(false);
+            if (titleText == null) titleText = transform.Find("Root/Window/Title/Text")?.GetComponent<TMP_Text>();
             expandButton.onClick.AddListener(() => _storage.TryExpand());
             closeButton.onClick.AddListener(Close);
             detailBackdrop.onClick.AddListener(CloseDetail);
@@ -70,8 +83,12 @@ namespace TownBuilder
             if (_storage != null) _storage.Inventory.Changed -= OnInventoryChanged;
         }
 
-        public void Open()
+        public void Open(bool silo = false)
         {
+            _silo = silo;
+            if (titleText != null) titleText.text = silo ? "Silo" : "Barn";
+            if (emptyText != null)
+                emptyText.text = silo ? "Your silo is empty.\nHarvest crops to fill it." : "Your barn is empty.\nMake goods to fill it.";
             panelRoot.SetActive(true);
             _detailItemId = null;
             detailRoot.SetActive(false);
@@ -106,7 +123,8 @@ namespace TownBuilder
         // Tests.
         public IReadOnlyList<BarnItemView> VisibleItems => _items.Where(i => i.gameObject.activeSelf).ToList();
         public string CapacityLabel => capacityText.text;
-        public bool UpgradeInteractable => expandButton.interactable;
+        public bool UpgradeInteractable => expandButton.interactable && _storage.CanAffordExpansion;
+        public string UpgradeNoteText => upgradeNote.text;
         public void ClickUpgrade() => expandButton.onClick.Invoke();
         public void ClickSellOne() => detailSellOne.onClick.Invoke();
         public void ClickSellAll() => detailSellAll.onClick.Invoke();
@@ -120,10 +138,12 @@ namespace TownBuilder
         private void Rebuild()
         {
             var inventory = _storage.Inventory;
-            capacityText.text = $"Capacity: {inventory.Total}/<color=#7AC52A>{inventory.Capacity}</color>";
+            capacityText.text = _silo
+                ? $"Capacity: {inventory.SiloTotal}/<color=#7AC52A>{inventory.SiloCapacity}</color>"
+                : $"Capacity: {inventory.Total}/<color=#7AC52A>{inventory.Capacity}</color>";
 
             var entries = inventory.Items
-                .Where(p => p.Value > 0)
+                .Where(p => p.Value > 0 && inventory.InSilo(p.Key) == _silo)
                 .OrderByDescending(p => p.Value)
                 .ThenBy(p => _content.ItemName(p.Key))
                 .ToList();
@@ -148,19 +168,48 @@ namespace TownBuilder
             emptyText.gameObject.SetActive(entries.Count == 0);
 
             var upgrades = _storage.Upgrades;
-            if (upgrades.IsMaxed)
+            expandButton.gameObject.SetActive(!_silo);
+            ShowNeeds(!_silo && !upgrades.IsMaxed ? upgrades : null);
+            if (_silo)
+                upgradeNote.text = "Field crops are kept here";
+            else if (upgrades.IsMaxed)
             {
                 upgradeNote.text = "Fully upgraded";
                 expandButton.interactable = false;
             }
             else
             {
-                upgradeNote.text = $"Upgrade: +{upgrades.CapacityPerLevel} space for {upgrades.NextCost:N0} coins";
-                expandButton.interactable = _storage.CanAffordExpansion;
+                // v0.45.58: coins here, barn materials in the needs row. The button stays tappable: a tap says what is missing.
+                upgradeNote.text = $"+{upgrades.NextCapacity} space for {upgrades.NextCost:N0} coins";
+                expandButton.interactable = true;
             }
 
             RefreshDetail();
         }
+
+        /// <summary>Each material the next upgrade needs: its picture and have/need (red when short). Null hides the row.</summary>
+        private void ShowNeeds(TownBuilder.Domain.StorageUpgrades upgrades)
+        {
+            var ids = upgrades != null ? upgrades.NextMaterialIds : null;
+            bool show = ids != null && ids.Count > 0;
+            if (needsRoot != null) needsRoot.SetActive(show);
+            int need = show ? upgrades.NextMaterialAmount : 0;
+            for (int i = 0; i < needIcons.Length && i < needTexts.Length; i++)
+            {
+                bool used = show && i < ids.Count;
+                needIcons[i].transform.parent.gameObject.SetActive(used);
+                if (!used) continue;
+                _content.TryGetItem(ids[i], out var item);
+                needIcons[i].sprite = item != null ? item.Icon : null;
+                int have = _storage.Inventory.Count(ids[i]);
+                needTexts[i].text = have >= need ? $"<color=#4E8A22>{need}/{need}</color>" : $"<color=#C8442E>{have}</color>/{need}";
+            }
+        }
+
+        /// <summary>v0.45.58: the needs row as text, for tests ("bolt 3/3, hinge 1/3").</summary>
+        public string NeedsText => needsRoot == null || !needsRoot.activeSelf ? "" : string.Join(", ",
+            Enumerable.Range(0, needTexts.Length).Where(i => needIcons[i].transform.parent.gameObject.activeSelf)
+                .Select(i => $"{(needIcons[i].sprite != null ? needIcons[i].sprite.name : "?")} {System.Text.RegularExpressions.Regex.Replace(needTexts[i].text, "<.*?>", "")}"));
 
         private void RefreshDetail()
         {

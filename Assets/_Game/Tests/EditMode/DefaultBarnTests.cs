@@ -33,9 +33,10 @@ namespace TownBuilder.Tests
         }
 
         [Test]
-        public void OnlyTheBarn_OpensTheBarnWindow()
+        public void OnlyTheBarn_OpensTheBarnWindow_AndOnlyTheSiloIsASilo()
         {
             Assert.AreEqual(new[] { "barn" }, _content.Buildings.Where(b => b != null && b.OpensBarn).Select(b => b.Id).ToArray());
+            Assert.AreEqual(new[] { "silo" }, _content.Buildings.Where(b => b != null && b.IsSilo).Select(b => b.Id).ToArray());
         }
 
         [Test]

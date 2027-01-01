@@ -42,6 +42,8 @@ namespace TownBuilder
         [SerializeField] private bool showInShop = true;
         [Tooltip("Tapping this building opens the Barn window (every stored item, sell buttons, expansion). The Barn itself.")]
         [SerializeField] private bool opensBarn;
+        [Tooltip("v0.45.55: the Silo: tapping it opens the Silo window (field crops), and its storage bonus is silo space.")]
+        [SerializeField] private bool isSilo;
         [Tooltip("Decorations: happiness this gives every home within GameContent → Happiness radius (0 = none).")]
         [SerializeField, Min(0)] private int happiness;
         [Tooltip("People living here once it is built (v0.44.0, town population). Homes most, the Town Hall some, others 0.")]
@@ -101,6 +103,7 @@ namespace TownBuilder
         public bool Tappable => tappable;
         public bool ShowInShop => showInShop;
         public bool OpensBarn => opensBarn;
+        public bool IsSilo => isSilo;
         public bool EventOnly => eventOnly;
         public int Happiness => happiness;
         public int Residents => residents;
@@ -121,6 +124,7 @@ namespace TownBuilder
         public void EditorSetCategory(BuildingCategory newCategory) => category = newCategory;
         public void EditorSetEventOnly(bool value) => eventOnly = value;
         public void EditorSetOpensBarn(bool value) => opensBarn = value;
+        public void EditorSetIsSilo(bool value) => isSilo = value;
         public void EditorSetHappiness(int value) => happiness = value;
         public void EditorSetResidents(int value) => residents = value;
         public void EditorSetLandscapeTool(TownBuilder.Domain.LandscapeTool kind = TownBuilder.Domain.LandscapeTool.Ground)

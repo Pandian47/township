@@ -17,13 +17,15 @@ namespace TownBuilder.Domain
     /// </summary>
     public static class SaveMigrator
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         // Key = version the step upgrades FROM.
         private static readonly Dictionary<int, Action<SaveData>> Steps = new Dictionary<int, Action<SaveData>>
         {
             // v1 → v2 (v0.43.4): land plots were 6 × 6 cells. Remember that, so the game converts owned land to its plot size.
             { 1, data => { if (data.land != null && data.land.plotSize <= 0) data.land.plotSize = 6; } },
+            // v2 → v3 (v0.45.54): one silo per town (a default building now); extra ones become barn space so the town keeps its room.
+            { 2, DefaultSilo.Apply },
         };
 
         public static MigrationStatus Migrate(SaveData data, List<string> warnings = null)
@@ -103,6 +105,7 @@ namespace TownBuilder.Domain
             if (data.player.coins < 0) { warnings?.Add("Negative coins reset to 0."); data.player.coins = 0; }
             if (data.player.gems < 0) { warnings?.Add("Negative gems reset to 0."); data.player.gems = 0; }
             if (data.player.storageLevel < 0) { warnings?.Add("Negative storage level reset to 0."); data.player.storageLevel = 0; }
+            if (data.player.keptSiloStorage < 0) data.player.keptSiloStorage = 0;
 
             var seenIds = new HashSet<string>();
             data.buildings.RemoveAll(b =>

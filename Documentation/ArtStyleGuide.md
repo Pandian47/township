@@ -60,8 +60,11 @@ for buildings and plants.
 | Environment/Tiles/PH_Tile_Water.png | 128 × 64 | centre | "a single isometric water tile, diamond shaped, calm clear lake water with soft highlights, tileable edges" |
 | Environment/Tiles/PH_Tile_Road.png | 128 × 64 | centre | "a single isometric cobblestone road tile, diamond shaped, light grey stones, tileable edges" |
 | Buildings/Farming/PH_Building_field.png | 128 wide | bottom corner (0.5, 0) | "an empty tilled farm field plot, 1x1 tile, dark brown soil rows with a low wooden border" |
-| Crops/PH_Crop_wheat_1..4.png | 128 wide | bottom corner (0.5, 0) | "wheat crop on a 1x1 field, growth stage N of 4 (1 = tiny green sprouts, 2 = green stalks, 3 = tall yellow-green, 4 = ripe golden wheat ears)", soil NOT included (transparent ground) |
-| Crops/PH_Crop_corn_1..4.png | 128 wide | bottom corner (0.5, 0) | "corn crop on a 1x1 field, growth stage N of 4 (4 = tall plants with yellow cobs)", soil NOT included |
+| Crops/PH_Crop_wheat_1..4.png | 512 wide (512 px per unit) | bottom corner (0.5, 0) | drawn in `Sources/wheat_stage1..5.svg`, golden from the first sprouts to the full ripe crop, soil NOT included |
+| Crops/PH_Crop_corn_1..4.png | 512 wide (512 px per unit) | bottom corner (0.5, 0) | four big plants, from sprouts to golden cobs, soil NOT included. Drawn in `Sources/corn_stage1..5.svg` since v0.45.42 |
+| Crops/PH_Crop_soybean_1..4.png | 512 wide (512 px per unit) | bottom corner (0.5, 0) | 9 bushes in 3x3 lines, soil NOT included. Drawn in `Sources/soybean_stage1..3.svg` since v0.45.48 |
+| Crops/PH_Crop_sugarcane_1..4.png | 512 wide (512 px per unit) | bottom corner (0.5, 0) | six clumps of canes in two rows, green to golden, soil NOT included. Drawn in `Sources/sugarcane_stage1..3.svg` since v0.45.44 |
+| Crops/PH_Plants_{wheat,corn,soybean,sugarcane}_{4,5}.png | 512x256 (512 px per unit) | 3 plants side by side, every root 32 px from the bottom | single full-grown plants; **Greenly > Art > Rebuild swaying crop sprites** plants them on the field. Drawn in `Sources/crop_plants/*.svg` |
 | Products/PH_Product_bread.png | 128 × 128 | centre | "a single loaf of fresh bread, game item icon, front three-quarter view" |
 | Products/PH_Product_corn_bread.png | 128 × 128 | centre | "a square golden corn bread, game item icon" |
 | Buildings/Community/PH_Building_town_hall.png | 384 wide | (0.5, 0) | "a friendly town hall with a clock, 3x3 tile footprint" |

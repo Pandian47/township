@@ -35,19 +35,27 @@ namespace TownBuilder.Tests
         }
 
         [UnityTest]
-        public IEnumerator Crops_UseTheSwayMaterial()
+        public IEnumerator WheatSways_OnlyInTheFourthAndFinalStage()
         {
             yield return LoadTown();
             var scene = Object.FindAnyObjectByType<TownSceneController>();
             GameRoot.Current.Context.Content.TryGetCrop("wheat", out var wheat);
             string field = scene.Town.Buildings.First(b => b.DefinitionId == "field").InstanceId;
             scene.Farming.Plant(field, wheat);
+            var view = Object.FindObjectsByType<BuildingView>().First(v => v.InstanceId == field);
             yield return null;
 
-            var view = Object.FindObjectsByType<BuildingView>().First(v => v.InstanceId == field);
             var crop = view.transform.Find("Crop").GetComponent<SpriteRenderer>();
-            Assert.NotNull(crop.sharedMaterial);
-            Assert.AreEqual("TownBuilder/SpriteSway", crop.sharedMaterial.shader.name);
+            string[] names = { "PH_Crop_wheat_1", "PH_Crop_wheat_2", "PH_Crop_wheat_3", "PH_Crop_wheat_4", "PH_Crop_wheat_5" };
+            int[] secondsLater = { 0, 45, 30, 25, 25 }; // 0 s, 45 s, 75 s, 100 s, 125 s after planting
+            for (int stage = 0; stage < names.Length; stage++)
+            {
+                _clock.UtcNowUnixMs += secondsLater[stage] * 1000L;
+                yield return new WaitForSecondsRealtime(0.4f); // the fields refresh every 0.25 s
+                Assert.AreEqual(names[stage], crop.sprite.name);
+                Assert.NotNull(crop.sharedMaterial);
+                Assert.AreEqual(stage >= 3, crop.sharedMaterial.shader.name == "TownBuilder/SpriteSway", names[stage]);
+            }
         }
 
         [UnityTest]

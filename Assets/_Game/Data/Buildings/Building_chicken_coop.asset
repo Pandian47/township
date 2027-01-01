@@ -26,6 +26,7 @@ MonoBehaviour:
   tappable: 1
   showInShop: 1
   opensBarn: 0
+  isSilo: 0
   happiness: 0
   residents: 0
   landscapeTool: 0

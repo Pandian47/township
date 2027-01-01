@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: TownBuilder.Runtime::TownBuilder.CropDefinition
   id: soybean
   displayName: Soybean
-  icon: {fileID: 21300000, guid: ab9a8da51c8b2ac41afc349ef2bc29a3, type: 3}
+  icon: {fileID: 21300000, guid: 8ec9d7669cb347a7ab1bc98c462ef7c5, type: 3}
   sellPrice: 6
   growthStages:
   - {fileID: 21300000, guid: 81ad9e9095ef1c64c9ad9772ecea8890, type: 3}
   - {fileID: 21300000, guid: 2d671b5283fa3d2429a031dd41afb5f6, type: 3}
   - {fileID: 21300000, guid: 9f9b3215b77c451419a3a6f3c22703f2, type: 3}
-  - {fileID: 21300000, guid: ab9a8da51c8b2ac41afc349ef2bc29a3, type: 3}
+  - {fileID: 21300000, guid: f83c9c8508c8ee7499b3640c33097fc9, type: 2}
+  - {fileID: 21300000, guid: 972c49e28710d9b4ca2e46add2308c7e, type: 2}
   growSeconds: 480
+  nearlyRipeSeconds: 120
+  swaysWhenGrown: 1
   harvestYield: 3
   seedCoinCost: 4
   harvestXp: 2
   unlockLevel: 4
+  growsOnTree: 0

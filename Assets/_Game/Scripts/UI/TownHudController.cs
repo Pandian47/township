@@ -107,7 +107,7 @@ namespace TownBuilder
 
             topBar.Bind(wallet, progress, storage.Inventory);
             if (rewardFlyer != null) rewardFlyer.Initialize(wallet, progress);
-            fieldPanel.Initialize(farming, content, wallet, ads, onPlanted: () => _placement.Cancel(), storage.Inventory,
+            fieldPanel.Initialize(farming, content, wallet, ads, onStrokeDone: () => _placement.Cancel(), storage.Inventory,
                 plotAt: screen => _placement.TryPickBuildingAt(screen, out var picked) ? picked.InstanceId : null);
             farming.Notification += toast.Show;
             storage.Notification += toast.Show;
@@ -225,7 +225,8 @@ namespace TownBuilder
         /// <summary>Developer-mode shortcuts (Editor and test APKs only; hidden otherwise).</summary>
         public void InitializeDev(TownSceneController scene, GameContent content)
         {
-            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show, confirmDialog);
+            if (devPanel != null) devPanel.Initialize(scene, content, toast.Show,
+                () => fieldPanel != null ? fieldPanel.PlotId : null);
         }
 
         /// <summary>Daily reward calendar (opens by itself when a reward is waiting).</summary>
@@ -435,11 +436,13 @@ namespace TownBuilder
             else if (truckPanel != null && truckPanel.IsOpen) truckPanel.Hide();
 
             // The Barn building: a tap opens its items window (there is no Barn button any more).
-            bool barnSelected = selected && !building && definition != null && definition.OpensBarn;
-            if (barnSelected && !barnPanel.IsOpen)
+            // v0.45.55: the Silo opens the same window as the Silo window (field crops).
+            bool siloSelected = selected && !building && definition != null && definition.IsSilo;
+            bool barnSelected = selected && !building && definition != null && (definition.OpensBarn || siloSelected);
+            if (barnSelected && (!barnPanel.IsOpen || barnPanel.IsSilo != siloSelected))
             {
                 _barnFromSelection = true;
-                barnPanel.Open();
+                barnPanel.Open(siloSelected);
             }
             else if (!barnSelected && _barnFromSelection)
             {

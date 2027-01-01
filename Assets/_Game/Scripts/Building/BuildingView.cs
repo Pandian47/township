@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -36,6 +37,9 @@ namespace TownBuilder
         private readonly float[] _from = new float[4];
         private int _baseSortingOrder;
         private bool _orderRaised;
+        private Sprite _topSprite;
+        private float _topY;
+        private readonly List<(SpriteRenderer renderer, int order)> _raisedChildren = new List<(SpriteRenderer, int)>();
 
         /// <summary>The building's place on the ground (its position without the lift).</summary>
         public Vector3 Anchor => _anchor;
@@ -182,12 +186,31 @@ namespace TownBuilder
             {
                 _baseSortingOrder = spriteRenderer.sortingOrder;
                 spriteRenderer.sortingOrder = LiftedSortingOrder;
+                RaiseChildren(LiftedSortingOrder - _baseSortingOrder);
                 _orderRaised = true;
             }
             else if (!raise && _orderRaised)
             {
                 spriteRenderer.sortingOrder = _baseSortingOrder;
+                foreach (var (child, order) in _raisedChildren)
+                    if (child != null) child.sortingOrder = order;
+                _raisedChildren.Clear();
                 _orderRaised = false;
+            }
+        }
+
+        /// <summary>
+        /// v0.45.51: pictures drawn on the building (a field's crops) are lifted with it, keeping their place just in front of it,
+        /// so a carried field still shows its crops on top of the soil.
+        /// </summary>
+        private void RaiseChildren(int by)
+        {
+            _raisedChildren.Clear();
+            foreach (var child in GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (child == spriteRenderer || child.sortingLayerID != spriteRenderer.sortingLayerID) continue;
+                _raisedChildren.Add((child, child.sortingOrder));
+                child.sortingOrder += by;
             }
         }
 
@@ -204,12 +227,28 @@ namespace TownBuilder
 
         public void SetTint(Color color) => spriteRenderer.color = color;
 
+        /// <summary>
+        /// v0.45.52: how far the picture's visible pixels reach above its pivot (world units). The picture's full rectangle has
+        /// empty space above a flat field, which made a field catch taps meant for the field behind it.
+        /// </summary>
+        private float VisibleTop()
+        {
+            var sprite = spriteRenderer.sprite;
+            if (sprite != _topSprite)
+            {
+                _topSprite = sprite;
+                _topY = SpriteFit.VisibleUnits(sprite).yMax;
+            }
+
+            return _topY * Mathf.Abs(transform.lossyScale.y);
+        }
+
         /// <summary>Hit test against the building's isometric silhouette (footprint diamond extruded to the sprite top).</summary>
         public bool HitTest(Vector2 worldPoint, Vector2 axisX, Vector2 axisY)
         {
             if (Definition == null || spriteRenderer.sprite == null) return false;
             var size = Domain.PlacedBuilding.SizeFor(Definition.FootprintSize, Flipped);
-            IsoMath.BuildingSilhouette(_anchor, axisX, axisY, size.X, size.Y, spriteRenderer.bounds.max.y - _lift, _silhouette);
+            IsoMath.BuildingSilhouette(_anchor, axisX, axisY, size.X, size.Y, _anchor.y + VisibleTop(), _silhouette);
             return IsoMath.ConvexContains(_silhouette, worldPoint);
         }
     }

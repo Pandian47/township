@@ -219,6 +219,67 @@ namespace TownBuilder.Tests
             return best;
         }
 
+        /// <summary>v0.45.63: vehicles in the same lane queue: over a minute of traffic none drives into or over the one ahead.</summary>
+        [UnityTest]
+        public IEnumerator Vehicles_QueueInTheirLane_NeverOverlap()
+        {
+            yield return LoadTown();
+            var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
+            Assert.Greater(street.Cars, 1);
+            int checkedPairs = 0;
+            for (int step = 0; step < 1500; step++)
+            {
+                street.Step(0.05f);
+                if (step < 100) continue; // the random start positions may overlap; give them time to sort themselves out
+                var cars = street.CarBodies().ToList();
+                for (int i = 0; i < cars.Count; i++)
+                for (int j = 0; j < cars.Count; j++)
+                {
+                    if (i == j) continue;
+                    var a = cars[i];
+                    var b = cars[j];
+                    if (a.DirX * b.DirX + a.DirY * b.DirY < 0.9) continue; // same direction only
+                    a.Local(b.X, b.Y, out double ahead, out double right);
+                    if (ahead <= 0.0 || System.Math.Abs(right) > 0.1) continue; // b ahead in a's lane
+                    checkedPairs++;
+                    Assert.GreaterOrEqual(ahead, a.HalfLength + b.HalfLength - 0.02,
+                        $"vehicle overlaps the one ahead in its lane at step {step} (gap {ahead:0.###})");
+                }
+            }
+
+            Assert.Greater(street.Cars, 1);
+            // v0.45.65: nobody blocks the road for ever (the talking couple once stood with one of them on the asphalt).
+            Assert.Less(street.LongestCarWait, 12f, "a vehicle was held up too long: a jam");
+            TestContext.WriteLine($"longest wait {street.LongestCarWait:0.#} s, same-lane pairs checked {checkedPairs}, stops {street.TrafficStops}, for pedestrians {street.PedestrianStops}");
+        }
+
+        /// <summary>v0.45.64: some walkers stand at the kerb a moment before crossing, others cross straight away.</summary>
+        [UnityTest]
+        public IEnumerator Walkers_SometimesWaitAtTheKerb_BeforeCrossing()
+        {
+            yield return LoadTown();
+            var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
+            Assert.IsTrue(street.WalkerTypes.Any(w => w.count > 0 && w.crossingActivity != "" && w.crossingWaitChance > 0f && w.crossingWaitChance < 1f),
+                "a walker type that waits at the kerb only some of the time");
+            for (int step = 0; step < 3000; step++) street.Step(0.05f);
+            Assert.Greater(street.MovesPlayed("crossing_wait"), 0, "someone stood at the kerb before crossing");
+            TestContext.WriteLine($"kerb waits {street.MovesPlayed("crossing_wait")}, turns {street.MovesPlayed("turn_left") + street.MovesPlayed("turn_right")}");
+        }
+
+        /// <summary>v0.45.65: every vehicle keeps its wheels on the asphalt (0.31 cells either side of the middle), never on the curb.</summary>
+        [UnityTest]
+        public IEnumerator Vehicles_StayOnTheAsphalt()
+        {
+            yield return LoadTown();
+            var street = Object.FindAnyObjectByType<TownSceneController>().StreetLife;
+            foreach (var v in street.VehicleTypes)
+            {
+                float lane = street.LaneFor(v);
+                Assert.LessOrEqual(lane + v.width * 0.5f, 0.31f, $"{v.id}: outer side on the curb");
+                Assert.GreaterOrEqual(lane, 0.1f, $"{v.id}: still keeps to its own half of the road");
+            }
+        }
+
         private const float OffRoadTolerance = 0.06f;
 
         private static IEnumerator LoadTown()

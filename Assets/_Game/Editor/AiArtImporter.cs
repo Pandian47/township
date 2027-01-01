@@ -74,6 +74,11 @@ namespace TownBuilder.EditorTools
             /// camera is zoomed in (v0.42.0, for big pictures such as the Train Station).
             /// </summary>
             public int Detail = 1;
+            /// <summary>
+            /// v0.45.57: share of the footprint's width the picture is drawn at, centred on the plot (1 = fills it). Homes are 0.7, so
+            /// they look small next to the 3 x 3 factories (owner's size reference) while keeping a 2 x 2 yard.
+            /// </summary>
+            public float VisualScale = 1f;
 
             /// <summary>Skip the magenta-fringe cleanup (for art that is itself pink, like the pink ribbon).</summary>
             public bool NoFringeFix;
@@ -115,13 +120,40 @@ namespace TownBuilder.EditorTools
 
         private const string Art = "Assets/_Game/Art";
 
-        // Footprint widths follow AssetImportGuide.md: (w + h) * 64 px.
+        /// <summary>v0.45.57: homes are drawn smaller than their picture (see <see cref="Spec.VisualScale"/>).</summary>
+        public const float HomeScale = 0.5f; // v0.45.59: a 1 x 1 home (the picture is 2 cells wide)
+
+        /// <summary>
+        /// v0.45.62: the silo is drawn at this share of its 1 x 1 cell. Its base is round, so at full width it reaches past the
+        /// diamond's sides; at 75% the base ellipse fits inside the cell.
+        /// </summary>
+        public const float SiloScale = 0.75f;
+
+        /// <summary>
+        /// v0.45.62: lift for the silo (cells along both axes). <see cref="ApplyVisualScale"/> keeps a scaled picture on its bottom
+        /// corner, so this both centres the 75% silo on its cell and, because a round base's lowest point is not a corner, moves it
+        /// up a little more to put the base's centre on the cell's centre. (Gives the same pivot as the tested v0.45.62 branch.)
+        /// </summary>
+        public const float SiloLift = 0.2767f;
+
+        /// <summary>Draws the picture smaller (<see cref="Spec.VisualScale"/>) so it fits a footprint smaller than the picture was drawn for.</summary>
+        private static void ApplyVisualScale(Spec spec, int h, ref float pixelsPerUnit, ref Vector2 pivot)
+        {
+            if (spec.VisualScale >= 0.999f || spec.VisualScale <= 0f) return;
+            // v0.45.59: the footprint itself is smaller now (not a small picture centred on a big plot), so the picture keeps its
+            // bottom corner on the footprint's bottom corner: only its size changes.
+            pixelsPerUnit /= spec.VisualScale;
+        }
+
+        // Footprint widths follow AssetImportGuide.md: (w + h) * 64 px. v0.45.56: the Barn, factories and animal farms are 3 x 3 (384 px).
         private static readonly Spec[] Specs =
         {
-            new Spec("cottage", Art + "/Buildings/Residential/PH_Building_cottage.png", Kind.Building, 256),
-            new Spec("town_hall", Art + "/Buildings/Community/PH_Building_town_hall.png", Kind.Building, 384),
-            new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 256),
-            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256),
+            // v0.45.59 (owner): a home is 1 x 1 (a field's size) and the Town Hall 2 x 2 (four homes). Their pictures keep their
+            // pixel widths (256 and 384 px) and are drawn smaller to fit: half and two thirds.
+            new Spec("cottage", Art + "/Buildings/Residential/PH_Building_cottage.png", Kind.Building, 256) { VisualScale = HomeScale },
+            new Spec("town_hall", Art + "/Buildings/Community/PH_Building_town_hall.png", Kind.Building, 384) { VisualScale = 2f / 3f },
+            new Spec("barn", Art + "/Buildings/Production/PH_Building_barn.png", Kind.Building, 384),
+            new Spec("bakery", Art + "/Buildings/Production/PH_Building_bakery.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
             // The platform deck is a little deeper than the 2x3 footprint: shift the picture away from the railway (grid +X).
             new Spec("train_station", Art + "/Buildings/Community/PH_Building_train_station.png", Kind.Flat, 400, 2, 3) { NudgeCells = new Vector2(0.45f, 0f), Detail = 3 }, // 400 px wide at 128 px per cell: 25% bigger than its 2 x 3 footprint (320)
             // Vehicles are long diagonal shapes: measure the whole object (Flat), not the lower 40% (Building).
@@ -143,12 +175,16 @@ namespace TownBuilder.EditorTools
             new Spec("train_wagon_available", Art + "/Vehicles/PH_Vehicle_wagon_available.png", Kind.Layer, 213),
             new Spec("train_wagon_loaded", Art + "/Vehicles/PH_Vehicle_wagon_loaded.png", Kind.Layer, 213),
             new Spec("train_wagon_cap", Art + "/Vehicles/PH_Vehicle_wagon_cap.png", Kind.Layer, 213),
-            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128),
-            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256),
-            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256),
-            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 256),
-            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 256),
-            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 256),
+            // v0.45.62: the round silo fits inside its 1 x 1 cell: drawn at 75% (height too, so it is not squeezed) and lifted so its
+            // round base sits in the middle of the diamond instead of spilling onto the neighbouring cells.
+            new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128) { VisualScale = SiloScale, NudgeCells = SiloLift * Vector2.one },
+            new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            // 2027-01-01: the Feed Mill V4 render (3D modal/Feed_Mill_V4_Style, v003), the art the game uses now. The old picture above is kept.
+            new Spec("feed_mill_v4", Art + "/Buildings/Production/Building_feed_mill_v4.png", Kind.Building, 256),
+            new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            new Spec("dairy_shed", Art + "/Buildings/Farming/PH_Building_dairy_shed.png", Kind.Building, 256), // v0.45.59: 2 x 2
             new Spec("tree", Art + "/Buildings/Decorations/PH_Building_tree.png", Kind.Building, 128),
             new Spec("flower_bed", Art + "/Buildings/Decorations/PH_Building_flower_bed.png", Kind.Flat, 128),
             new Spec("bench", Art + "/Buildings/Decorations/PH_Building_bench.png", Kind.Building, 128),
@@ -161,10 +197,11 @@ namespace TownBuilder.EditorTools
             new Spec("sunflower_patch", Art + "/Buildings/Decorations/PH_Building_sunflower_patch.png", Kind.Prop, 160),
             new Spec("pumpkin_pile", Art + "/Buildings/Decorations/PH_Building_pumpkin_pile.png", Kind.Building, 128),
             new Spec("snowman", Art + "/Buildings/Decorations/PH_Building_snowman.png", Kind.Prop, 160),
-            new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128),
+            new Spec("field", Art + "/Buildings/Farming/PH_Building_field.png", Kind.Flat, 128)
+                { NudgeCells = -2f * ArtConventions.FieldSoilDrop * Vector2.one }, // v0.45.50: soil top on the cell, not the rim below it
             // Milestone 7 step 3: the orchard. Trees are drawn from tree.png by setup; these names replace them if supplied.
-            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 256),
-            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 256),
+            new Spec("juice_press", Art + "/Buildings/Production/PH_Building_juice_press.png", Kind.Building, 384) { VisualScale = 2f / 3f } /* v0.45.60: 2 x 2 (the picture is 384 px, 3 cells) */,
+            new Spec("truck_depot", Art + "/Buildings/Community/PH_Building_truck_depot.png", Kind.Building, 384) { VisualScale = 2f / 3f } /* v0.45.60: 2 x 2 (the picture is 384 px, 3 cells) */,
             new Spec("delivery_truck", Art + "/UI/PH_Icon_Truck.png", Kind.Icon, 128),
             new Spec("collections_chest", Art + "/UI/PH_Icon_Chest.png", Kind.Icon, 128),
             new Spec("lucky_clover", Art + "/Collectibles/PH_Collectible_lucky_clover.png", Kind.Icon, 128),
@@ -192,22 +229,10 @@ namespace TownBuilder.EditorTools
             new Spec("cherry", Art + "/Products/PH_Product_cherry.png", Kind.Icon, 128),
             new Spec("apple_juice", Art + "/Products/PH_Product_apple_juice.png", Kind.Icon, 128),
             new Spec("cherry_juice", Art + "/Products/PH_Product_cherry_juice.png", Kind.Icon, 128),
-            new Spec("wheat_1", Art + "/Crops/PH_Crop_wheat_1.png", Kind.Crop, 128),
-            new Spec("wheat_2", Art + "/Crops/PH_Crop_wheat_2.png", Kind.Crop, 128),
-            new Spec("wheat_3", Art + "/Crops/PH_Crop_wheat_3.png", Kind.Crop, 128),
-            new Spec("wheat_4", Art + "/Crops/PH_Crop_wheat_4.png", Kind.Crop, 128),
-            new Spec("corn_1", Art + "/Crops/PH_Crop_corn_1.png", Kind.Crop, 128),
-            new Spec("corn_2", Art + "/Crops/PH_Crop_corn_2.png", Kind.Crop, 128),
-            new Spec("corn_3", Art + "/Crops/PH_Crop_corn_3.png", Kind.Crop, 128),
-            new Spec("corn_4", Art + "/Crops/PH_Crop_corn_4.png", Kind.Crop, 128),
-            new Spec("soybean_1", Art + "/Crops/PH_Crop_soybean_1.png", Kind.Crop, 128),
-            new Spec("soybean_2", Art + "/Crops/PH_Crop_soybean_2.png", Kind.Crop, 128),
-            new Spec("soybean_3", Art + "/Crops/PH_Crop_soybean_3.png", Kind.Crop, 128),
-            new Spec("soybean_4", Art + "/Crops/PH_Crop_soybean_4.png", Kind.Crop, 128),
-            new Spec("sugarcane_1", Art + "/Crops/PH_Crop_sugarcane_1.png", Kind.Crop, 128),
-            new Spec("sugarcane_2", Art + "/Crops/PH_Crop_sugarcane_2.png", Kind.Crop, 128),
-            new Spec("sugarcane_3", Art + "/Crops/PH_Crop_sugarcane_3.png", Kind.Crop, 128),
-            new Spec("sugarcane_4", Art + "/Crops/PH_Crop_sugarcane_4.png", Kind.Crop, 128),
+            // wheat_1..5: drawn at 512 px per unit since v0.45.41 (Sources/wheat_stage1..5.svg); not imported, so an art import can not bring the old ones back.
+            // corn_1..5: drawn at 512 px per unit since v0.45.42 (Sources/corn_stage1..5.svg); not imported either.
+            // soybean_1..5: drawn at 512 px per unit since v0.45.48 (Sources/soybean_stage1..3.svg, Sources/crop_plants); not imported either.
+            // sugarcane_1..5: drawn at 512 px per unit since v0.45.44 (Sources/sugarcane_stage1..3.svg, Sources/crop_plants); not imported either.
             new Spec("bread", Art + "/Products/PH_Product_bread.png", Kind.Icon, 128),
             new Spec("corn_bread", Art + "/Products/PH_Product_corn_bread.png", Kind.Icon, 128),
             new Spec("chicken_feed", Art + "/Products/PH_Product_chicken_feed.png", Kind.Icon, 128),
@@ -894,6 +919,7 @@ namespace TownBuilder.EditorTools
                 pivot -= new Vector2(world.x * pixelsPerUnit / w, world.y * pixelsPerUnit / h);
             }
 
+            ApplyVisualScale(spec, h, ref pixelsPerUnit, ref pivot);
             return true;
         }
 
@@ -916,6 +942,7 @@ namespace TownBuilder.EditorTools
                 pivot -= new Vector2(world.x * pixelsPerUnit / w, world.y * pixelsPerUnit / h);
             }
 
+            ApplyVisualScale(spec, h, ref pixelsPerUnit, ref pivot);
             return true;
         }
 

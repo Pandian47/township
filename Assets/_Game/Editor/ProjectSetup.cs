@@ -37,6 +37,8 @@ namespace TownBuilder.EditorTools
         public const string SilhouetteMaterialPath = Root + "/Materials/SpriteSilhouette.mat";
         public const string SwayShaderPath = Root + "/Shaders/SpriteSway.shader";
         public const string SwayMaterialPath = Root + "/Materials/CropSway.mat";
+        public const string UIGrayscaleShaderPath = Root + "/Shaders/UIGrayscale.shader";
+        public const string UIGrayscaleMaterialPath = Root + "/Materials/UIGrayscale.mat";
 
         /// <summary>Chimney tops measured on the v0.1 AI art (0-1 from the sprite's bottom-left). Re-measure if the art changes.</summary>
         private static readonly Dictionary<string, Vector2> ChimneyPoints = new Dictionary<string, Vector2>
@@ -87,7 +89,7 @@ namespace TownBuilder.EditorTools
         {
             public string Id, Name;
             public PlaceholderArtGenerator.CropStyle Style;
-            public int GrowSeconds, Yield, SeedCost, Xp, Unlock, SellPrice;
+            public int GrowSeconds, NearlyRipeSeconds, Yield, SeedCost, Xp, Unlock, SellPrice;
             /// <summary>Tree fruit: growth sprites are the whole tree; the icon is drawn separately.</summary>
             public PlaceholderArtGenerator.FruitStyle? Tree;
             public PlaceholderArtGenerator.ProductStyle Icon;
@@ -97,15 +99,15 @@ namespace TownBuilder.EditorTools
         private static readonly CropSeed[] CropSeeds =
         {
             new CropSeed { Id = "wheat", Name = "Wheat", Style = PlaceholderArtGenerator.CropStyle.Wheat,
-                GrowSeconds = 120, Yield = 2, SeedCost = 0, Xp = 1, Unlock = 1, SellPrice = 2 },
+                GrowSeconds = 120, NearlyRipeSeconds = 30, Yield = 2, SeedCost = 0, Xp = 1, Unlock = 1, SellPrice = 2 },
             new CropSeed { Id = "corn", Name = "Corn", Style = PlaceholderArtGenerator.CropStyle.Corn,
-                GrowSeconds = 300, Yield = 3, SeedCost = 3, Xp = 2, Unlock = 2, SellPrice = 4 },
+                GrowSeconds = 300, NearlyRipeSeconds = 75, Yield = 3, SeedCost = 3, Xp = 2, Unlock = 2, SellPrice = 4 },
             // Milestone 4 step 1: feed ingredient.
             new CropSeed { Id = "soybean", Name = "Soybean", Style = PlaceholderArtGenerator.CropStyle.Soybean,
-                GrowSeconds = 480, Yield = 3, SeedCost = 4, Xp = 2, Unlock = 4, SellPrice = 6 },
+                GrowSeconds = 480, NearlyRipeSeconds = 120, Yield = 3, SeedCost = 4, Xp = 2, Unlock = 4, SellPrice = 6 },
             // Milestone 4 step 3: sugar ingredient.
             new CropSeed { Id = "sugarcane", Name = "Sugarcane", Style = PlaceholderArtGenerator.CropStyle.Sugarcane,
-                GrowSeconds = 720, Yield = 3, SeedCost = 5, Xp = 3, Unlock = 7, SellPrice = 8 },
+                GrowSeconds = 1140, NearlyRipeSeconds = 60, Yield = 3, SeedCost = 5, Xp = 3, Unlock = 7, SellPrice = 8 },
             // Milestone 7 step 3: orchard fruit (grows on trees, regrows after every harvest, no seeds).
             new CropSeed { Id = "apple", Name = "Apple", Tree = PlaceholderArtGenerator.FruitStyle.Apple, Icon = PlaceholderArtGenerator.ProductStyle.Apple,
                 GrowSeconds = 1800, Yield = 2, SeedCost = 0, Xp = 3, Unlock = 8, SellPrice = 18 },
@@ -145,11 +147,13 @@ namespace TownBuilder.EditorTools
 
         // Fields placed in a new town, next to the Town Hall.
         /// <summary>v0.45.5: one home and one Dairy Shed in every new town: the home west of the crossroads (north of the main
-        /// street), the Dairy Shed across the main street from the fields.</summary>
+        /// street), the Dairy Shed across the main street from the fields. New towns also start with one Feed Mill, beside the
+        /// Dairy Shed.</summary>
         public static readonly (string id, Vector2Int origin)[] StarterExtras =
         {
             ("cottage", new Vector2Int(13, 17)),
             ("dairy_shed", new Vector2Int(21, 13)),
+            ("feed_mill", new Vector2Int(19, 13)),
         };
 
         private static readonly Vector2Int[] StarterFieldOrigins ={ new Vector2Int(21, 17), new Vector2Int(22, 17), new Vector2Int(23, 17) };
@@ -158,22 +162,22 @@ namespace TownBuilder.EditorTools
         private static readonly BuildingSeed[] Seeds =
         {
             new BuildingSeed { Id = "town_hall", Name = "Town Hall", Category = BuildingCategory.Community, Folder = "Community",
-                W = 3, H = 3, HeightPx = 150, Unlock = 1, Cost = 0, Removable = false, MaxCount = 1,
+                W = 2, H = 2, HeightPx = 150, Unlock = 1, Cost = 0, Removable = false, MaxCount = 1,
                 Wall = new Color32(240, 226, 196, 255), Roof = new Color32(70, 120, 190, 255) },
             new BuildingSeed { Id = "cottage", Name = "Cottage", Category = BuildingCategory.Residential, Folder = "Residential",
-                W = 2, H = 2, HeightPx = 80, Unlock = 1, Cost = 150, Removable = true, BuildSeconds = 30, BuildXp = 5,
+                W = 1, H = 1, HeightPx = 80, Unlock = 1, Cost = 150, Removable = true, BuildSeconds = 30, BuildXp = 5,
                 Wall = new Color32(250, 236, 200, 255), Roof = new Color32(214, 92, 70, 255) },
             new BuildingSeed { Id = "barn", Name = "Barn", Category = BuildingCategory.Community, Folder = "Production",
-                W = 2, H = 2, HeightPx = 110, Unlock = 1, Cost = 300, Removable = false, MaxCount = 1, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
+                W = 3, H = 3, HeightPx = 110, Unlock = 1, Cost = 300, Removable = false, MaxCount = 1, StorageBonus = 50, BuildSeconds = 60, BuildXp = 8,
                 Wall = new Color32(190, 72, 56, 255), Roof = new Color32(120, 84, 64, 255) },
             new BuildingSeed { Id = "bakery", Name = "Bakery", Category = BuildingCategory.Production, Folder = "Production",
                 W = 2, H = 2, HeightPx = 95, Unlock = 1, Cost = 450, Removable = true, BuildSeconds = 120, BuildXp = 10,
                 Wall = new Color32(246, 214, 160, 255), Roof = new Color32(226, 140, 50, 255) },
             new BuildingSeed { Id = "silo", Name = "Silo", Category = BuildingCategory.Community, Folder = "Production",
-                W = 1, H = 1, HeightPx = 140, Unlock = 3, Cost = 250, Removable = true, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
+                W = 1, H = 1, HeightPx = 140, Unlock = 1, Cost = 250, Removable = false, MaxCount = 1, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
                 Wall = new Color32(186, 196, 206, 255), Roof = new Color32(120, 136, 150, 255) },
             new BuildingSeed { Id = "feed_mill", Name = "Feed Mill", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = true, BuildSeconds = 150, BuildXp = 12,
+                W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = false, BuildSeconds = 150, BuildXp = 12,
                 Wall = new Color32(200, 168, 120, 255), Roof = new Color32(96, 132, 78, 255) },
             new BuildingSeed { Id = "sugar_mill", Name = "Sugar Mill", Category = BuildingCategory.Production, Folder = "Production",
                 W = 2, H = 2, HeightPx = 130, Unlock = 7, Cost = 1000, Removable = true, BuildSeconds = 300, BuildXp = 20,
@@ -351,10 +355,13 @@ namespace TownBuilder.EditorTools
 
             CreateContent(art);
             ConfigureShopCategories();
+            RemoveSiloTask();
+            ConfigureBigBuildings();
             CreateCrops();
             ConfigureOrchard();
             CreateProduction();
             CreateMaterials();
+            ConfigureBarnUpgrades(); // v0.45.58: after the materials exist
             ConfigureLand();
             ConfigureDailyRewards();
             CreateAchievements();
@@ -568,6 +575,14 @@ namespace TownBuilder.EditorTools
                 EditorUtility.SetDirty(field);
             }
 
+            // The Feed Mill can't be removed (new towns start with one; it can still be moved). Existing content is updated here.
+            var feedMill = definitions.FirstOrDefault(d => d.Id == "feed_mill");
+            if (feedMill != null && feedMill.Removable)
+            {
+                feedMill.EditorSetRemovable(false);
+                EditorUtility.SetDirty(feedMill);
+            }
+
             // v0.45.5: a new town also starts with one Cottage (home) and one Dairy Shed, on free spots in the starting land.
             // Ordinary buildings: the player can move or remove them, and older saves are not changed.
             foreach (var (id, origin) in StarterExtras)
@@ -581,6 +596,7 @@ namespace TownBuilder.EditorTools
 
             // The Barn is a default building like the Town Hall: every town starts with one, it is not in the shop and cannot be removed.
             ConfigureDefaultBarn(content, definitions.First(d => d.Id == "barn"));
+            ConfigureDefaultSilo(content, definitions.First(d => d.Id == DefaultSilo.SiloId));
 
             EditorUtility.SetDirty(content);
             return content;
@@ -604,6 +620,33 @@ namespace TownBuilder.EditorTools
                 starters.Add(new StarterBuilding { building = barn, origin = BarnOrigin });
                 content.EditorSetStarters(starters);
             }
+        }
+
+        /// <summary>Where the starting Silo stands: next to the Barn.</summary>
+        public static readonly Vector2Int SiloOrigin = new Vector2Int(15, 22); // v0.45.56: beside the 3 x 3 Barn
+
+        /// <summary>
+        /// v0.45.54 (owner's request): the Silo is a default building like the Barn: one in every town from the start, not in the
+        /// shop, not removable (it can be moved), +30 silo space, and tapping it opens the Silo window (v0.45.55: field crops are kept
+        /// in the silo, everything else in the barn). Older towns get one added.
+        /// </summary>
+        private static void ConfigureDefaultSilo(GameContent content, BuildingDefinition silo)
+        {
+            if (silo.Removable || silo.MaxCount != 1 || silo.ShowInShop || silo.OpensBarn || !silo.IsSilo || silo.UnlockLevel != 1)
+            {
+                silo.EditorConfigure(silo.Id, silo.DisplayName, silo.Category, silo.Sprite,
+                    new Vector2Int(silo.FootprintSize.X, silo.FootprintSize.Y), 1, silo.CoinCost, false, 1);
+                silo.EditorConfigureLandmark(true, false);
+                silo.EditorSetOpensBarn(false);
+                silo.EditorSetIsSilo(true); // v0.45.55: crops are kept in the silo, with its own window
+                EditorUtility.SetDirty(silo);
+            }
+
+            var current = content.StarterBuildings.Where(s => s.building == silo).ToList();
+            if (current.Count == 1 && current[0].origin == SiloOrigin) return;
+            var starters = content.StarterBuildings.Where(s => s.building != silo).ToList();
+            starters.Add(new StarterBuilding { building = silo, origin = SiloOrigin });
+            content.EditorSetStarters(starters);
         }
 
         private static void ConfigureBarnDefinition(BuildingDefinition barn)
@@ -779,7 +822,6 @@ namespace TownBuilder.EditorTools
             new TaskSeed("guide_build_barn", TaskKind.Build, "barn", 1, 1, 40, 5),
             new TaskSeed("guide_harvest_corn", TaskKind.Harvest, "corn", 6, 2, 30, 4),
             new TaskSeed("guide_build_flower_bed", TaskKind.Build, "flower_bed", 1, 2, 30, 4),
-            new TaskSeed("guide_build_silo", TaskKind.Build, "silo", 1, 3, 40, 5),
             new TaskSeed("guide_build_feed_mill", TaskKind.Build, "feed_mill", 1, 4, 60, 8, 1),
             new TaskSeed("guide_build_chicken_coop", TaskKind.Build, "chicken_coop", 1, 5, 60, 8, 1),
             new TaskSeed("guide_collect_eggs", TaskKind.Collect, "egg", 3, 5, 60, 6),
@@ -842,6 +884,11 @@ namespace TownBuilder.EditorTools
             new MaterialSeed { Id = "axe", Name = "Axe", Style = PlaceholderArtGenerator.ProductStyle.Axe, SellPrice = 12, Tool = true, GemPrice = 3 },
             new MaterialSeed { Id = "shovel", Name = "Shovel", Style = PlaceholderArtGenerator.ProductStyle.Shovel, SellPrice = 12, Tool = true, GemPrice = 3 },
             new MaterialSeed { Id = "saw", Name = "Saw", Style = PlaceholderArtGenerator.ProductStyle.Saw, SellPrice = 14, Tool = true, GemPrice = 4 },
+            // v0.45.58: barn materials (owner's design: barn upgrades need materials, not only coins). Icons drawn by
+            // Tools/ui/barn_material_art.py; the Style is only a stand-in if a picture is missing.
+            new MaterialSeed { Id = "bolt", Name = "Bolt", Style = PlaceholderArtGenerator.ProductStyle.Nails, SellPrice = 10 },
+            new MaterialSeed { Id = "hinge", Name = "Hinge", Style = PlaceholderArtGenerator.ProductStyle.Nails, SellPrice = 10 },
+            new MaterialSeed { Id = "varnish", Name = "Varnish", Style = PlaceholderArtGenerator.ProductStyle.Planks, SellPrice = 12 },
         };
 
         private static readonly (string Id, string Name, AchievementKind Kind, int[] Goals)[] AchievementSeeds =
@@ -1172,9 +1219,22 @@ namespace TownBuilder.EditorTools
                     var stages = s.Tree != null
                         ? PlaceholderArtGenerator.CreateFruitStages(s.Id, s.Tree.Value)
                         : PlaceholderArtGenerator.CreateCropStages(s.Id, s.Style);
-                    crop.EditorConfigure(s.Id, s.Name, stages, s.GrowSeconds, s.Yield, s.SeedCost, s.Xp, s.Unlock, s.SellPrice);
+                    // Field crops: pictures 4 and 5 are made of separate plants that move in the wind (v0.45.43).
+                    var grown = AssetDatabase.LoadAssetAtPath<Sprite>(CropPlantSprites.PathFor(s.Id, 4));
+                    var ripe = AssetDatabase.LoadAssetAtPath<Sprite>(CropPlantSprites.PathFor(s.Id, 5));
+                    bool sways = grown != null && ripe != null;
+                    if (sways) stages = new[] { stages[0], stages[1], stages[2], grown, ripe };
+                    crop.EditorConfigure(s.Id, s.Name, stages, s.GrowSeconds, s.Yield, s.SeedCost, s.Xp, s.Unlock, s.SellPrice, s.NearlyRipeSeconds, sways);
                     if (s.Tree != null) crop.EditorConfigureTreeFruit(PlaceholderArtGenerator.CreateProductIcon(s.Id, s.Icon));
                     AssetDatabase.CreateAsset(crop, path);
+                }
+
+                // v0.45.38: a drawn icon (Art/Crops/PH_Icon_<id>.png) replaces the shrunk picture of the ripe field.
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Crops/PH_Icon_{s.Id}.png");
+                if (icon != null && crop.Icon != icon)
+                {
+                    crop.EditorSetIcon(icon);
+                    EditorUtility.SetDirty(crop);
                 }
 
                 crops.Add(crop);
@@ -1199,6 +1259,67 @@ namespace TownBuilder.EditorTools
             {
                 if (!content.TryGetBuilding(id, out var def) || def.Category != BuildingCategory.Production) continue;
                 def.EditorSetCategory(BuildingCategory.Community);
+                EditorUtility.SetDirty(def);
+            }
+        }
+
+        /// <summary>
+        /// v0.45.54: the Silo is a default building now (one in every town, like the Barn), so its "build a silo" guide task is gone.
+        /// </summary>
+        private static void RemoveSiloTask()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            var tasks = content.Tasks.Where(t => t != null && t.Id != DefaultSilo.TaskId).ToList();
+            if (tasks.Count != content.Tasks.Count)
+            {
+                content.EditorSetTasks(tasks);
+                EditorUtility.SetDirty(content);
+            }
+
+            AssetDatabase.DeleteAsset($"{Root}/Data/Tasks/Task_{DefaultSilo.TaskId}.asset");
+        }
+
+        /// <summary>
+        /// v0.45.56 (owner's size reference): the Barn, the factories and the animal farms stand on 3 x 3 cells (were 2 x 2), so they
+        /// look bigger than homes (2 x 2) and fields (1 x 1). Their pictures are refitted to the wider plot on import.
+        /// Old towns: a building that no longer fits where it stood is moved to the nearest free spot when the town loads.
+        /// </summary>
+        /// <summary>v0.45.58: barn upgrades need Bolts, Hinges and Varnish as well as coins, go up to level 50 and add more space as they go.</summary>
+        /// Low levels ask for the first two; one more kind joins every 5 levels (Varnish, then Planks, then Bricks).
+        public static readonly string[] BarnMaterials = { "bolt", "hinge", "varnish", "planks", "bricks" };
+
+        private static void ConfigureBarnUpgrades()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            var materials = BarnMaterials.Select(id => content.Materials.FirstOrDefault(m => m != null && m.Id == id)).Where(m => m != null).ToList();
+            if (materials.Count == 0 || (content.StorageUpgradeMaterials.Count == materials.Count && content.StorageExpansionMaxLevel == 50)) return;
+            content.EditorConfigureStorageUpgrades(50, 10, 5, materials, 1, 5);
+            EditorUtility.SetDirty(content);
+        }
+
+        /// <summary>v0.45.59 (owner): a home and a field are 1 x 1; the Town Hall (four homes) and the Dairy Shed are 2 x 2.</summary>
+        public static readonly (string id, int size)[] OwnerSizes = { ("cottage", 1), ("field", 1), ("town_hall", 2), ("dairy_shed", 2),
+            // v0.45.60 (owner): factories and the other farm buildings are 2 x 2 too (the Town Hall's size); the Barn stays 3 x 3.
+            ("bakery", 2), ("feed_mill", 2), ("sugar_mill", 2), ("creamery", 2), ("chicken_coop", 2), ("truck_depot", 2), ("juice_press", 2) };
+
+        public static readonly string[] BigBuildings = { "barn" }; // v0.45.60: only the Barn stays 3 x 3
+
+        private static void ConfigureBigBuildings()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentPath);
+            foreach (var id in BigBuildings)
+            {
+                if (!content.TryGetBuilding(id, out var def) || (def.FootprintSize.X == 3 && def.FootprintSize.Y == 3)) continue;
+                def.EditorConfigure(def.Id, def.DisplayName, def.Category, def.Sprite, new Vector2Int(3, 3), def.UnlockLevel, def.CoinCost,
+                    def.Removable, def.MaxCount);
+                EditorUtility.SetDirty(def);
+            }
+
+            foreach (var (id, size) in OwnerSizes)
+            {
+                if (!content.TryGetBuilding(id, out var def) || (def.FootprintSize.X == size && def.FootprintSize.Y == size)) continue;
+                def.EditorConfigure(def.Id, def.DisplayName, def.Category, def.Sprite, new Vector2Int(size, size), def.UnlockLevel, def.CoinCost,
+                    def.Removable, def.MaxCount);
                 EditorUtility.SetDirty(def);
             }
         }
@@ -1246,15 +1367,15 @@ namespace TownBuilder.EditorTools
         private static readonly Dictionary<string, WorkingAnimation> WorkingAnimations = new Dictionary<string, WorkingAnimation>
         {
             {
-                // v0.40.0 art (owner's cottage mill with a wooden silo, wheat hopper and conveyor; rotates by mirroring).
+                // 2027-01-01: Feed Mill V4 art (blue barn, grain grinder with a chute into a sack, white silo; rotates by mirroring).
                 "feed_mill", new WorkingAnimation
                 {
                     enabled = true,
-                    sleepPoint = new Vector2(0.26f, 0.59f),     // above the arched door
-                    streamPoint = new Vector2(0.60f, 0.45f),    // the bottom of the conveyor
-                    streamFall = 0.05f,                         // into the wheat hopper
+                    sleepPoint = new Vector2(0.57f, 0.84f),     // the roof vent
+                    streamPoint = new Vector2(0.675f, 0.352f),  // the end of the grinder's chute
+                    streamFall = 0.03f,                         // into the open sack
                     streamColor = new Color(1f, 0.82f, 0.4f),
-                    dustPoint = new Vector2(0.70f, 0.47f),      // the wheat hopper
+                    dustPoint = new Vector2(0.685f, 0.34f),     // the sack's mouth
                     dustColor = new Color(0.98f, 0.9f, 0.62f, 0.7f),
                     rumble = 0f,
                 }
@@ -1361,6 +1482,14 @@ namespace TownBuilder.EditorTools
                 var sway = AssetDatabase.LoadAssetAtPath<Shader>(SwayShaderPath);
                 if (sway != null) AssetDatabase.CreateAsset(new Material(sway) { name = "CropSway" }, SwayMaterialPath);
                 else Debug.LogError($"[Setup] Missing shader {SwayShaderPath}");
+            }
+
+            // v0.45.36: grey icons for crops of the next level in the crop bar.
+            if (AssetDatabase.LoadAssetAtPath<Material>(UIGrayscaleMaterialPath) == null)
+            {
+                var grey = AssetDatabase.LoadAssetAtPath<Shader>(UIGrayscaleShaderPath);
+                if (grey != null) AssetDatabase.CreateAsset(new Material(grey) { name = "UIGrayscale" }, UIGrayscaleMaterialPath);
+                else Debug.LogError($"[Setup] Missing shader {UIGrayscaleShaderPath}");
             }
 
             if (AssetDatabase.LoadAssetAtPath<Material>(SilhouetteMaterialPath) != null) return;

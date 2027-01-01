@@ -15,17 +15,18 @@ MonoBehaviour:
   id: feed_mill
   displayName: Feed Mill
   category: 2
-  sprite: {fileID: 21300000, guid: 5bf661c4d719a1d42a3c73a3a11e9276, type: 3}
+  sprite: {fileID: 21300000, guid: aeb7018063a04f3da109f3ab3f93413b, type: 3}
   flippedSprite: {fileID: 0}
   footprint: {x: 2, y: 2}
   unlockLevel: 4
   coinCost: 600
-  removable: 1
+  removable: 0
   maxCount: 0
   movable: 1
   tappable: 1
   showInShop: 1
   opensBarn: 0
+  isSilo: 0
   happiness: 0
   residents: 0
   landscapeTool: 0
@@ -36,11 +37,11 @@ MonoBehaviour:
   chimney: {x: 0, y: 0}
   working:
     enabled: 1
-    sleepPoint: {x: 0.26, y: 0.59}
-    streamPoint: {x: 0.6, y: 0.45}
-    streamFall: 0.05
+    sleepPoint: {x: 0.57, y: 0.84}
+    streamPoint: {x: 0.675, y: 0.352}
+    streamFall: 0.03
     streamColor: {r: 1, g: 0.82, b: 0.4, a: 1}
-    dustPoint: {x: 0.7, y: 0.47}
+    dustPoint: {x: 0.685, y: 0.34}
     dustColor: {r: 0.98, g: 0.9, b: 0.62, a: 0.7}
     walkFrom: {x: 0, y: 0}
     walkTo: {x: 0, y: 0}

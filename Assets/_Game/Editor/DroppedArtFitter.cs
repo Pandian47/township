@@ -27,7 +27,7 @@ namespace TownBuilder.EditorTools
         private const string ArtFolder = "Assets/_Game/Art/";
         private static readonly HashSet<string> Fitted = new HashSet<string>();
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 11; // v0.45.62: silo fits its 1 x 1 cell; 2026-12-31: owner's new field sits on its plot; v0.45.56: refit the buildings that became 3 x 3; v0.45.57: smaller homes; v0.45.59: 1 x 1 homes, 2 x 2 Town Hall and Dairy Shed; v0.45.60: 2 x 2 factories
 
         private void OnPreprocessTexture()
         {
@@ -51,8 +51,11 @@ namespace TownBuilder.EditorTools
                 {
                     // v0.41.1: a normal-size picture that replaced a large one must not keep the large one's fit
                     // (it would be drawn several times too small).
-                    if (!Mathf.Approximately(importer.spritePixelsPerUnit, ArtConventions.PixelsPerUnit)
-                        && AiArtImporter.TryStandardSettings(assetPath, texture.width, texture.height, out var stdPpu, out var stdPivot))
+                    // v0.45.57: also when the standard size changed (homes drawn smaller than their plot).
+                    if (AiArtImporter.TryStandardSettings(assetPath, texture.width, texture.height, out var stdPpu, out var stdPivot)
+                        && (!Mathf.Approximately(importer.spritePixelsPerUnit, ArtConventions.PixelsPerUnit)
+                            || !Mathf.Approximately(stdPpu, ArtConventions.PixelsPerUnit))
+                        && (!Mathf.Approximately(importer.spritePixelsPerUnit, stdPpu) || (importer.spritePivot - stdPivot).sqrMagnitude > 1e-8f))
                     {
                         var reset = new TextureImporterSettings();
                         importer.ReadTextureSettings(reset);
@@ -60,7 +63,7 @@ namespace TownBuilder.EditorTools
                         reset.spritePivot = stdPivot;
                         reset.spritePixelsPerUnit = stdPpu;
                         importer.SetTextureSettings(reset);
-                        Debug.Log($"[Art] {Path.GetFileName(assetPath)} is a normal-size picture again: back to 128 px per cell.");
+                        Debug.Log($"[Art] {Path.GetFileName(assetPath)} set to its standard size: {stdPpu:0} px per cell.");
                     }
 
                     return;

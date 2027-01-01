@@ -132,7 +132,7 @@ Validation always goes through `Town.CanPlace(origin, size, ignoreId)`, which re
   `BuildingDefinition.isFarmPlot` is set. Storage buildings add `storageCapacityBonus`.
 * **Runtime:** `FarmingController` applies costs, yields and XP. It recalculates barn capacity when buildings change,
   draws the crop as a child sprite of the field view (0.001 units lower, so it always sorts just in front of its own field),
-  and hooks `PlacementSystem.BuildingTapInterceptor` so a tap on a ready field harvests instead of selecting.
+  and harvests ripe fields and trees when the sickle is dragged over them (`HarvestBar` → `FieldPanel` → `Harvest`, v0.45.37; a tap only selects).
 * **UI:** `FieldPanel` (crop picker / timer / Finish now via `IAdService`), barn pill in `TopBarView`, `ToastView`.
 * **Items and barn:** every storable thing derives from `ItemDefinition` (id, name, icon, sell price); `CropDefinition`
   now, products next. `GameContent.TryGetItem` finds any item. `StorageService` owns the barn: capacity = base +
@@ -151,7 +151,7 @@ Validation always goes through `Town.CanPlace(origin, size, ignoreId)`, which re
   A building is a factory when `BuildingDefinition.recipes` is not empty. `productionSlots` sets the queue size.
 * **Runtime:** `ProductionController` takes ingredients from the barn when a recipe is queued. It collects finished
   products into the barn (stopping when the barn is full) and grants XP, and shows a floating product icon above
-  factories with something ready. `PlacementSystem` supports several tap interceptors: a ready field harvests and a
+  factories with something ready. `PlacementSystem` supports several tap interceptors: for example, a
   ready factory collects.
 * **UI:** `FactoryPanel` (recipe cards, queue slots, Collect, Finish now via `IAdService`).
 * **Saving:** `SaveData.productionJobs` (factory id, recipe id, start time), in queue order.
@@ -296,9 +296,10 @@ Placeholder tree art is drawn from `tree.png` by `PlaceholderArtGenerator.Create
 
 ## 6g7. Ambient life (Milestone 6 step 1)
 
-* **Crop sway:** crop sprites use `Materials/CropSway.mat` (`Shaders/SpriteSway.shader`, Universal2D pass): vertices move
-  sideways by `uv.y^1.5 × amplitude × sin(time + world position)`, so the bottom stays put. Relies on each crop sprite
-  being its own texture (no atlas). `FarmingController.cropMaterial`.
+* **Crop sway (v0.45.43):** full-grown crops with `CropDefinition.swaysWhenGrown` (all field crops; rule in `GrowthStages.SwaysAt`) use
+  `Materials/CropSway.mat` (`Shaders/SpriteSway.shader`, Universal2D pass). Their sprites (`Art/Crops/Plants/*.asset`, built by
+  `Editor/CropPlantSprites.cs`) have one mesh strip per plant, all with the root on the same texture line (`_Root`): only what is
+  above that line bends, so roots never move. Relies on each crop sprite being its own texture (no atlas).
 * **Chimney smoke:** `BuildingDefinition.chimney` = chimney top on the sprite (0–1 from bottom-left; 0,0 = none), set by
   setup from measurements of the AI art (`ProjectSetup.ChimneyPoints`) and editable in the Inspector. `ChimneySmoke`
   (World/ChimneySmoke) scans for factories with an active job twice a second and emits pooled puff sprites on the Effects layer.
@@ -915,9 +916,27 @@ All UI text is TextMeshPro (`TMP_Text` fields, `TextMeshProUGUI` components). Ne
 daily reward again);
 `DevPanel` is the purple DEV button + panel in the HUD. `DevTools.Enabled` is true only in the Editor and when compiled
 with `TOWNBUILDER_DEVTOOLS`, which `BuildTools.BuildApk` passes (`extraScriptingDefines`). `BuildAab` does not, so the
-Google Play bundle has no DEV button. Shortcuts use the normal systems (rewards, events, saving).
+Google Play bundle has no DEV button. With a field or tree selected the button opens `DevLevelBar` (v0.45.45): pick a crop and a
+growth level, and the field shows it at once (`FarmingController.DevShowLevel` → `FarmPlots.JumpTo`). "Show grid lines" (`DevGridOverlay`,
+v0.45.49) draws every cell, land plot and building footprint. v0.45.53: the panel is the "DEV toolbox" (owner's Design B): a
+wooden board with ten tiles, three grid-line switches (Cells, Land, Buildings: `DevGridOverlay.SetLayers`) and a New town button
+that must be held for 1.5 s (`DevHoldButton`). Built by `SceneBuilder.BuildDevPanel`; art in `Art/UI/Dev`, drawn by
+`Tools/ui/dev_toolbox_art.py`. Shortcuts use the normal systems (rewards, events, saving).
 
 ## 7. Save system
+
+* v0.45.54: save schema v3. The Silo is a default building like the Barn (one per town, not in the shop, can't be removed); its
+  guide task is gone. `DefaultSilo` keeps the first silo of an older save and turns each extra one into `player.keptSiloStorage`
+  (30 each). Towns without one get it added on load.
+* v0.45.55: two stores. `Inventory` keeps field crops (`GameContent.IsSiloItem`: crops that don't grow on trees) in the silo and
+  everything else in the barn, each with its own space (`Capacity`/`Total` = barn, `SiloCapacity`/`SiloTotal` = silo;
+  `CanAdd(itemId, n)` checks the right one). Silo space = `baseSiloCapacity` + the Silo building's bonus (`BuildingDefinition.isSilo`)
+  + `keptSiloStorage`. Tapping the Silo opens `BarnPanel` as the Silo window (`Open(silo: true)`). The save format is unchanged.
+* v0.45.56 (owner's size reference): the Barn, factories and animal farms stand on 3 x 3 cells (`ProjectSetup.BigBuildings`), homes
+  stay 2 x 2 and fields 1 x 1. Pictures are refitted by `DroppedArtFitter` (import spec width 384). In older towns a building
+  that no longer fits is moved to the nearest free spot on load (`TownSaveMapper`).
+* v0.45.57: homes are drawn at 70% of their 2 x 2 plot, centred (`AiArtImporter.HomeScale`, `Spec.VisualScale`), so they are
+  about half the Barn's width like the owner's reference; the plot stays 2 x 2 (a small yard).
 
 * `JsonSaveStore` writes `town.json.tmp`, flushes it to disk, then `File.Replace`s it over `town.json`, keeping the old file as `town.json.bak`.
 * On load, if `town.json` is unreadable it falls back to `.bak` (`LoadStatus.LoadedFromBackup`).
@@ -950,3 +969,17 @@ Google Play bundle has no DEV button. Shortcuts use the normal systems (rewards,
 | Manual project setup | `ProjectSetup` editor script (menu + command line) | The setup is reproducible and reviewable, with no forgotten clicks. |
 | TextMeshPro UI | **TextMeshPro** since v0.7.0 (Milestone 3 step 4) | Started on legacy `Text` to keep batch setup simple; switched once the core loop worked. See section 6h. |
 | "Don't use placeholder art" | Generated placeholder sprites (`PH_*`) that follow the final conventions | Lets the code and pipeline be verified before AI art exists. Replace PNGs one by one (see AssetImportGuide.md). |
+
+### Barn upgrades with materials (v0.45.58)
+Barn upgrades cost coins **and** barn materials (owner's design: materials can't be bought with coins, so upgrading takes play).
+Rules live in `Domain/Economy/Market.cs` (`StorageUpgrades`), numbers in `GameContent` (Storage header), set by `ProjectSetup.ConfigureBarnUpgrades`:
+max level 50 (was 10); space +25 per level, +5 more every 10 levels; coins = 200 x (level+1) + 20 x level²;
+materials = Bolt, Hinge, Varnish, Planks, Bricks in that order: the first 2 kinds at first, one more every 5 levels, 1 of each plus 1 more every 5 levels.
+Bolt, Hinge and Varnish are new materials (icons from `Tools/ui/barn_material_art.py`); like all materials they drop from train crates and the truck.
+The Barn window shows an "Upgrade needs" row (picture + have/need, red when short). Upgrade stays tappable and says what is missing.
+
+### Owner's building sizes (v0.45.59)
+A home (Cottage) and a field are 1 x 1; the Town Hall (four homes) and the Dairy Shed are 2 x 2; the Barn, factories and other farms stay 3 x 3.
+`ProjectSetup.OwnerSizes` sets the footprints. The Cottage and Town Hall pictures keep their pixels and are drawn smaller (`Spec.VisualScale`: 1/2 and 2/3);
+the Dairy Shed is measured to its 2 x 2 plot. Shrinking never overlaps, so old towns keep every building where it was.
+v0.45.60 (owner): the factories and other farm buildings (Bakery, Feed Mill, Sugar Mill, Creamery, Juice Press, Chicken Coop, Truck Depot) are 2 x 2 as well; only the Barn stays 3 x 3.

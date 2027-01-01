@@ -32,8 +32,8 @@ earn coins, place a building, and close and reopen the game without losing progr
 
 * **Field** building (1×1, 20 coins, up to 12). New towns start with 3 fields beside the Town Hall.
 * Tap an empty field to get the crop picker: **Wheat** (2 min, free seed, yields 2, +1 XP) or **Corn** (5 min, 3 coins, yields 3, +2 XP).
-* Crops grow in real time, including while the app is closed. Four visible growth stages.
-* Tap a ready field to **harvest** straight into the barn ("+2 Wheat +1 XP" toast). If the barn is full, harvesting is blocked and the crop stays.
+* Crops grow in real time, including while the app is closed. Field crops have five visible growth stages (the fourth shows for the last 30 seconds of wheat, 75 seconds of corn, 2 minutes of soybean and the last minute of sugarcane).
+* Tap a ready field to get the sickle, then drag it across ripe fields and fruit trees to **harvest** them straight into the barn ("+2 Wheat +1 XP" toast). If the barn is full, harvesting is blocked and the crop stays.
 * A growing field shows the time left, a progress bar, and **Finish now (watch ad)**, a rewarded ad that completes the crop.
 * The top bar shows XP and **Barn used/capacity**. Removing a field with a crop on it warns that the crop will be lost.
 

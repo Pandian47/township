@@ -10,6 +10,8 @@ namespace TownBuilder.Tests
     /// v0.44.6: the main road is drawn as asphalt with kerbs, a dashed centre line and crossings at junctions.
     /// v0.45.31: double resolution, round dead ends and bends, rounded junction corners, slab pavements, manholes and drains,
     /// and walkers in the middle of the pavement.
+    /// v0.45.62: owner's reference: no slab pavement; one thick raised curb on the grass, round at ends and bends
+    /// ("pavement" below = the light curb top), grass showing past it.
     /// </summary>
     public sealed class AsphaltRoadTests
     {
@@ -74,8 +76,9 @@ namespace TownBuilder.Tests
         {
             int deadEnd = RoadJoins.PlusX;
             Assert.IsTrue(IsAsphalt(AtGrid(deadEnd, -0.5f, 0f)), "road reaches past the middle");
-            Assert.IsTrue(IsPavement(AtGrid(deadEnd, -0.62f, -0.62f)), "the end's corners are rounded off (pavement)");
-            Assert.IsTrue(IsPavement(AtGrid(deadEnd, -0.62f, 0.62f)), "both corners");
+            Assert.IsTrue(IsPavement(AtGrid(deadEnd, -0.66f, -0.66f)), "the end's corners are rounded off (pavement)");
+            Assert.IsTrue(IsPavement(AtGrid(deadEnd, -0.66f, 0.66f)), "both corners");
+            Assert.Less(AtGrid(deadEnd, -0.9f, -0.9f).a, 40, "past the round end: grass");
         }
 
         [Test]
@@ -83,7 +86,8 @@ namespace TownBuilder.Tests
         {
             int bend = RoadJoins.PlusX | RoadJoins.PlusY;
             Assert.IsTrue(IsAsphalt(AtGrid(bend, 0f, 0f)) || IsYellow(AtGrid(bend, 0f, 0f)), "road through the middle");
-            Assert.IsTrue(IsPavement(AtGrid(bend, -0.6f, -0.6f)), "round outer curve");
+            Assert.Less(AtGrid(bend, -0.9f, -0.9f).a, 40, "rounded outer corner: grass past the curb");
+            Assert.IsTrue(IsPavement(AtGrid(bend, -0.8f, -0.2f)), "the curb runs along the outer side");
             Assert.IsTrue(IsPavement(AtGrid(bend, 0.9f, 0.9f)), "pavement in the inner corner");
             Assert.IsTrue(IsAsphalt(AtGrid(bend, 0.95f, 0f)) || IsYellow(AtGrid(bend, 0.95f, 0f)), "joins the +X street");
         }
@@ -92,7 +96,7 @@ namespace TownBuilder.Tests
         public void Crossroads_HasRoundedPavementCorners()
         {
             Assert.IsTrue(IsPavement(AtGrid(15, 0.85f, 0.85f)), "corner pavement");
-            Assert.IsTrue(IsAsphalt(AtGrid(15, 0.66f, 0.66f)), "the corner is rounded, so the road reaches in here");
+            Assert.Less(AtGrid(15, 0.66f, 0.66f).r, 140, "the corner is rounded, so the road reaches in here");
         }
 
         [Test]

@@ -168,7 +168,7 @@ close and reopen with nothing lost.
 
 ### Device checklist (Milestone 4 step 3: sugar)
 - [ ] Level 7: level-up dialog lists Sugarcane, Sugar Mill and Sugar
-- [ ] Field → Sugarcane (12 min, 5 coins): tall canes at stage 4, harvest gives 3
+- [ ] Field → Sugarcane (19 min, 5 coins): tall golden canes at the last stage, harvest gives 3
 - [ ] Sugar Mill (1,500 coins, 5 min build): 3 Sugarcane → 1 Sugar in 8 min
 - [ ] Sugar shows in the Barn (40 coins) and in orders
 
