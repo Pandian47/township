@@ -21,6 +21,15 @@ namespace TownBuilder.Tests
         }
 
         [Test]
+        public void FeedMill_CannotBeRemoved_ButCanBeMoved()
+        {
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);
+            Assert.IsTrue(content.TryGetBuilding("feed_mill", out var mill));
+            Assert.IsFalse(mill.Removable, "the starting Feed Mill stays in the town");
+            Assert.IsTrue(mill.Movable, "it can still be moved");
+        }
+
+        [Test]
         public void StarterBuildings_DoNotOverlap_AndHomeAndShedStandOnStarterLandOffTheRoad()
         {
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);

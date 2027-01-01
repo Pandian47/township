@@ -177,7 +177,7 @@ namespace TownBuilder.EditorTools
                 W = 1, H = 1, HeightPx = 140, Unlock = 1, Cost = 250, Removable = false, MaxCount = 1, StorageBonus = 30, BuildSeconds = 90, BuildXp = 6,
                 Wall = new Color32(186, 196, 206, 255), Roof = new Color32(120, 136, 150, 255) },
             new BuildingSeed { Id = "feed_mill", Name = "Feed Mill", Category = BuildingCategory.Production, Folder = "Production",
-                W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = true, BuildSeconds = 150, BuildXp = 12,
+                W = 2, H = 2, HeightPx = 125, Unlock = 4, Cost = 600, Removable = false, BuildSeconds = 150, BuildXp = 12,
                 Wall = new Color32(200, 168, 120, 255), Roof = new Color32(96, 132, 78, 255) },
             new BuildingSeed { Id = "sugar_mill", Name = "Sugar Mill", Category = BuildingCategory.Production, Folder = "Production",
                 W = 2, H = 2, HeightPx = 130, Unlock = 7, Cost = 1000, Removable = true, BuildSeconds = 300, BuildXp = 20,
@@ -573,6 +573,14 @@ namespace TownBuilder.EditorTools
             {
                 field.EditorSetRemovable(false);
                 EditorUtility.SetDirty(field);
+            }
+
+            // The Feed Mill can't be removed (new towns start with one; it can still be moved). Existing content is updated here.
+            var feedMill = definitions.FirstOrDefault(d => d.Id == "feed_mill");
+            if (feedMill != null && feedMill.Removable)
+            {
+                feedMill.EditorSetRemovable(false);
+                EditorUtility.SetDirty(feedMill);
             }
 
             // v0.45.5: a new town also starts with one Cottage (home) and one Dairy Shed, on free spots in the starting land.

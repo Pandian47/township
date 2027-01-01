@@ -20,7 +20,7 @@ MonoBehaviour:
   footprint: {x: 2, y: 2}
   unlockLevel: 4
   coinCost: 600
-  removable: 1
+  removable: 0
   maxCount: 0
   movable: 1
   tappable: 1

@@ -13,13 +13,17 @@ namespace TownBuilder.Tests
         /// </summary>
         public static void RemoveStarterExtras(TownSceneController scene)
         {
-            var ids = scene.Town.Buildings.Where(b => b.DefinitionId == "cottage" || b.DefinitionId == "dairy_shed" || b.DefinitionId == "feed_mill")
+            var ids = scene.Town.Buildings.Where(b => b.DefinitionId == "cottage" || b.DefinitionId == "dairy_shed")
                 .Select(b => b.InstanceId).ToList();
             foreach (var id in ids)
             {
                 scene.Placement.SelectBuilding(id);
                 scene.Placement.RemoveSelected();
             }
+
+            // The Feed Mill can't be removed by the player; tests take it out of the town directly.
+            foreach (var id in scene.Town.Buildings.Where(b => b.DefinitionId == "feed_mill").Select(b => b.InstanceId).ToList())
+                scene.Town.Remove(id);
 
             scene.Placement.Cancel();
         }
