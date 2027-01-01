@@ -179,6 +179,8 @@ namespace TownBuilder.EditorTools
             // round base sits in the middle of the diamond instead of spilling onto the neighbouring cells.
             new Spec("silo", Art + "/Buildings/Production/PH_Building_silo.png", Kind.Building, 128) { VisualScale = SiloScale, NudgeCells = SiloLift * Vector2.one },
             new Spec("feed_mill", Art + "/Buildings/Production/PH_Building_feed_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
+            // 2027-01-01: the Feed Mill V4 render (3D modal/Feed_Mill_V4_Style, v003), the art the game uses now. The old picture above is kept.
+            new Spec("feed_mill_v4", Art + "/Buildings/Production/Building_feed_mill_v4.png", Kind.Building, 256),
             new Spec("sugar_mill", Art + "/Buildings/Production/PH_Building_sugar_mill.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
             new Spec("creamery", Art + "/Buildings/Production/PH_Building_creamery.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,
             new Spec("chicken_coop", Art + "/Buildings/Farming/PH_Building_chicken_coop.png", Kind.Building, 256) /* v0.45.60: 2 x 2 */,

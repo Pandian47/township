@@ -1357,15 +1357,15 @@ namespace TownBuilder.EditorTools
         private static readonly Dictionary<string, WorkingAnimation> WorkingAnimations = new Dictionary<string, WorkingAnimation>
         {
             {
-                // v0.40.0 art (owner's cottage mill with a wooden silo, wheat hopper and conveyor; rotates by mirroring).
+                // 2027-01-01: Feed Mill V4 art (blue barn, grain grinder with a chute into a sack, white silo; rotates by mirroring).
                 "feed_mill", new WorkingAnimation
                 {
                     enabled = true,
-                    sleepPoint = new Vector2(0.26f, 0.59f),     // above the arched door
-                    streamPoint = new Vector2(0.60f, 0.45f),    // the bottom of the conveyor
-                    streamFall = 0.05f,                         // into the wheat hopper
+                    sleepPoint = new Vector2(0.57f, 0.84f),     // the roof vent
+                    streamPoint = new Vector2(0.675f, 0.352f),  // the end of the grinder's chute
+                    streamFall = 0.03f,                         // into the open sack
                     streamColor = new Color(1f, 0.82f, 0.4f),
-                    dustPoint = new Vector2(0.70f, 0.47f),      // the wheat hopper
+                    dustPoint = new Vector2(0.685f, 0.34f),     // the sack's mouth
                     dustColor = new Color(0.98f, 0.9f, 0.62f, 0.7f),
                     rumble = 0f,
                 }

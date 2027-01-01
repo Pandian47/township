@@ -155,7 +155,9 @@ namespace TownBuilder.Tests
             CollectionAssert.AreEqual(new[] { "Assets/_Game/Scenes/Boot.unity", "Assets/_Game/Scenes/Town.unity" }, inBuild);
             var content = AssetDatabase.LoadAssetAtPath<GameContent>(ProjectSetup.ContentPath);
             var feedMill = content.Buildings.First(b => b.Id == "feed_mill");
-            Assert.AreEqual("Assets/_Game/Art/Buildings/Production/PH_Building_feed_mill.png", AssetDatabase.GetAssetPath(feedMill.Sprite));
+            // 2027-01-01: the game uses the Feed Mill V4 picture; the old one stays in the project.
+            Assert.AreEqual("Assets/_Game/Art/Buildings/Production/Building_feed_mill_v4.png", AssetDatabase.GetAssetPath(feedMill.Sprite));
+            Assert.IsTrue(System.IO.File.Exists("Assets/_Game/Art/Buildings/Production/PH_Building_feed_mill.png"), "old Feed Mill picture kept");
         }
     }
 }
