@@ -2084,20 +2084,22 @@ namespace TownBuilder.EditorTools
             var gridLabel = AddText(MakeRect("GridLabel", strip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24, 0), new Vector2(150, 50)).gameObject,
                 "Grid lines", 28, TextAnchor.MiddleLeft, brown, FontStyle.Bold);
             gridLabel.raycastTarget = false;
-            Button Switch(string name, string label, float x)
+            Button Switch(string name, string label, float x, float width = 118)
             {
-                var b = MakeButton(strip, name, label, new Vector2(126, 50), new Color(0.8f, 0.76f, 0.68f), 22);
+                var b = MakeButton(strip, name, label, new Vector2(width, 50), new Color(0.8f, 0.76f, 0.68f), 22);
                 var rt = (RectTransform)b.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
                 rt.anchoredPosition = new Vector2(x, 0);
                 return b;
             }
 
-            var gridCells = Switch("GridCellsButton", "Cells", 248);
-            var gridLand = Switch("GridLandButton", "Land", 386);
-            var gridBuildings = Switch("GridBuildingsButton", "Buildings", 524);
+            // v0.45.61: narrower grid switches and New town, to make room for the NPC X-ray switch.
+            var gridCells = Switch("GridCellsButton", "Cells", 232);
+            var gridLand = Switch("GridLandButton", "Land", 356);
+            var gridBuildings = Switch("GridBuildingsButton", "Buildings", 480);
+            var npcXray = Switch("NpcXrayButton", "NPC X-ray", 620, 134);
 
-            var newTownRect = MakeRect("DevNewTownButton", strip, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14, 0), new Vector2(250, 60));
+            var newTownRect = MakeRect("DevNewTownButton", strip, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14, 0), new Vector2(232, 60));
             var newTownImage = AddImage(newTownRect, new Color(1f, 0.93f, 0.92f));
             newTownRect.gameObject.AddComponent<Outline>().effectColor = Red;
             newTownRect.GetComponent<Outline>().effectDistance = new Vector2(3, -3);
@@ -2118,7 +2120,8 @@ namespace TownBuilder.EditorTools
                 ("levelUpButton", levelUp), ("unlockAllButton", unlockAll), ("fillBarnButton", fillBarn),
                 ("finishTimersButton", finish), ("unlockLandButton", land), ("dailyAgainButton", dailyAgain), ("eventButton", startEvent),
                 ("collectionButton", findItem), ("seasonButton", nextSeason), ("newTownButton", newTown),
-                ("gridCellsButton", gridCells), ("gridLandButton", gridLand), ("gridBuildingsButton", gridBuildings));
+                ("gridCellsButton", gridCells), ("gridLandButton", gridLand), ("gridBuildingsButton", gridBuildings),
+                ("npcXrayButton", npcXray));
             root.gameObject.SetActive(false);
             return panel;
         }
