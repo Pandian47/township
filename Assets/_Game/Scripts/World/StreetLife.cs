@@ -183,6 +183,9 @@ namespace TownBuilder
             public Agent Partner;             // the leader's companion
             public Agent Leader;              // the companion's leader (he goes where she goes, on her schedule)
             public string FaceSide = "";      // v0.45.35: "_L" / "_R": the activity's clips turned to face the partner (sheet's own left/right)
+            // v0.45.61 (developer mode): picked up with the mouse or a finger.
+            public bool Held;                 // carried: frozen on their last frame, drawn over everything, not walking
+            public Vector3 HeldOffset;        // the feet's offset from the pointer (leader) or from the leader's feet (companion)
         }
 
         /// <summary>v0.45.32: the clips a walker needs (in both sheets) to turn with root motion.</summary>
@@ -716,6 +719,7 @@ namespace TownBuilder
             foreach (var a in _agents)
             {
                 if (a.Leader != null) continue; // v0.45.34: companions follow their leader (below)
+                if (a.Held) continue; // v0.45.61: carried by the developer (Carry moves them)
                 if (a.Walker != null && a.Move != null)
                 {
                     StepMove(a, dt); // v0.45.32: a root-motion clip moves them
@@ -794,7 +798,7 @@ namespace TownBuilder
             }
 
             foreach (var a in _agents)
-                if (a.Leader != null) StepFollower(a, dt);
+                if (a.Leader != null && !a.Leader.Held) StepFollower(a, dt);
 
             SortAgainstBuildings();
         }
@@ -913,7 +917,7 @@ namespace TownBuilder
                 // back up by the same amount, so it is drawn exactly where the walker stands.
                 // v0.45.16: inside a building's footprint (under the mountain's bridge, in its tunnel) they are sorted behind
                 // the picture (see IsoDepth.SortUp): seen through the bridge's opening, hidden by the rock.
-                float lift = SortLiftAt(a.Feet);
+                float lift = a.Held || (a.Leader != null && a.Leader.Held) ? 0f : SortLiftAt(a.Feet); // v0.45.61: carried: no lift
                 var drop = new Vector3(0f, lift, 0f);
                 a.Renderer.transform.parent.position = a.Feet - drop;
                 a.Renderer.transform.localPosition = a.ArtLocal + drop;
@@ -1336,6 +1340,133 @@ namespace TownBuilder
             a.ClockRate = 1f;
             a.Feet = end;
             WalkWithManeuvers(a, overSeconds);
+        }
+
+        // ------------------------------------------------------------------------------------------------------------
+        // v0.45.61 (developer mode): pick a walker up with the mouse or a finger, carry them and drop them on another road.
+        // Driven by DevNpcMover; the cars and the street dog are not picked up. A pair (the talking couple) is carried together.
+
+        /// <summary>Extra reach (world units) around a walker's picture when picking them up (small when zoomed out).</summary>
+        private const float PickPadding = 0.08f;
+
+        private Agent _held;
+
+        /// <summary>v0.45.61: the id of the walker being carried, or null.</summary>
+        public string HeldWalker => _held != null ? _held.Walker.id : null;
+
+        /// <summary>
+        /// v0.45.61: picks up the walker whose picture is under <paramref name="world"/> (the one in front when several
+        /// overlap; a companion picks up his leader, and both are carried). False when nobody is there.
+        /// </summary>
+        public bool TryPickUp(Vector3 world)
+        {
+            if (_held != null) Drop(world);
+            Agent best = null;
+            foreach (var a in _agents)
+            {
+                if (a.Walker == null || a.Renderer == null || !a.Renderer.enabled || a.Renderer.sprite == null) continue;
+                var b = a.Renderer.bounds;
+                b.Expand(new Vector3(PickPadding * 2f, PickPadding * 2f, 0f));
+                if (world.x < b.min.x || world.x > b.max.x || world.y < b.min.y || world.y > b.max.y) continue;
+                if (best == null || a.Feet.y < best.Feet.y) best = a; // lower on screen = in front
+            }
+
+            if (best == null) return false;
+            var leader = best.Leader ?? best;
+            leader.Held = true;
+            leader.HeldOffset = leader.Feet - new Vector3(world.x, world.y, 0f);
+            if (leader.Partner != null) leader.Partner.HeldOffset = leader.Partner.Feet - leader.Feet;
+            _held = leader;
+            SetCarriedLook(leader, true);
+            if (leader.Partner != null) SetCarriedLook(leader.Partner, true);
+            Carry(world);
+            return true;
+        }
+
+        /// <summary>v0.45.61: moves the carried walker (and their companion) with the pointer.</summary>
+        public void Carry(Vector3 world)
+        {
+            var a = _held;
+            if (a == null) return;
+            a.Feet = new Vector3(world.x, world.y, 0f) + a.HeldOffset;
+            a.ArtLocal = Vector3.zero;
+            a.Renderer.transform.parent.position = a.Feet;
+            a.Renderer.transform.localPosition = Vector3.zero;
+            var p = a.Partner;
+            if (p == null) return;
+            p.Feet = a.Feet + p.HeldOffset;
+            p.ArtLocal = Vector3.zero;
+            p.Renderer.transform.parent.position = p.Feet;
+            p.Renderer.transform.localPosition = Vector3.zero;
+        }
+
+        /// <summary>
+        /// v0.45.61: lets go of the carried walker over <paramref name="world"/>: they land on the nearest road cell, on the
+        /// pavement on that side (<see cref="WalkerDrop"/>), and walk on from there. A walker who was stopped (talking,
+        /// texting) carries on with it where they land. Returns the cell they landed on (null when nobody was carried).
+        /// </summary>
+        public GridCoord? Drop(Vector3 world)
+        {
+            var a = _held;
+            if (a == null) return null;
+            _held = null;
+            a.Held = false;
+            SetCarriedLook(a, false);
+            if (a.Partner != null) SetCarriedLook(a.Partner, false);
+
+            var g = GridPoint(new Vector3(world.x, world.y, 0f) + a.HeldOffset);
+            if (!WalkerDrop.TryNearestRoad(_roadCells, g.x, g.y, out var cell)) cell = a.From;
+            var spot = WalkerDrop.Place(cell, Neighbours(cell), g.x, g.y);
+            a.From = spot.From;
+            a.To = spot.To;
+            a.T = a.Maneuvers ? 0f : (float)spot.T; // root-motion turns plan from a cell's centre
+            a.Side = spot.Side;
+            a.TurnLeft = 0f;
+            a.Move = null;
+            a.Route.Clear();
+            a.SkipTurnAtTo = false;
+            a.WaitedAtTo = false;
+            a.ClockRate = 1f;
+            a.SideReady = false; // straight onto the pavement line, no glide
+            if (a.Maneuvers) EnsureRoute(a);
+            Place(a);
+            AnimateWalker(a, 0f);
+            var p = a.Partner;
+            if (p != null)
+            {
+                p.From = a.From;
+                p.To = a.To;
+                p.T = a.T;
+                p.Side = a.Side;
+                p.SideReady = false;
+                Place(p);
+                AnimateWalker(p, 0f);
+            }
+
+            SortAgainstBuildings();
+            return cell;
+        }
+
+        /// <summary>Carried walkers are drawn over everything (buildings, the mountain) until they are dropped.</summary>
+        private static void SetCarriedLook(Agent a, bool carried)
+        {
+            var group = a.Renderer.transform.parent.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            if (group == null) return;
+            group.sortingLayerName = carried ? SortingLayers.Effects : SortingLayers.Objects;
+            group.sortingOrder = carried ? 30000 : 0;
+        }
+
+        /// <summary>
+        /// v0.45.61 (developer mode): the pictures of everyone on foot (the rendered walkers and the street dog), for the red
+        /// "X-ray" marks that show them through buildings and the mountain.
+        /// </summary>
+        public IEnumerable<SpriteRenderer> PedestrianRenderers()
+        {
+            foreach (var a in _agents)
+                if (a.Walker != null && a.Renderer != null) yield return a.Renderer;
+            if (alsoSort != null)
+                foreach (var r in alsoSort)
+                    if (r != null) yield return r;
         }
 
         private static void AddSortingGroup(GameObject holder)
